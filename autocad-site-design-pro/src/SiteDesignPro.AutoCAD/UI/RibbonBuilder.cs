@@ -148,35 +148,40 @@ namespace SiteDesignPro.AutoCAD.UI
             tab.Panels.Add(Panel("Pomoć",
                 Large("Brzi početak", "SDPBRZISTART", "steps", "Kratki vodič sa slikama: primjer, izmjene, saobraćajnice, parking, SketchUp u oba smjera."),
                 Large("Uputstvo", "SDPPOMOC", "about", "Cijelo uputstvo na bosanskom jeziku."),
-                LargeCommands("Napredno", "advanced", "Alati koji se rjeđe koriste: georeferenciranje, teren, kote, posebne oznake, sigurnosne kopije.",
-                    Small("Kontrolne tačke (georeferenca)", "SDPGEOREF", "coord", "Georeferenciranje preko kontrolnih tačaka."),
-                    Small("Izvoz KML (Google Earth)", "SDPKML", "export", "KML samo za orijentaciju."),
-                    Small("Koordinate", "SDPCOORD", "coord", "Oznaka koordinata Y / X."),
-                    Small("Strelica sjevera", "SDPNORTH", "north", "Strelica prema stvarnom sjeveru."),
-                    Small("Razmjernik", "SDPSCALEBAR", "scalebar", "Grafički razmjernik."),
-                    Small("Dodijeli kotu", "SDPKOTA", "spotlevel", "Kota za odabrani objekat."),
-                    Small("Kote iz oznaka", "SDPKOTEIZOZNAKA", "label", "Prijedlog kota iz tekstualnih oznaka."),
-                    Small("Visinska kota", "SDPSPOTLEVEL", "spotlevel", "Oznaka relativne i apsolutne kote."),
-                    Small("Strelica nagiba", "SDPSLOPE", "slope", "Strelica nagiba iz kota."),
-                    Small("Model terena", "SDPTEREN", "slope", "Teren iz tačaka i izohipsi."),
-                    Small("Profil terena", "SDPPROFIL", "section", "Uzdužni profil duž linije."),
-                    Small("Analiza terena", "SDPANALIZATERENA", "slope", "Nagibi, depresije, kubature (orijentaciono)."),
-                    Small("Oznake površina", "SDPAREALABEL", "area", "Šifra, vrsta i površina."),
-                    Small("Oznake širina", "SDPWIDTHLABEL", "width", "Širine cesta i staza."),
-                    Small("Pokrivenost rasvjete", "SDPLIGHTCOVER", "lightcover", "Ilustrativni krugovi; nije fotometrija."),
-                    Small("Presjek", "SDPSECTION", "section", "Linija presjeka."),
-                    Small("Detalj", "SDPDETAIL", "detail", "Oznaka detalja."),
-                    Small("Rasterske ose", "SDPGRIDLINES", "grid", "Ose s oznakama."),
-                    Small("Oblak revizije", "SDPREVCLOUD", "revcloud", "Oblak revizije s napomenom."),
-                    Small("Pregled simbola", "SDPSIMBOLI", "legend", "List sa svim simbolima elemenata i njihovim nazivima."),
-                    Small("Korisnički katalozi", "SDPCATALOGFOLDER", "catalog", "Folder za vlastite vrste elemenata."),
-                    Small("Učitaj katalog", "SDPRELOAD", "reload", "Ponovno učitavanje kataloga."),
-                    Small("Sigurnosna kopija", "SDPKOPIJA", "export", "Provjerena kopija sačuvanog crteža."),
-                    Small("Postavke kopija", "SDPKOPIJEPOSTAVKE", "settings", "Automatske kopije prije većih operacija."),
-                    Small("Oporavak", "SDPOPORAVAK", "apply", "Prekinute operacije i otvaranje kopije."),
-                    Small("Pitanja u prozorima / komandnoj liniji", "SDPPROZORI", "settings", "Prekidač: pitanja naredbi u prozorima (zadano) ili u komandnoj liniji."),
-                    Small("Ažuriranja", "SDPAZURIRANJE", "settings", "Provjera nove verzije i način ažuriranja (pita / automatski / isključeno)."),
-                    Small("O programu", "SDPABOUT", "about", "Verzija, katalog i dnevnik.")),
+                LargeMenu("Napredno", "advanced", "Alati koji se rjeđe koriste, po grupama: georeferenca, kote i teren, oznake, katalozi, sigurnosne kopije, ažuriranja.",
+                    Group("Lokacija i georeferenca", "coord",
+                        Item("Kontrolne tačke (georeferenca)", "SDPGEOREF", "coord", "Georeferenciranje preko kontrolnih tačaka."),
+                        Item("Izvoz KML (Google Earth)", "SDPKML", "export", "KML samo za orijentaciju."),
+                        Item("Koordinate", "SDPCOORD", "coord", "Oznaka koordinata Y / X."),
+                        Item("Strelica sjevera", "SDPNORTH", "north", "Strelica prema stvarnom sjeveru."),
+                        Item("Razmjernik", "SDPSCALEBAR", "scalebar", "Grafički razmjernik.")),
+                    Group("Kote i teren", "slope",
+                        Item("Dodijeli kotu", "SDPKOTA", "spotlevel", "Kota za odabrani objekat."),
+                        Item("Kote iz oznaka", "SDPKOTEIZOZNAKA", "label", "Prijedlog kota iz tekstualnih oznaka."),
+                        Item("Visinska kota", "SDPSPOTLEVEL", "spotlevel", "Oznaka relativne i apsolutne kote."),
+                        Item("Strelica nagiba", "SDPSLOPE", "slope", "Strelica nagiba iz kota."),
+                        Item("Model terena", "SDPTEREN", "slope", "Teren iz tačaka i izohipsi."),
+                        Item("Profil terena", "SDPPROFIL", "section", "Uzdužni profil duž linije."),
+                        Item("Analiza terena", "SDPANALIZATERENA", "slope", "Nagibi, depresije, kubature (orijentaciono).")),
+                    Group("Oznake i simboli", "label",
+                        Item("Oznake površina", "SDPAREALABEL", "area", "Šifra, vrsta i površina."),
+                        Item("Oznake širina", "SDPWIDTHLABEL", "width", "Širine cesta i staza."),
+                        Item("Pokrivenost rasvjete", "SDPLIGHTCOVER", "lightcover", "Ilustrativni krugovi; nije fotometrija."),
+                        Item("Presjek", "SDPSECTION", "section", "Linija presjeka."),
+                        Item("Detalj", "SDPDETAIL", "detail", "Oznaka detalja."),
+                        Item("Rasterske ose", "SDPGRIDLINES", "grid", "Ose s oznakama."),
+                        Item("Oblak revizije", "SDPREVCLOUD", "revcloud", "Oblak revizije s napomenom."),
+                        Item("Pregled simbola", "SDPSIMBOLI", "legend", "List sa svim simbolima elemenata i njihovim nazivima.")),
+                    Group("Katalozi", "catalog",
+                        Item("Korisnički katalozi", "SDPCATALOGFOLDER", "catalog", "Folder za vlastite vrste elemenata."),
+                        Item("Učitaj katalog", "SDPRELOAD", "reload", "Ponovno učitavanje kataloga.")),
+                    Group("Kopije i oporavak", "export",
+                        Item("Sigurnosna kopija", "SDPKOPIJA", "export", "Provjerena kopija sačuvanog crteža."),
+                        Item("Postavke kopija", "SDPKOPIJEPOSTAVKE", "settings", "Automatske kopije prije većih operacija."),
+                        Item("Oporavak", "SDPOPORAVAK", "apply", "Prekinute operacije i otvaranje kopije.")),
+                    Item("Pitanja u prozorima / komandnoj liniji", "SDPPROZORI", "settings", "Prekidač: pitanja naredbi u prozorima (zadano) ili u komandnoj liniji."),
+                    Item("Ažuriranja", "SDPAZURIRANJE", "settings", "Provjera nove verzije i način ažuriranja (pita / automatski / isključeno)."),
+                    Item("O programu", "SDPABOUT", "about", "Verzija, katalog i dnevnik.")),
                 Stack(Label("Vanjsko uređenje PRO"), Label("Autor: " + Author), Label("© 2026"))));
 
             ribbon.Tabs.Add(tab);
@@ -274,9 +279,6 @@ namespace SiteDesignPro.AutoCAD.UI
         /// <summary>Small drop-down grouping related commands.</summary>
         private static RibbonSplitButton Commands(string title, string icon, string tip, params RibbonButton[] buttons) => CommandList(title, icon, tip, RibbonItemSize.Standard, buttons);
 
-        /// <summary>Large drop-down grouping related commands.</summary>
-        private static RibbonSplitButton LargeCommands(string title, string icon, string tip, params RibbonButton[] buttons) => CommandList(title, icon, tip, RibbonItemSize.Large, buttons);
-
         private static RibbonSplitButton CommandList(string title, string icon, string tip, RibbonItemSize size, RibbonButton[] buttons)
         {
             var split = new RibbonSplitButton
@@ -333,6 +335,58 @@ namespace SiteDesignPro.AutoCAD.UI
                 CommandHandler = Handler,
                 ToolTip = new RibbonToolTip { Title = text, Content = tip, Command = macro.Split(' ', '\n')[0] },
                 Id = "SDP_" + macro.Split(' ', '\n')[0] + "_" + text.Replace(" ", string.Empty),
+            };
+        }
+
+        /// <summary>Large drop-down whose items may open sub-menus, so a long list stays short enough for small screens.</summary>
+        private static RibbonMenuButton LargeMenu(string title, string icon, string tip, params RibbonMenuItem[] items)
+        {
+            var menu = new RibbonMenuButton
+            {
+                Text = title,
+                ShowText = true,
+                ShowImage = true,
+                Size = RibbonItemSize.Large,
+                Orientation = System.Windows.Controls.Orientation.Vertical,
+                Image = Icons.Get(icon, 16),
+                LargeImage = Icons.Get(icon, 32),
+                ToolTip = new RibbonToolTip { Title = title, Content = tip },
+                Id = "SDP_MENU_" + title.Replace(" ", string.Empty),
+            };
+            foreach (RibbonMenuItem i in items)
+            {
+                menu.Items.Add(i);
+            }
+
+            return menu;
+        }
+
+        /// <summary>A sub-menu of a drop-down.</summary>
+        private static RibbonMenuItem Group(string text, string icon, params RibbonMenuItem[] items)
+        {
+            var sub = new RibbonMenuItem { Text = text + " (" + items.Length + ")", ShowText = true, ShowImage = true, Image = Icons.Get(icon, 16), Id = "SDP_GROUP_" + text.Replace(" ", string.Empty) };
+            foreach (RibbonMenuItem i in items)
+            {
+                sub.Items.Add(i);
+            }
+
+            return sub;
+        }
+
+        /// <summary>A command in a drop-down menu (same macro and tooltip as a ribbon button).</summary>
+        private static RibbonMenuItem Item(string text, string macro, string icon, string tip)
+        {
+            RibbonButton b = Button(text, macro, icon, tip, RibbonItemSize.Standard);
+            return new RibbonMenuItem
+            {
+                Text = text,
+                ShowText = true,
+                ShowImage = true,
+                Image = b.Image,
+                CommandParameter = b.CommandParameter,
+                CommandHandler = Handler,
+                ToolTip = b.ToolTip,
+                Id = b.Id,
             };
         }
 

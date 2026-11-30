@@ -2,6 +2,12 @@
 
 ## Neobjavljeno
 
+### Verzija 0.3.6 – kraći meni Napredno (30.11.)
+
+* AutoCAD, Pomoć → **Napredno**: umjesto jedne liste od 28 stavki (na manjim ekranima nije stala) meni sada ima grupe
+  Lokacija i georeferenca, Kote i teren, Oznake i simboli, Katalozi, Kopije i oporavak, te Pitanja u prozorima,
+  Ažuriranja i O programu – ukupno 8 redova.
+
 ### Verzija 0.3.5 – ažuriranja pri svakom pokretanju (30.11.)
 
 * Nova verzija se provjerava pri svakom pokretanju AutoCAD-a i SketchUpa (ranije jednom u 20 sati, pa se verzija

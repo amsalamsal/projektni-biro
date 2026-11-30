@@ -35,7 +35,7 @@ Ulice se same spajaju i ponovo crtaju poslije svake izmjene.
 
 ![Nulta kota](slike/nulta-kota.jpg)
 
-* Koordinate geodete (**Pomoć → Napredno → Kontrolne tačke**): **Dodaj tačku** (klik u crtežu + koordinate),
+* Koordinate geodete (**Pomoć → Napredno → Lokacija i georeferenca → Kontrolne tačke**): **Dodaj tačku** (klik u crtežu + koordinate),
   zatim **Izračunaj** i **Primijeni**.
 
 ![Georeferenciranje: kontrolne tačke s odstupanjima](slike/georef.jpg)
