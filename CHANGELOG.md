@@ -2,6 +2,13 @@
 
 ## Neobjavljeno
 
+### Verzija 0.3.5 – ažuriranja pri svakom pokretanju (30.11.)
+
+* Nova verzija se provjerava pri svakom pokretanju AutoCAD-a i SketchUpa (ranije jednom u 20 sati, pa se verzija
+  objavljena istog dana nije nudila). Ako odaberete „Kasnije“, ponuda dolazi ponovo pri sljedećem pokretanju.
+* AutoCAD: preuzeto ažuriranje se ne preuzima i ne nudi ponovo dok čeka zatvaranje AutoCAD-a; dvije instalacije
+  više ne mogu smetati jedna drugoj (zbog toga se kod 0.3.3 javljalo „nova verzija nije potpuna“).
+
 ### Verzija 0.3.4 – popravka učitavanja u SketchUpu (30.11.)
 
 * SketchUp 2026: dodatak se nakon 0.3.3 nije učitavao („Extension Errors“, SyntaxError u settings.rb) jer SketchUp

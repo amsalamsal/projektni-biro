@@ -185,7 +185,7 @@ namespace SiteDesignPro.AutoCAD.Commands
                         ("Ažuriranja", Updater.ModeText(Updater.Mode)),
                     };
                     string choice = UI.InfoDialog.Present("Ažuriranja", error == null ? "Imate najnoviju verziju" : "Provjera nije uspjela", rows,
-                        new[] { "Nove verzije se provjeravaju jednom dnevno pri pokretanju AutoCAD-a, a instaliraju kad ga zatvorite." },
+                        new[] { "Nove verzije se provjeravaju pri svakom pokretanju AutoCAD-a, a instaliraju kad ga zatvorite." },
                         error == null ? null : new[] { error + " (provjerite internet vezu)" },
                         ("mode", "Promijeni način…"), ("close", "Zatvori"));
                     if (choice != "mode")

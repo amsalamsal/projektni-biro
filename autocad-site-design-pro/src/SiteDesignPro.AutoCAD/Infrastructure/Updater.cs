@@ -25,7 +25,8 @@ namespace SiteDesignPro.AutoCAD.Infrastructure
     internal static class Updater
     {
         public const string Ask = "ask", Auto = "auto", Off = "off";
-        private static readonly TimeSpan Interval = TimeSpan.FromHours(20);
+        // at every start (a small file); only quick restarts of AutoCAD do not ask the server again
+        private static readonly TimeSpan Interval = TimeSpan.FromMinutes(10);
         private static volatile UpdateInfo? found;
         private static string? scheduledVersion;
         private static bool idleHooked;
@@ -64,7 +65,7 @@ namespace SiteDesignPro.AutoCAD.Infrastructure
             }
         }
 
-        /// <summary>At start: the result of the last installation, then (once a day) a check in the background.</summary>
+        /// <summary>At start: the result of the last installation, then a check in the background (an unanswered offer comes again next time).</summary>
         public static void Startup()
         {
             ReportLastRun();
@@ -111,7 +112,25 @@ namespace SiteDesignPro.AutoCAD.Infrastructure
         }
 
         /// <summary>Downloads, checks and unpacks the new bundle, then starts the script that installs it when AutoCAD closes.</summary>
-        public static void Prepare(UpdateInfo info)
+        /// <summary>True while an installation script waits for AutoCAD to close (it holds ceka.lock open).</summary>
+        public static bool Waiting()
+        {
+            try
+            {
+                using (File.Open(Path.Combine(Folder, "ceka.lock"), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None))
+                {
+                }
+
+                return false;
+            }
+            catch (IOException)
+            {
+                return true;
+            }
+        }
+
+        /// <summary>False when an installation already waits for AutoCAD to close (nothing is downloaded again).</summary>
+        public static bool Prepare(UpdateInfo info)
         {
             string? target = BundleDirectory;
             if (target == null)
@@ -119,9 +138,9 @@ namespace SiteDesignPro.AutoCAD.Infrastructure
                 throw new InvalidOperationException("dodatak nije pokrenut iz instaliranog paketa (SiteDesignPro.bundle), pa se ne može sam ažurirati");
             }
 
-            if (scheduledVersion == info.Version)
+            if (scheduledVersion == info.Version || Waiting())
             {
-                return;
+                return false;
             }
 
             string dir = Path.Combine(Folder, info.Version);
@@ -165,6 +184,7 @@ namespace SiteDesignPro.AutoCAD.Infrastructure
             Process.Start(psi);
             scheduledVersion = info.Version;
             Log.Info("Ažuriranje " + info.Version + " pripremljeno; instalira se kad se zatvori AutoCAD.");
+            return true;
         }
 
         /// <summary>The window offering a version: what is new, Instaliraj / Preskoči / Kasnije. Returns the chosen action.</summary>
@@ -193,8 +213,9 @@ namespace SiteDesignPro.AutoCAD.Infrastructure
         {
             try
             {
-                Prepare(info);
-                AcadEnv.Message("Vanjsko uređenje PRO " + info.Version + " je preuzeto i instalira se kad zatvorite AutoCAD.");
+                AcadEnv.Message(Prepare(info)
+                    ? "Vanjsko uređenje PRO " + info.Version + " je preuzeto i instalira se kad zatvorite AutoCAD."
+                    : "Ažuriranje je već preuzeto i instalira se kad zatvorite sve otvorene AutoCAD-e.");
                 return true;
             }
             catch (Exception ex)
@@ -218,6 +239,11 @@ namespace SiteDesignPro.AutoCAD.Infrastructure
             found = null;
             AcApp.Idle -= OnIdle;
             idleHooked = false;
+            if (Waiting())
+            {
+                return; // already downloaded, it installs on closing
+            }
+
             Log.Guard("Ponuda ažuriranja", () =>
             {
                 if (Mode == Auto)
@@ -269,9 +295,11 @@ namespace SiteDesignPro.AutoCAD.Infrastructure
         /// <summary>Waits until no AutoCAD runs, then mirrors the new bundle over the installed one (only a *.bundle folder).</summary>
         private const string Script = @"param([string]$Source, [string]$Target, [string]$Version, [string]$Folder)
 $ErrorActionPreference = 'Stop'
+# one waiting installation at a time; AutoCAD sees the open lock and does not download or offer again
+try { $lock = [IO.File]::Open((Join-Path $Folder 'ceka.lock'), 'OpenOrCreate', 'ReadWrite', 'None') } catch { exit 0 }
 $deadline = (Get-Date).AddDays(14)
 while (Get-Process -Name acad -ErrorAction SilentlyContinue) {
-    if ((Get-Date) -gt $deadline) { exit 1 }
+    if ((Get-Date) -gt $deadline) { $lock.Close(); exit 1 }
     Start-Sleep -Seconds 5
 }
 Start-Sleep -Seconds 3
@@ -284,6 +312,8 @@ try {
     Remove-Item -Recurse -Force (Split-Path $Source -Parent) -ErrorAction SilentlyContinue
 } catch {
     Set-Content -Path (Join-Path $Folder 'greska.txt') -Value ($Version + ': ' + $_.Exception.Message) -Encoding UTF8
+} finally {
+    $lock.Close()
 }
 ";
     }

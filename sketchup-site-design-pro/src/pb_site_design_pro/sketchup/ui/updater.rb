@@ -10,7 +10,7 @@ module ProjektniBiro
     # in a window (or installed right away in the automatic mode). The .rbz is checked (SHA-256) before SketchUp installs
     # it; the new version runs after SketchUp is restarted. Needs SketchUp 2017+ (Sketchup::Http); older ones skip it.
     module Updater
-      INTERVAL = 20 * 3600
+      INTERVAL = 10 * 60 # at every start; an unanswered offer comes again next time
       HEADERS = { 'User-Agent' => "VanjskoUredjenjePRO-SketchUp/#{VERSION}" }.freeze
 
       module_function
@@ -28,7 +28,7 @@ module ProjektniBiro
         { 'ask' => 'pita prije instalacije', 'auto' => 'automatski', 'off' => 'isključeno (samo na zahtjev)' }[m]
       end
 
-      # At start: a check once a day, a little later so that SketchUp is not held up.
+      # At every start: a check, a little later so that SketchUp is not held up.
       def start
         return unless available? && mode != 'off'
         return if Time.now.to_i - Settings.get('updatesLastCheck').to_i < INTERVAL

@@ -235,7 +235,7 @@ povezani s ulazom.
 
 ## Ažuriranja
 
-Dodatak sam provjerava novu verziju jednom dnevno (AutoCAD pri pokretanju, SketchUp dvadesetak sekundi poslije
+Dodatak sam provjerava novu verziju pri svakom pokretanju (AutoCAD pri pokretanju, SketchUp dvadesetak sekundi poslije
 pokretanja). Nova verzija se nudi u prozoru sa spiskom izmjena: **Instaliraj**, **Preskoči ovu verziju** ili **Kasnije**.
 
 * AutoCAD: nova verzija se preuzme i provjeri odmah, a instalira kad zatvorite AutoCAD (dok radi, njegove datoteke su
