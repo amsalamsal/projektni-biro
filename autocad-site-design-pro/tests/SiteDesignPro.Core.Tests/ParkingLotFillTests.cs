@@ -57,7 +57,8 @@ namespace SiteDesignPro.Core.Tests
             double angle = 30 * Math.PI / 180;
             List<Vec2> rotated = Rect(50, 30, angle, 100, 200);
             ParkingFillResult r = ParkingLotFill.Fill(rotated, new List<IReadOnlyList<Vec2>>(), new ParkingFillOptions());
-            ParkingFillResult straight = ParkingLotFill.Fill(Rect(50, 30), new List<IReadOnlyList<Vec2>>(), new ParkingFillOptions { Direction = 0 });
+            ParkingFillResult straight = ParkingLotFill.Fill(Rect(50, 30), new List<IReadOnlyList<Vec2>>(), new ParkingFillOptions());
+            Assert.True(straight.Total >= 66, "rows across the short side give more bays: " + straight.Total);
             Assert.Equal(straight.Total, r.Total);
             List<Vec2[]> bays = Corners(r);
             Assert.All(Points(r), p => Assert.True(Inside(p, rotated)));
@@ -102,7 +103,8 @@ namespace SiteDesignPro.Core.Tests
             var o = new ParkingFillOptions { Direction = 0, Entrance = new Vec2(50, 30) };
             ParkingFillResult r = ParkingLotFill.Fill(Rect(50, 30), new List<IReadOnlyList<Vec2>>(), o, 15);
             ParkingFillRow first = r.Rows.First(x => x.Accessible > 0);
-            Assert.True(first.Start.X > 40 && first.Start.Y > 20, "accessible bays should start near the entrance, not at " + first.Start);
+            Assert.True(first.Start.X > 40, "accessible bays should start at the end near the entrance, not at " + first.Start);
+            Assert.Equal(r.Rows.Max(x => x.Start.Y), r.Rows.Where(x => x.Accessible > 0).Max(x => x.Start.Y)); // the row nearest to it
             Assert.Equal(15, r.Rows[0].FirstNumber);
             var numbers = r.Rows.SelectMany(x => ParkingRows.Bays(x.Start, x.Along, x.AisleSide, ParkingRows.Perpendicular, x.Count, x.Accessible, x.FirstNumber))
                 .Where(b => !b.Accessible).Select(b => int.Parse(b.Number, System.Globalization.CultureInfo.InvariantCulture)).ToList();
