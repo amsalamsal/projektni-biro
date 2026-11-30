@@ -2,6 +2,12 @@
 
 ## Neobjavljeno
 
+### Verzija 0.3.4 – popravka učitavanja u SketchUpu (30.11.)
+
+* SketchUp 2026: dodatak se nakon 0.3.3 nije učitavao („Extension Errors“, SyntaxError u settings.rb) jer SketchUp
+  sačuvane postavke s navodnicima izvršava kao Ruby kod. Postavke se sada čuvaju kodirano, a stare se tiho zanemaruju.
+* Provjera ažuriranja više ne može spriječiti učitavanje dodatka.
+
 ### Verzija 0.3.3 – parking na površini (30.11.)
 * **Parking na površini** (Parking → Na površini): odaberete zatvorenu granicu, a program sam rasporedi što više mjesta –
   redovi s prolazima (okomito, pod 45° ili paralelno), samo cijela mjesta unutar granice i dalje od prepreka (ostrva,

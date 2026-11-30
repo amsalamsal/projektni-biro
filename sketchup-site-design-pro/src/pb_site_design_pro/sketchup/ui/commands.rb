@@ -24,7 +24,7 @@ module ProjektniBiro
       end
 
       def update_from_last
-        path = Sketchup.read_default(Settings::SECTION, 'lastPackage', nil)
+        path = Settings.read_text('lastPackage')
         roots = Editing.projects(model)
         if path.nil? || !File.exist?(path)
           root = model.entities.grep(Sketchup::Group).find { |g| g.get_attribute(DICT, 'role') == 'projectRoot' }
@@ -207,7 +207,11 @@ module ProjektniBiro
           sub.add_item("Odaberi sve tipa '#{entity.get_attribute(DICT, 'type')}'") { select_type(entity.get_attribute(DICT, 'type')) }
         end
         UI.start_timer(2, false) { check_interrupted }
-        Updater.start
+        begin
+          Updater.start
+        rescue ScriptError, StandardError => e
+          Log.warn("Provjera ažuriranja nije pokrenuta: #{e.message}") # never in the way of loading the extension
+        end
         cmds
       end
 

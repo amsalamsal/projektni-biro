@@ -44,7 +44,7 @@ module ProjektniBiro
         end
 
         def last_params(key, default)
-          raw = @model.get_attribute(SETTINGS, "last_#{key}", nil) || Sketchup.read_default('PB_SiteDesignPro', "roads_#{key}", nil)
+          raw = @model.get_attribute(SETTINGS, "last_#{key}", nil) || Settings.read_text("roads_#{key}")
           raw ? default.merge(JSON.parse(raw)) : default
         rescue JSON::ParserError
           default
@@ -53,7 +53,7 @@ module ProjektniBiro
         def remember(key, params)
           text = JSON.generate(params)
           @model.set_attribute(SETTINGS, "last_#{key}", text)
-          Sketchup.write_default('PB_SiteDesignPro', "roads_#{key}", text)
+          Settings.write_text("roads_#{key}", text)
         end
 
         def next_label(type)

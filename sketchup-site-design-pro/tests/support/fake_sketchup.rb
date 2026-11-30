@@ -141,8 +141,13 @@ module Sketchup
   class << self
     attr_accessor :active_model, :status_text
 
+    # Like SketchUp 2026: the stored text is evaluated as Ruby on reading, so a text with double quotes (e.g. JSON)
+    # comes back as a SyntaxError.
     def read_default(section, key, default = nil)
-      @defaults.fetch([section, key], default)
+      v = @defaults.fetch([section, key], default)
+      raise SyntaxError, '(eval):1: syntax error, unexpected local variable or method' if v.is_a?(String) && v.include?('"')
+
+      v
     end
 
     def write_default(section, key, value)

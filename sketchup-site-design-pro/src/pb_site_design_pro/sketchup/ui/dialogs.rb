@@ -98,7 +98,7 @@ module ProjektniBiro
           o = parse(arg)
           Settings.update('lod' => o['lod'], 'modifiedPolicy' => o['modifiedPolicy'], 'deletedPolicy' => o['deletedPolicy'],
                           'createScenes' => o['createScenes'] == true, 'backupEnabled' => o['backup'] != false, 'lastPackage' => path)
-          Sketchup.write_default(Settings::SECTION, 'lastPackage', path)
+          Settings.write_text('lastPackage', path)
           report = importer.apply!(create_scenes: o['createScenes'] == true, backup: o['backup'] != false)
           push(dlg, 'mode' => 'report', 'report' => report.to_h)
         end

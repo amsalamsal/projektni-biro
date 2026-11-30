@@ -25,17 +25,43 @@ module ProjektniBiro
 
       module_function
 
+      # SketchUp keeps a default as Ruby source and evaluates it on reading, so a value with quotes (JSON) can come
+      # back as a SyntaxError (seen in SketchUp 2026). Values are therefore stored as Base64 of their JSON, and anything
+      # unreadable – also an old value in the earlier format – gives the default instead of stopping the extension.
+      PREFIX = 'b64:'
+
       def get(key)
-        raw = Sketchup.read_default(SECTION, key, nil)
+        raw = begin
+          Sketchup.read_default(SECTION, key, nil)
+        rescue ScriptError, StandardError
+          nil
+        end
         return DEFAULTS[key] if raw.nil?
 
-        JSON.parse(raw)['v']
-      rescue JSON::ParserError
+        text = raw.to_s
+        text = text.start_with?(PREFIX) ? text[PREFIX.length..-1].unpack('m0').first.to_s.force_encoding(Encoding::UTF_8) : text
+        JSON.parse(text)['v']
+      rescue ScriptError, StandardError
         DEFAULTS[key]
       end
 
       def set(key, value)
-        Sketchup.write_default(SECTION, key, JSON.generate('v' => value))
+        Sketchup.write_default(SECTION, key, PREFIX + [JSON.generate('v' => value)].pack('m0'))
+      end
+
+      # A text kept in the SketchUp defaults (Base64, see above); nil when there is none or it cannot be read.
+      def read_text(key, section = SECTION)
+        raw = Sketchup.read_default(section, key, nil)
+        return nil if raw.nil?
+
+        text = raw.to_s
+        text.start_with?(PREFIX) ? text[PREFIX.length..-1].unpack('m0').first.to_s.force_encoding(Encoding::UTF_8) : text
+      rescue ScriptError, StandardError
+        nil
+      end
+
+      def write_text(key, text, section = SECTION)
+        Sketchup.write_default(section, key, PREFIX + [text.to_s].pack('m0'))
       end
 
       def all

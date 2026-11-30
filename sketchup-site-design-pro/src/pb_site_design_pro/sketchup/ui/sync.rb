@@ -55,11 +55,11 @@ module ProjektniBiro
       end
 
       def last(key)
-        Sketchup.read_default(Settings::SECTION, key, nil).to_s
+        Settings.read_text(key).to_s
       end
 
       def remember(key, path)
-        Sketchup.write_default(Settings::SECTION, key, "#{File.basename(path.to_s)} (#{Time.now.strftime('%d.%m.%Y %H:%M')})")
+        Settings.write_text(key, "#{File.basename(path.to_s)} (#{Time.now.strftime('%d.%m.%Y %H:%M')})")
       end
 
       # The window: project, counts, what was received and sent last, version; Preuzmi / Pošalji / Zatvori.
