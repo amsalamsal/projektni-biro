@@ -111,6 +111,7 @@ namespace SiteDesignPro.AutoCAD.UI
                       Small("Osvježi saobraćajnice", "SDPCESTEOSVJEZI", "reload", "Ponovo crta kolovoze, ivičnjake, trotoare i oznake (radi se i samo)."))));
 
             tab.Panels.Add(Panel("Parking",
+                Large("Na površini", "SDPPARKINGPOVRSINA", "parking", "Odaberete granicu parkinga, a program sam rasporedi što više mjesta: redovi s prolazima, mjesta za osobe s invaliditetom (zakonski procenat) najbliže ulazu i numeracija."),
                 Large("Okomito", "SDPPARKINGOKOMITO", "parking", "Parking mjesta u nizu 2,50 × 5,00 m, s mjestima za osobe s invaliditetom ispred broja 1 (šrafura 1,40 m i rampa za trotoar)."),
                 Stack(Small("Paralelno", "SDPPARKINGPARALELNO", "parking", "Parking mjesta u nizu 5,50 × 2,50 m uz prolaz 3,00 m sa strelicom smjera."),
                       Small("Pod uglom 45°", "SDPPARKINGUGAO", "parking", "Parking mjesta pod 45°: 3,40 m duž niza, 4,75 m dubine, šrafirani početni trougao i strelica."),

@@ -92,6 +92,7 @@ imaju padajuće liste svih vrsta elemenata po podkategorijama i dugme *Pregled*,
 | `SDPPATHARRAY` | Niz elemenata duž putanje (drvored, svjetiljke, stubići, stalci) |
 | `SDPPARKING` | Numerisani niz parking mjesta uz rub prolaza (standardno, za osobe s invaliditetom, punjač…) |
 | `SDPPROZORI` | Pitanja naredbi u prozorima (zadano) ili u komandnoj liniji – prekidač |
+| `SDPPARKINGPOVRSINA` | Kartica *Parking → Na površini*: granica parkinga se sama popuni redovima s prolazima, mjestima za osobe s invaliditetom (zakonski procenat) najbliže ulazu i numeracijom |
 | `SDPPARKINGOKOMITO` | Kartica *Parking mjesta → Okomito*: broj mjesta i broj mjesta za osobe s invaliditetom (2,50 m + šrafura 1,40 m i rampa za trotoar, uvijek ispred broja 1); mjesta 2,50 × 5,00 m |
 | `SDPPARKINGPARALELNO` | *Paralelno*: mjesta 5,50 × 2,50 m, strelica u prolazu 3,00 m |
 | `SDPPARKINGUGAO` | *Pod uglom 45°*: 3,40 m duž niza, 4,75 m dubine, šrafirani početni trougao, prikazan ugao 45°, strelica u prolazu |
@@ -218,6 +219,19 @@ Garažna rampa je na **prvom i zadnjem metru ravna** (bez poprečnog pada, u rav
   korijenske grupe uvezenog projekta). Model napravljen uvozom iz AutoCAD-a se zato poklapa sam; ulice nacrtane u
   praznom SketchUp modelu idu u AutoCAD relativno na ishodište crteža.
 * Šifre u izvještaju uvoza: `SDP-S001` preuzete saobraćajnice, `SDP-S002` / `SDP-S003` nisu izgrađene / preuzete.
+
+## Parking na površini
+
+**Parking → Na površini**: u prozoru izaberete vrstu mjesta (okomito, 45°, paralelno), širinu prolaza (6,00 m za
+dvosmjerni promet uz okomita mjesta), procenat mjesta za osobe s invaliditetom (zadano 5 %, najmanje 1) i da li se
+redovi ravnaju automatski ili uz ivicu koju kliknete. Zatim odaberete zatvorenu granicu, po želji ulaz i prepreke
+(ostrva, objekti, drveće kao zatvorene polilinije ili krugovi).
+
+Program isproba sve smjerove ivica i pomake rasporeda i uzme onaj s najviše mjesta: jedan red uz granicu, prolaz, dva
+reda leđima jedan uz drugi, prolaz… U crtež idu samo cijela mjesta, svaki red uz svoj prolaz. Mjesta za osobe s
+invaliditetom idu u redove najbliže ulazu, ispred broja 1; numeracija se nastavlja od zadnjeg broja u crtežu. Prije
+crtanja prozor pokaže koliko je mjesta, redova i prolaza. Prolazi se ne crtaju kao elementi – provjerite da su
+povezani s ulazom.
 
 ## Ažuriranja
 

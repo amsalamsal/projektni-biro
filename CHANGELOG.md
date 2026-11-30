@@ -2,6 +2,14 @@
 
 ## Neobjavljeno
 
+### Verzija 0.3.3 – parking na površini (30.11.)
+* **Parking na površini** (Parking → Na površini): odaberete zatvorenu granicu, a program sam rasporedi što više mjesta –
+  redovi s prolazima (okomito, pod 45° ili paralelno), samo cijela mjesta unutar granice i dalje od prepreka (ostrva,
+  objekti, drveće), smjer redova automatski (isprobaju se sve ivice) ili uz ivicu koju kliknete.
+* Mjesta za osobe s invaliditetom: zakonski procenat (zadano 5 %, zaokruženo naviše, najmanje 1) u redovima najbližim
+  ulazu, ispred broja 1 kao u standardu; numeracija se nastavlja od zadnjeg broja u crtežu ili kreće od 1.
+* Prije crtanja prozor pokaže broj mjesta, redova i prolaza; pojedinačna mjesta se poslije mijenjaju kao i svako drugo.
+
 ### Verzija 0.3.2 – automatska ažuriranja (23.11.)
 * **Automatska ažuriranja** u AutoCAD-u i SketchUpu: jednom dnevno se provjerava nova verzija i nudi u prozoru
   (šta je novo, Instaliraj / Preskoči / Kasnije). AutoCAD dio se instalira kad zatvorite AutoCAD, SketchUp dio odmah
