@@ -47,6 +47,7 @@ require File.join(__dir__, 'version')
   models/linear
   models/areas
   asset_library
+  traffic_signs
   element_builder
   change_set
   terrain

@@ -32,6 +32,12 @@ namespace SiteDesignPro.AutoCAD.Drawing
             double k = scale.DrawingUnitsPerMeter;
             foreach (SymbolPrimitive p in symbol.Items)
             {
+                if (p is SymRegion region)
+                {
+                    AddRegion(btr, tr, region, k);
+                    continue;
+                }
+
                 foreach (Entity e in Create(p, k))
                 {
                     e.Layer = "0";
@@ -100,6 +106,60 @@ namespace SiteDesignPro.AutoCAD.Drawing
                         Rotation = t.Rotation,
                     };
                     break;
+            }
+        }
+
+        /// <summary>
+        /// A coloured region as a solid hatch (nested loops alternate). A region AutoCAD will not hatch as a whole is
+        /// tried loop by loop, and a loop it still refuses is left out, so one odd face never loses the whole symbol.
+        /// </summary>
+        private static void AddRegion(BlockTableRecord btr, Transaction tr, SymRegion region, double k)
+        {
+            if (!TryHatch(btr, tr, region, region.Loops, k))
+            {
+                foreach (IReadOnlyList<Vec2> loop in region.Loops)
+                {
+                    TryHatch(btr, tr, region, new[] { loop }, k);
+                }
+            }
+        }
+
+        private static bool TryHatch(BlockTableRecord btr, Transaction tr, SymRegion region, IEnumerable<IReadOnlyList<Vec2>> loops, double k)
+        {
+            var h = new Hatch { Layer = "0", Linetype = "BYBLOCK", LineWeight = LineWeight.ByBlock };
+            h.Color = Autodesk.AutoCAD.Colors.Color.FromRgb(region.R, region.G, region.B);
+            btr.AppendEntity(h);
+            tr.AddNewlyCreatedDBObject(h, true);
+            try
+            {
+                h.SetHatchPattern(HatchPatternType.PreDefined, "SOLID");
+                h.HatchStyle = HatchStyle.Normal;
+                int n = 0;
+                foreach (IReadOnlyList<Vec2> loop in loops)
+                {
+                    if (loop.Count < 3)
+                    {
+                        continue;
+                    }
+
+                    var pts = new Point2dCollection(loop.Select(v => P(v, k)).Concat(new[] { P(loop[0], k) }).ToArray());
+                    h.AppendLoop(HatchLoopTypes.Default, pts, new DoubleCollection(new double[pts.Count]));
+                    n++;
+                }
+
+                if (n == 0)
+                {
+                    h.Erase();
+                    return true;
+                }
+
+                h.EvaluateHatch(true);
+                return true;
+            }
+            catch (Autodesk.AutoCAD.Runtime.Exception)
+            {
+                h.Erase();
+                return false;
             }
         }
 

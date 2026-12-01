@@ -2,6 +2,13 @@
 
 ## Neobjavljeno
 
+### Verzija 0.3.7 – saobraćajni znakovi (1.12.)
+
+* **Saobraćajni znakovi** (Saobraćajnice → Saobraćajni znak, naredbe `SDPZNAK` i `SDPZNAKPROMIJENI`): 180 znakova
+  iz korisnikovih SketchUp modela – opasnosti, izričite naredbe, obavještenja, putokazi i table. Znak se bira sa
+  slike, u tlocrtu se crta u bojama kakav jeste, a u SketchUpu na njegovo mjesto dolazi isti 3D model.
+* U SketchUp biblioteci se uz „Saobraćajni znak“ bira i koji znak (parametar *Znak*).
+
 ### Verzija 0.3.6 – kraći meni Napredno (30.11.)
 
 * AutoCAD, Pomoć → **Napredno**: umjesto jedne liste od 28 stavki (na manjim ekranima nije stala) meni sada ima grupe

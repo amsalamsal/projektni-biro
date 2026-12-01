@@ -60,6 +60,8 @@ module ProjektniBiro
         b = @builders.fetch(t['builder'])
         defaults = t['defaults'] || {}
         params = b['parameters'].map { |p| defaults.key?(p['key']) ? p.merge('default' => defaults[p['key']]) : p }
+        extra = t['parameters'] || [] # the type's own parameters (e.g. the sign of a traffic sign), as in AutoCAD
+        params = params.reject { |p| extra.any? { |x| x['key'] == p['key'] } } + extra
         { 'id' => t['id'], 'name' => t['name'], 'category' => t['category'], 'subcategory' => t['subcategory'], 'builder' => t['builder'],
           'geometry' => b['geometry'], 'modelGroup' => t['modelGroup'] || 'planting', 'layer' => t['layer'], 'parameters' => params }
       end

@@ -59,7 +59,7 @@ namespace SiteDesignPro.AutoCAD.Commands
         /// <summary>Commands that draw or change elements: a new error in the project is shown right after them.</summary>
         private static readonly HashSet<string> Watched = new HashSet<string>(StringComparer.Ordinal)
         {
-            "SDPPLACE", "SDPDRAW", "SDPEDIT", "SDPCONVERT", "SDPPATHARRAY", "SDPGRID", "SDPPARKING", "SDPPARKINGOKOMITO", "SDPPARKINGPARALELNO",
+            "SDPPLACE", "SDPZNAK", "SDPZNAKPROMIJENI", "SDPDRAW", "SDPEDIT", "SDPCONVERT", "SDPPATHARRAY", "SDPGRID", "SDPPARKING", "SDPPARKINGOKOMITO", "SDPPARKINGPARALELNO",
             "SDPPARKINGUGAO", "SDPULICA", "SDPULICAUREDI", "SDPKRUZNITOK", "SDPPJESACKIPRIJELAZ", "SDPGARAZNARAMPA", "SDPRAMPAINVALIDI", "SDPKOTACESTE",
         };
 

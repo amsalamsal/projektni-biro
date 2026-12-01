@@ -233,6 +233,9 @@ namespace SiteDesignPro.AutoCAD.UI
         {
             switch (p)
             {
+                case SymRegion rg:
+                    dc.DrawGeometry(new SolidColorBrush(Color.FromRgb(rg.R, rg.G, rg.B)), null, TrafficSignPicker.Geometry(rg.Loops, P));
+                    break;
                 case SymLine l:
                     dc.DrawLine(pen, P(l.A), P(l.B));
                     break;

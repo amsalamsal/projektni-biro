@@ -92,6 +92,8 @@ imaju padajuće liste svih vrsta elemenata po podkategorijama i dugme *Pregled*,
 | `SDPPATHARRAY` | Niz elemenata duž putanje (drvored, svjetiljke, stubići, stalci) |
 | `SDPPARKING` | Numerisani niz parking mjesta uz rub prolaza (standardno, za osobe s invaliditetom, punjač…) |
 | `SDPPROZORI` | Pitanja naredbi u prozorima (zadano) ili u komandnoj liniji – prekidač |
+| `SDPZNAK` | Kartica *Saobraćajnice → Saobraćajni znak → Postavi znak*: znak se bira sa slike (180 znakova), u tlocrtu se crta kakav jeste, u SketchUpu dolazi njegov 3D model |
+| `SDPZNAKPROMIJENI` | *Saobraćajni znak → Promijeni znak*: drugi znak za odabrane saobraćajne znakove |
 | `SDPPARKINGPOVRSINA` | Kartica *Parking → Na površini*: granica parkinga se sama popuni redovima s prolazima, mjestima za osobe s invaliditetom (zakonski procenat) najbliže ulazu i numeracijom |
 | `SDPPARKINGOKOMITO` | Kartica *Parking mjesta → Okomito*: broj mjesta i broj mjesta za osobe s invaliditetom (2,50 m + šrafura 1,40 m i rampa za trotoar, uvijek ispred broja 1); mjesta 2,50 × 5,00 m |
 | `SDPPARKINGPARALELNO` | *Paralelno*: mjesta 5,50 × 2,50 m, strelica u prolazu 3,00 m |
@@ -219,6 +221,21 @@ Garažna rampa je na **prvom i zadnjem metru ravna** (bez poprečnog pada, u rav
   korijenske grupe uvezenog projekta). Model napravljen uvozom iz AutoCAD-a se zato poklapa sam; ulice nacrtane u
   praznom SketchUp modelu idu u AutoCAD relativno na ishodište crteža.
 * Šifre u izvještaju uvoza: `SDP-S001` preuzete saobraćajnice, `SDP-S002` / `SDP-S003` nisu izgrađene / preuzete.
+
+## Saobraćajni znakovi
+
+**Saobraćajnice → Saobraćajni znak → Postavi znak** otvara prozor sa slikama 180 znakova u četiri grupe: znakovi
+opasnosti, znakovi izričitih naredbi (zabrane i obaveze), znakovi obavještenja te putokazi i table. Pretraga radi i
+bez kvačica („pjesaci“ nađe „Pješaci na putu“). Odabrani znak se postavlja klikom kao i drugi elementi; rotacijom se
+okreće lice znaka prema vozaču. Isti znak se može postaviti više puta, Enter završava.
+
+* U tlocrtu se pored stupa crta znak u bojama, onakav kakav vozač vidi, ispred stupa (na strani s koje se čita).
+  Veličinu slike u tlocrtu mijenja parametar *Veličina slike znaka u tlocrtu* (zadano 1,20 m).
+* U SketchUpu (*Pošalji u SketchUp* / *Sinhronizacija*) na mjesto znaka dolazi njegov 3D model – isti modeli iz
+  kojih su znakovi i napravljeni, sa stupom, u pravoj visini.
+* Drugi znak: **Promijeni znak** (odabir znakova, pa slika) ili parametar *Znak* u *Uredi element*.
+* Znak bez odabrane slike (parametar *Znak* = „bez“) i dalje je jednostavan okrugli, trouglasti ili pravougaoni
+  panel kao ranije.
 
 ## Parking na površini
 

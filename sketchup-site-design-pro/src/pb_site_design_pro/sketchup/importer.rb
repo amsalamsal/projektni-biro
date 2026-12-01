@@ -281,7 +281,7 @@ module ProjektniBiro
         true
       end
 
-      # Custom SketchUp component for an element: package asset, then user library mapping.
+      # Custom SketchUp component for an element: package asset, the chosen traffic sign's model, then user library mapping.
       def custom_component(element)
         if element.asset_id
           asset = @package.asset(element.asset_id)
@@ -294,7 +294,7 @@ module ProjektniBiro
             end
           end
         end
-        Settings.component_for(element.type_id)
+        TrafficSigns.model_path(element) || Settings.component_for(element.type_id)
       end
 
       def element_attributes(element)

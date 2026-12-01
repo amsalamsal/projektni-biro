@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Text;
+using SiteDesignPro.Core.Catalog;
 using SiteDesignPro.Core.Exchange;
 using SiteDesignPro.Core.Geometry;
 using SiteDesignPro.Core.Model;
@@ -27,6 +28,12 @@ namespace SiteDesignPro.Core.Symbols
 
     /// <summary>Solid-filled closed region.</summary>
     public sealed record SymFill(IReadOnlyList<Vec2> Points) : SymbolPrimitive;
+
+    /// <summary>
+    /// Solid region in a true colour, outer loops and their holes together (nested loops alternate), e.g. the faces of a
+    /// traffic sign. <paramref name="Key"/> names the region for the block hash instead of all its points.
+    /// </summary>
+    public sealed record SymRegion(IReadOnlyList<IReadOnlyList<Vec2>> Loops, byte R, byte G, byte B, string Key) : SymbolPrimitive;
 
     /// <summary>Middle-centred text; Rotation in radians from the local X axis.</summary>
     public sealed record SymText(Vec2 Position, double Height, string Text, double Rotation = 0) : SymbolPrimitive;
@@ -84,6 +91,16 @@ namespace SiteDesignPro.Core.Symbols
                     case SymText t:
                         b = b.Include(t.Position);
                         break;
+                    case SymRegion rg:
+                        foreach (IReadOnlyList<Vec2> loop in rg.Loops)
+                        {
+                            foreach (Vec2 v in loop)
+                            {
+                                b = b.Include(v);
+                            }
+                        }
+
+                        break;
                 }
             }
 
@@ -123,6 +140,9 @@ namespace SiteDesignPro.Core.Symbols
                             sb.Append(';').Append(V(v));
                         }
 
+                        break;
+                    case SymRegion rg:
+                        sb.Append("R").Append(rg.Key).Append(';').Append(rg.R).Append(',').Append(rg.G).Append(',').Append(rg.B).Append(';').Append(rg.Loops.Count);
                         break;
                     case SymText t:
                         sb.Append("T").Append(V(t.Position)).Append(';').Append(N(t.Height)).Append(';').Append(t.Text);
@@ -486,6 +506,15 @@ namespace SiteDesignPro.Core.Symbols
                         }
 
                         items.Add(Rect(0, -pd - (pt / 2), pw, pt));
+                        TrafficSign? sign = TrafficSigns.Find(T(TrafficSigns.Parameter, TrafficSigns.None));
+                        if (sign != null)
+                        {
+                            // the sign as the driver sees it, in front of the post (local -Y), upright towards +Y
+                            symbol = "znak";
+                            AddSignFace(items, sign, N("iconSize", 1.2), -pd - pt - 0.1);
+                            break;
+                        }
+
                         double tri = Math.Min(0.25, pw * 0.3);
                         items.Add(new SymPolyline(new[] { new Vec2(-tri / 2, -pd - pt - 0.05), new Vec2(0, -pd - pt - 0.05 - tri), new Vec2(tri / 2, -pd - pt - 0.05) }, true));
                         break;
@@ -655,6 +684,23 @@ namespace SiteDesignPro.Core.Symbols
             _ => "R",
         };
 
+
+        /// <summary>
+        /// The front view of a traffic sign scaled so its larger side is <paramref name="size"/> metres, centred on the
+        /// post and hanging below <paramref name="topY"/> (its top edge), one coloured region per layer.
+        /// </summary>
+        public static void AddSignFace(List<SymbolPrimitive> items, TrafficSign sign, double size, double topY)
+        {
+            double k = Math.Max(size, 0.1) / Math.Max(Math.Max(sign.Width, sign.PlateHeight), 1e-6);
+            double cx = (sign.Left + sign.Right) / 2;
+            Vec2 Map(Vec2 v) => new Vec2((v.X - cx) * k, topY - ((sign.Top - v.Y) * k));
+            int n = 0;
+            foreach (TrafficSignLayer layer in sign.Layers)
+            {
+                var loops = layer.Faces.SelectMany(f => f.Loops).Select(l => (IReadOnlyList<Vec2>)l.Select(Map).ToList()).ToList();
+                items.Add(new SymRegion(loops, layer.R, layer.G, layer.B, sign.Id + "#" + (n++).ToString(CultureInfo.InvariantCulture) + "@" + GeometryJson.NumberText(Math.Round(size, 4)) + "/" + GeometryJson.NumberText(Math.Round(topY, 4))));
+            }
+        }
         private static SymPolyline Rect(double cx, double cy, double w, double h) => new SymPolyline(RectPoints(cx, cy, w, h), true);
 
         private static List<Vec2> RectPoints(double cx, double cy, double w, double h) => new List<Vec2>

@@ -65,6 +65,7 @@ ICONS = {
     "site": ("site", '<path d="M5 6h22v20H5z" fill="none" stroke="A" stroke-dasharray="5 2 1 2"/><path d="M10 12h7v8h-7z" fill="none" stroke="S"/>'),
     "buildings": ("buildings", '<rect x="5" y="11" width="10" height="16" fill="A" fill-opacity=".4" stroke="S"/><rect x="17" y="5" width="10" height="22" fill="A" fill-opacity=".4" stroke="S"/><path d="M20 10h4M20 15h4M20 20h4M8 16h4M8 21h4" stroke="S"/>'),
     "surfaces": ("surfaces", '<path d="M4 20l12-7 12 7-12 7z" fill="A" fill-opacity=".6" stroke="S"/><path d="M10 16.5l12 7M22 16.5l-12 7" stroke="S"/>'),
+    "trafficsign": ("roads", '<path d="M16 21v8" stroke="S"/><path d="M16 4l12 19H4z" fill="#FFFFFF" stroke="#D2553F" stroke-width="2.6"/><path d="M16 10v6" stroke="#3C4652" stroke-width="2.4"/><circle cx="16" cy="19.2" r="1.2" fill="#3C4652" stroke="none"/>'),
     "roads": ("roads", '<path d="M11 4L6 28M21 4l5 24" stroke="S"/><path d="M16 6v4M16 14v4M16 22v4" stroke="A" stroke-width="2.5"/>'),
     "cycling": ("cycling", '<circle cx="8.5" cy="20" r="5.5" fill="none" stroke="S"/><circle cx="23.5" cy="20" r="5.5" fill="none" stroke="S"/><path d="M8.5 20l5-9h7l3 9M13.5 11l4 9h-9M18 7h4" fill="none" stroke="A"/>'),
     "water": ("water", '<path d="M16 4c5 7 8 11 8 15a8 8 0 0 1-16 0c0-4 3-8 8-15z" fill="A" fill-opacity=".45" stroke="S"/>'),

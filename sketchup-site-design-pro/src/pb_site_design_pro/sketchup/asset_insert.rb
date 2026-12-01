@@ -65,7 +65,13 @@ module ProjektniBiro
       # Builds one element into `entities`; returns the new entity (raises with the build report on failure).
       def build(model, element, entities)
         report = Report.new('Biblioteka modela')
-        entity = ElementBuilder.build(element, canvas(model, entities, report), context(report), attributes(element))
+        sign = TrafficSigns.model_path(element)
+        entity = if sign
+                   g = element.geometry
+                   canvas(model, entities, report).external_instance(sign, g[:position], g[:rotation], name: element.display_name, attributes: attributes(element))
+                 else
+                   ElementBuilder.build(element, canvas(model, entities, report), context(report), attributes(element))
+                 end
         unless entity
           msg = report.issues.map(&:message).first || 'model nije izrađen'
           raise PackageError, msg

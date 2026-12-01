@@ -7,6 +7,7 @@ using Autodesk.AutoCAD.EditorInput;
 using Autodesk.AutoCAD.Geometry;
 using Autodesk.AutoCAD.Runtime;
 using SiteDesignPro.AutoCAD.Data;
+using SiteDesignPro.AutoCAD.UI;
 using SiteDesignPro.Core.Catalog;
 using SiteDesignPro.Core.Geometry;
 using SiteDesignPro.Core.Layout;
@@ -299,12 +300,14 @@ namespace SiteDesignPro.AutoCAD.Commands
     {
         /// <summary>Places point elements with a live symbol preview; repeats until Enter.</summary>
         [CommandMethod("SITEDESIGNPRO", "SDPPLACE", CommandFlags.Modal)]
-        public void Place()
+        public void Place() => Place("SDPPLACE", ctx => ctx.ChooseType("Tip elementa", null));
+
+        private static void Place(string command, Func<CommandContext, ElementType> choose)
         {
             ElementType? drawType = null;
-            CommandContext.Run("SDPPLACE", ctx =>
+            CommandContext.Run(command, ctx =>
             {
-                ElementType type = ctx.ChooseType("Tip elementa", null);
+                ElementType type = choose(ctx);
                 if (type.Geometry != GeometryKind.Point)
                 {
                     ctx.Write(type.Name + " se crta kao " + (type.Geometry == GeometryKind.Path ? "trasa" : "površina") + " (SDPDRAW).");
@@ -312,10 +315,16 @@ namespace SiteDesignPro.AutoCAD.Commands
                     return;
                 }
 
+                ParameterSet parameters = type.CreateDefaultParameters();
+                if (type.Parameter(TrafficSigns.Parameter) != null && !ChooseSign(ctx, parameters))
+                {
+                    return;
+                }
+
                 List<SiteElement> existing = ctx.ExistingElements();
                 int placed = 0;
                 double rotation = 0;
-                ObjectId block = ctx.Svc.SymbolBlockFor(type, type.CreateDefaultParameters());
+                ObjectId block = ctx.Svc.SymbolBlockFor(type, parameters);
                 while (true)
                 {
                     // the preview reference is not database resident; the element is created after the pick
@@ -329,18 +338,82 @@ namespace SiteDesignPro.AutoCAD.Commands
 
                     rotation = ctx.Angle("Rotacija <" + CommandContext.F(rotation * 180 / Math.PI, 1) + "°>", jig.Position, rotation);
                     SiteElement element = ctx.NewElement(type, new PointGeometry(new Vec3(jig.Position.X, jig.Position.Y, jig.Position.Z), rotation), existing);
+                    element.Parameters = parameters.Clone();
                     ctx.Svc.Create(element);
                     existing.Add(element);
                     placed++;
                     ctx.Tr.TransactionManager.QueueForGraphicsFlush();
                 }
 
-                ctx.Write("Postavljeno: " + placed + " × " + type.Name + ".");
+                TrafficSign? sign = TrafficSigns.Find(parameters.Text(TrafficSigns.Parameter));
+                ctx.Write("Postavljeno: " + placed + " × " + type.Name + (sign != null ? " – " + sign.Name : string.Empty) + ".");
             });
             if (drawType != null)
             {
                 DrawInteractive(drawType);
             }
+        }
+
+        /// <summary>
+        /// The sign for a traffic-sign element: the picture list when someone is at the keyboard, otherwise the sign's id
+        /// or name typed at the command line. False when nothing is chosen.
+        /// </summary>
+        internal static bool ChooseSign(CommandContext ctx, ParameterSet parameters)
+        {
+            string current = parameters.Text(TrafficSigns.Parameter, TrafficSigns.None);
+            string? id = CommandContext.Interactive ? TrafficSignPicker.Pick(current == TrafficSigns.None ? null : current) : null;
+            if (id == null && !CommandContext.Interactive)
+            {
+                string typed = ctx.Text("Znak (naziv ili oznaka)", string.Empty).Trim();
+                id = TrafficSigns.All.FirstOrDefault(s => s.Id == typed || string.Equals(s.Name, typed, StringComparison.OrdinalIgnoreCase))?.Id;
+            }
+
+            TrafficSign? sign = TrafficSigns.Find(id);
+            if (sign == null)
+            {
+                ctx.Write("Znak nije odabran.");
+                return false;
+            }
+
+            TrafficSigns.Apply(sign, parameters);
+            ctx.Write("Znak: " + sign.Name + " (" + TrafficSigns.GroupName(sign.Group) + ").");
+            return true;
+        }
+
+        /// <summary>Places traffic signs chosen from the picture list (the same signs as the SketchUp models).</summary>
+        [CommandMethod("SITEDESIGNPRO", "SDPZNAK", CommandFlags.Modal)]
+        public void PlaceSign() => Place("SDPZNAK", ctx => ctx.Catalog.RequireType(TrafficSigns.TypeId));
+
+        /// <summary>Changes the sign of the selected traffic-sign elements, chosen from the picture list.</summary>
+        [CommandMethod("SITEDESIGNPRO", "SDPZNAKPROMIJENI", CommandFlags.Modal | CommandFlags.UsePickSet)]
+        public void ChangeSign()
+        {
+            CommandContext.Run("SDPZNAKPROMIJENI", ctx =>
+            {
+                List<ManagedElement> picked = ctx.SelectElements("Odaberite saobraćajne znakove", false, m => m.Element?.TypeId == TrafficSigns.TypeId && !m.IsCopy);
+                if (picked.Count == 0)
+                {
+                    ctx.Write("Među odabranim nema saobraćajnih znakova.");
+                    return;
+                }
+
+                ParameterSet first = picked[0].Element!.Parameters.Clone();
+                if (!ChooseSign(ctx, first))
+                {
+                    return;
+                }
+
+                foreach (ManagedElement m in picked)
+                {
+                    SiteElement e = m.Element!;
+                    ParameterSet p = e.Parameters.Clone();
+                    TrafficSigns.Apply(TrafficSigns.Find(first.Text(TrafficSigns.Parameter))!, p);
+                    e.Parameters = p;
+                    ctx.Svc.Update(m, e);
+                }
+
+                ctx.Write("Promijenjeno: " + picked.Count + " znak(ova).");
+            });
         }
 
         /// <summary>Draws a path or area element with native PLINE / RECTANG, a picked boundary or selected curves.</summary>
