@@ -12,7 +12,7 @@ include ProjektniBiro::SiteDesignPro # rubocop:disable Style/MixinUsage
 # Data only (not 3D shape): power, clearances, volumes, design intent, joint pattern shown by the texture.
 DESCRIPTIVE = %w[power serviceClearance jointPattern requiredClearWidth nominalVolume coverageRadius status matureCanopyDiameter
                  matureHeight gradient flowDirection safetyClearance maxSlope modulePower ratedPower excavationMargin liftingClearance
-                 installation bikesPerStand cornerRadius arrows arrowSpacing median level kind margin island startLevel endLevel transition flatLength drain heated walls ceilingFrom ceilingLevel minClearance bikeLane medianTo medianTaper].freeze
+                 installation bikesPerStand cornerRadius arrows arrowSpacing median level kind margin island startLevel endLevel transition flatLength drain heated walls ceilingFrom ceilingLevel minClearance bikeLane medianTo medianTaper iconSize].freeze
 # [type, parameter] whose effect the change in this check cannot show (value capped, part hidden by another default,
 # or the option is drawn the same way) - each was reviewed.
 KNOWN = {
@@ -36,7 +36,8 @@ KNOWN = {
   'columnMaterial' => %w[utility.waste_container_semi], 'columnDiameter' => %w[utility.waste_container_semi], # semi: no column
   'bodyWidth' => %w[utility.waste_container_semi], 'bodyLength' => %w[utility.waste_container_semi], # round body: min(l, w)
   'bikeMaterial' => %w[road.street], 'lanesLeft' => %w[road.street], # no bike lane by default; one-way uses lanesRight only
-  'rowStart' => :all, 'rowEnd' => :all, 'hatchWidth' => :all # parking rows only (layout 'single' by default)
+  'rowStart' => :all, 'rowEnd' => :all, 'hatchWidth' => :all, # parking rows only (layout 'single' by default)
+  'signCode' => %w[road.traffic_sign] # the chosen sign's own SketchUp model replaces the generated panel (TrafficSigns)
 }.freeze
 
 lib = AssetLibrary.new(File.join(ROOT, 'sketchup-site-design-pro/src/pb_site_design_pro/Assets'), File.join(ROOT, 'shared/catalog'))
