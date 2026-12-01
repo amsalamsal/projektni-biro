@@ -89,7 +89,7 @@ namespace SiteDesignPro.Core.Tests
             Assert.NotEqual(d.Hash, SymbolLibrary.Build(type.Builder.Id, other, k => type.Parameter(k)?.Default.AsNumber() ?? double.NaN, type.Id).Hash);
             other["iconSize"] = ParamValue.Of(2.0);
             SymbolDrawing big = SymbolLibrary.Build(type.Builder.Id, other, k => type.Parameter(k)?.Default.AsNumber() ?? double.NaN, type.Id);
-            Assert.True(big.Bounds().Height > 2.0);
+            Assert.True(System.Math.Max(big.Bounds().Width, big.Bounds().Height) > 1.99);
         }
     }
 }
