@@ -26,7 +26,8 @@ module ProjektniBiro
     # Compares a package with the model and plans the import. Pure: never touches the model.
     class ChangePlanner
       # Raised when the 3D of unchanged elements comes out differently (e.g. 0.3.15: the edges inside curved road
-      # surfaces are hidden): elements built before are rebuilt once, unless they were edited in SketchUp.
+      # surfaces are hidden): elements built before are rebuilt once, unless they were edited in SketchUp (and the
+      # import keeps such edits).
       BUILD_REVISION = 1
 
       POLICIES = {
@@ -86,7 +87,8 @@ module ProjektniBiro
 
         source_changed = entry.content_hash != el.content_hash
         local = entry.locally_modified?
-        if !source_changed && !local && entry.outdated
+        if !source_changed && entry.outdated && (!local || @policy[:modified] == 'overwrite')
+          # built by an earlier version: rebuilt once, also when edited here if the import overwrites (the roads)
           PlanAction.new(:update, el, entry, 'Ponovo izgrađeno novom verzijom dodatka.')
         elsif !source_changed && !local
           PlanAction.new(:unchanged, el, entry, nil)

@@ -2,6 +2,17 @@
 
 ## Neobjavljeno
 
+### Verzija 0.3.16 – 3D saobraćajnica uvijek na osovinama (2.12.)
+
+* **Ispravljeno (SketchUp):** kad je grupa *Saobraćajnice – 3D* bila pomjerena (npr. zajedno s osovinama), svaki
+  ponovo izgrađen dio ulice, rampe ili trotoara završio je pomjeren još jednom za istu dužinu, pored starih dijelova
+  (pomjerene rampe, prelazi koji se ne poklapaju). Sada se 3D gradi u okviru svoje grupe i uvijek leži tačno na
+  osovinama; tekstovi i presjeci rampi prate istu grupu.
+* Ponovna izgradnja starih dijelova (0.3.15) sada važi i za dijelove saobraćajnica koje SketchUp vidi kao mijenjane
+  (saobraćajnice se uvijek grade iznova iz osovina).
+* Napomena: ako su osovine u modelu bile pomjerene u odnosu na plan (a stari 3D je zbog greške ipak bio na planu),
+  nakon ažuriranja 3D stoji na osovinama – pomjerite grupu *Saobraćajnice – osovine* na plan i 3D je prati.
+
 ### Verzija 0.3.15 – visina na spoju dvije ulice; stari 3D se ponovo izgradi (2.12.)
 
 * **Ispravljeno (AutoCAD i SketchUp):** kota na mjestu gdje se jedna ulica nastavlja u drugu (npr. ulica s

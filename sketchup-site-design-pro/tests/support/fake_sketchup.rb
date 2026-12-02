@@ -83,6 +83,10 @@ module Geom
       m[0] + [0.0] + m[1] + [0.0] + m[2] + [0.0] + t + [1.0]
     end
 
+    def identity?
+      to_a.zip(Transformation.new.to_a).all? { |x, y| (x - y).abs < 1e-12 }
+    end
+
     # Inverse of a rigid transformation (orthonormal axes, as used by the extension).
     def inverse
       rt = [0, 1, 2].map { |c| [0, 1, 2].map { |r| m[r][c] } }

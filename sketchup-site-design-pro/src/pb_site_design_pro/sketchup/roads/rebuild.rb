@@ -48,7 +48,8 @@ module ProjektniBiro
           started = Time.now
           store = SourceStore.new(model)
           settings = store.settings
-          records = store.records
+          root = roads_root(model, settings)
+          records = in_root_frame(store.records, root)
           request = Request.build(records, project_id: settings['projectId'], project_name: settings['projectName'],
                                            base: settings['base'], flat: settings['flat'])
           eng = engine || self.engine(settings['projectId'])
@@ -64,6 +65,7 @@ module ProjektniBiro
             report = importer.apply!(create_scenes: false, backup: false, operation: false, set_north: false)
             name_root(model, settings)
             draw_overlays(model, result)
+            follow_root(model, root)
             store.built_signature = store.signature
             model.set_attribute(SourceStore::SETTINGS, 'violations', JSON.generate(violation_keys(result)))
             model.commit_operation unless operation == :none
@@ -107,6 +109,33 @@ module ProjektniBiro
           JSON.parse(model.get_attribute(SourceStore::SETTINGS, 'violations', '[]') || '[]')
         rescue JSON::ParserError
           []
+        end
+
+        # The group that holds the 3D of the roads (the project root of the road package), if it exists.
+        def roads_root(model, settings)
+          model.entities.grep(Sketchup::Group).find do |g|
+            g.valid? && g.get_attribute('SiteDesignPro', 'role') == 'projectRoot' && g.get_attribute('SiteDesignPro', 'projectId') == settings['projectId']
+          end
+        end
+
+        # The source records in the frame of the 3D group: the package is placed inside that group, so when the
+        # group has been moved (with the axes), the request must not carry that move a second time (the rebuilt
+        # parts would land beside the old ones, by the same distance).
+        def in_root_frame(records, root)
+          return records if root.nil? || root.transformation.identity?
+
+          to_root = root.transformation.inverse
+          records.map do |r|
+            c = r.dup
+            c.geometry = Geo.map(r.geometry) { |v| SourceStore.xf(to_root, v) }
+            c
+          end
+        end
+
+        # The 2D texts and sections are in the frame of the package too: their group follows the 3D group.
+        def follow_root(model, root)
+          g = overlay(model, false)
+          g.transformation = root.transformation if g && g.valid? && root && root.valid?
         end
 
         def name_root(model, settings)

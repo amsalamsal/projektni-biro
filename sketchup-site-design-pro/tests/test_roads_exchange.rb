@@ -93,6 +93,23 @@ class TestRoadsExchange < Minitest::Test
     assert_equal [0.0] * 6, R::SourceStore.new(m4).records.find { |r| r.type == R::STREET }.geometry['vertices'].map { |v| v[2] }
   end
 
+  # The 3D group of the roads moved together with the axes (here 50 m north): the request is in the frame of the
+  # 3D group, so the rebuilt parts land where the axes are and not another 50 m further.
+  def test_the_request_is_in_the_frame_of_the_moved_3d_group
+    rec = R::Record.new(id: 'u1', type: R::STREET, name: 'Ulica', label: 'U-001', params: {},
+                        geometry: { 'kind' => 'path', 'vertices' => [[180.0, 295.0, 0.0], [300.0, 293.0, 0.5]], 'closed' => false })
+    mark = R::Record.new(id: 'k1', type: R::LEVEL_MARK, name: 'Kota', label: '', params: { 'level' => 1.0 },
+                         geometry: { 'kind' => 'point', 'position' => [200.0, 295.0, 0.0], 'rotation' => 0.0 })
+    root = @model.entities.add_group
+    root.transformation = Geom::Transformation.translation(Geom::Vector3d.new(0, Units.m_to_in(50.0), 0))
+    out = R::Rebuild.in_root_frame([rec, mark], root)
+    assert_equal [[180.0, 245.0, 0.0], [300.0, 243.0, 0.5]], out[0].geometry['vertices'].map { |v| v.map { |c| c.round(6) } }
+    assert_equal [200.0, 245.0], out[1].geometry['position'][0, 2].map { |c| c.round(6) }
+    assert_equal 295.0, rec.geometry['vertices'][0][1] # the records themselves are not changed
+    assert_same rec, R::Rebuild.in_root_frame([rec], @model.entities.add_group)[0]
+    assert_equal [rec], R::Rebuild.in_root_frame([rec], nil)
+  end
+
   def path(*xyz)
     { 'kind' => 'path', 'vertices' => xyz.each_slice(3).map { |v| v.map(&:to_f) }, 'closed' => false }
   end

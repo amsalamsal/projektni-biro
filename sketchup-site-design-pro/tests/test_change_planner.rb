@@ -102,5 +102,7 @@ class TestChangePlanner < Minitest::Test
     edited = ModelEntry.new(id: 'a', project_id: 'P', type_id: 'furniture.bench', content_hash: 'h', ref: nil, outdated: true,
                             local_params: { 'length' => 2.0 })
     assert_equal :keep_local, planner.send(:plan_element, el, edited).kind
+    # the roads are rebuilt with "overwrite": an outdated element is rebuilt even when it looks edited
+    assert_equal :update, ChangePlanner.new(modified: 'overwrite').send(:plan_element, el, edited).kind
   end
 end
