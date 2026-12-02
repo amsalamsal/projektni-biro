@@ -74,6 +74,19 @@ class TestRoadsExchange < Minitest::Test
     assert_equal [0.0] * 6, recs.find { |r| r.id == 'u1' }.geometry['vertices'].map { |v| v[2] }
     assert_equal 0, recs.count { |r| r.type == R::LEVEL_MARK }
 
+    # an axis from AutoCAD with Z of its own (a 3D polyline, points snapped to objects with a height): AutoCAD
+    # takes the heights from the marks only, so the Z go; with marks between the vertices the axis lies in the plan
+    m6 = Sketchup::Model.new
+    wavy = path(0, 0, 7.5, 10, 0, 0.2, 20, 0, 9.0, 30, 0, 0.0, 40, 0, 8.0, 50, 0, 1.0)
+    X.sync(m6, [item('u1', R::STREET, wavy, R::StreetSpec.new({}).to_params), mark('k1', 15, 0, 2.0), mark('k2', 35, 0, 5.0)], Geom::Transformation.new, delete: false)
+    recs = R::SourceStore.new(m6).records
+    assert_equal [0.0] * 6, recs.find { |r| r.id == 'u1' }.geometry['vertices'].map { |v| v[2] }
+    assert_equal 2, recs.count { |r| r.type == R::LEVEL_MARK }
+    # with the marks on vertices the axis gets the heights of the marks, not its own Z
+    m7 = Sketchup::Model.new
+    X.sync(m7, [item('u1', R::STREET, wavy, R::StreetSpec.new({}).to_params), mark('k1', 10, 0, 2.0), mark('k2', 40, 0, 5.0)], Geom::Transformation.new, delete: false)
+    assert_equal [2.0, 2.0, 3.0, 4.0, 5.0, 5.0], R::SourceStore.new(m7).records.find { |r| r.id == 'u1' }.geometry['vertices'].map { |v| v[2].round(6) }
+
     # a mark far from every road stays a mark
     m4 = Sketchup::Model.new
     X.sync(m4, [item('u1', R::STREET, axis, R::StreetSpec.new({}).to_params), mark('k9', 20, 30, 1.0)], Geom::Transformation.new, delete: false)

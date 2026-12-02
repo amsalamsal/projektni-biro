@@ -364,7 +364,7 @@ module ProjektniBiro
             put(store, existing[it.id], it, geometry, stats)
           end
 
-          absorbed = absorb_marks(store, marks, existing, stats)
+          absorbed = absorb_marks(store, marks, existing, stats, items.map(&:id))
           remember_known(model, known_ids(model) | items.map(&:id))
           if delete
             keep = items.map(&:id) - absorbed
@@ -400,7 +400,7 @@ module ProjektniBiro
         # engine reads as AutoCAD does. (A mark where two roads meet may lie on a vertex of one and on the axis of
         # the other: it goes into the first, the engine makes it a mark again from there.)
         # Returns the ids of the marks that went into an axis.
-        def absorb_marks(store, marks, existing, stats)
+        def absorb_marks(store, marks, existing, stats, imported = [])
           absorbed = []
           return absorbed if marks.empty?
 
@@ -410,6 +410,11 @@ module ProjektniBiro
             h = axis_heights(r, marks)
             heights[r] = h if h
           end
+          # AutoCAD takes the heights of a road from its marks only: the Z of the axis polyline there (a 3D
+          # polyline, points snapped to objects with a height, an elevation) means nothing. A road from AutoCAD with
+          # marks near it whose marks stay marks gets its axis in the plan (Z 0), or the engine would read those Z
+          # as heights too and the road would go up and down.
+          flat = roads.select { |r| imported.include?(r.id) && !heights.key?(r) && marks_near?(r, marks) }
           marks.each do |it, geometry|
             pos = geometry['position']
             road = heights.keys.find { |r| vertex_at(r.geometry, pos) }
@@ -424,13 +429,29 @@ module ProjektniBiro
             absorbed << it.id
             stats['heights'] += 1
           end
-          heights.each do |road, h|
-            g = JSON.parse(JSON.generate(road.geometry))
-            g['vertices'] = g['vertices'].each_with_index.map { |v, i| [v[0], v[1], h[i]] }
-            store.update(road.ref, geometry: g)
-            road.geometry = g
-          end
+          heights.each { |road, h| set_heights(store, road, h) }
+          flat.each { |road| set_heights(store, road, road.geometry['vertices'].map { 0.0 }) }
           absorbed
+        end
+
+        def set_heights(store, road, h)
+          return if road.geometry['vertices'].each_with_index.all? { |v, i| (v[2].to_f - h[i]).abs < 1e-9 }
+
+          g = JSON.parse(JSON.generate(road.geometry))
+          g['vertices'] = g['vertices'].each_with_index.map { |v, i| [v[0], v[1], h[i]] }
+          store.update(road.ref, geometry: g)
+          road.geometry = g
+        end
+
+        # A mark whose road this is in AutoCAD: less than 1 m beyond its edge.
+        def marks_near?(road, marks)
+          g = road.geometry
+          pts = Geometry.tessellate(g['vertices'], g['bulges'], g['closed'] == true, 0.05)
+          half = SourceStore.half_width(road)
+          marks.any? do |_it, mg|
+            hit = Plan.nearest(pts, mg['position'], g['closed'] == true)
+            hit && hit[:dist] - half < 1.0
+          end
         end
 
         def vertex_at(geometry, pos)

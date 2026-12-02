@@ -2,6 +2,13 @@
 
 ## Neobjavljeno
 
+### Verzija 0.3.14 – Z osovine iz AutoCAD-a više ne mijenja visine ulice u SketchUpu (2.12.)
+
+* **Ispravljeno:** osovina ulice iz AutoCAD-a sa svojim Z visinama (3D polilinija, tačke uhvaćene na objekte s
+  visinom) davala je u SketchUpu cik-cak cestu, iako AutoCAD visine ulice uzima samo iz kota. Sada se za ulicu s
+  kotama Z osovine zanemari: osovina dobije visine kota (kote na tačkama) ili leži u tlocrtu, a kote ostaju kote.
+  Postojeći modeli se poprave ponovnim izvozom iz AutoCAD-a i uvozom u SketchUp.
+
 ### Verzija 0.3.13 – bez linija trouglova na zakrivljenim ulicama (2.12.)
 
 * SketchUp: na ulici s lukom u osovini (ili s vertikalnim zaobljenjem) površine kolovoza, trotoara i ivičnjaka više
