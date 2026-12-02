@@ -160,16 +160,17 @@ module ProjektniBiro
 
         def simple_road
           s = store
-          defaults = s.last_params('road', 'type' => 'road.driveway', 'width' => 3.5, 'heights' => 'click', 'height' => 0.0)
+          defaults = s.last_params('road', 'type' => 'road.driveway', 'width' => 3.5, 'heights' => 'click', 'height' => 0.0, 'verticalRadius' => 0.0)
           Forms.ask('Cesta', Forms.simple_road_fields, defaults, ok: 'Crtaj osovinu',
                                                                  intro: 'Jednostavna cesta zadana širinom (kolni prilaz, pristupna saobraćajnica, servisni put); spaja se s ulicama.') do |v|
             type = SIMPLE_ROADS.include?(v['type']) ? v['type'] : 'road.driveway'
             width = [[v['width'].to_f, 1.0].max, 20.0].min
+            radius = [[(Roads.parse_number(v['verticalRadius'].to_s) || v['verticalRadius'].to_f), 0.0].max, 100_000.0].min
             s.remember('road', v)
             heights, height = heights_option(v)
             tool = Tools::PolylineTool.new("#{TYPE_NAMES[type]} #{Roads.num(width)} m: kliknite tačke osovine.", heights: heights, height: height, base: base,
                                                                                                                  preview: band_preview(width / 2)) do |pts, closed|
-              change(TYPE_NAMES[type]) { |st| st.add(type: type, params: { 'width' => width }, geometry: Geo.path(pts, closed: closed)) }
+              change(TYPE_NAMES[type]) { |st| st.add(type: type, params: { 'width' => width, 'verticalRadius' => radius }, geometry: Geo.path(pts, closed: closed)) }
             end
             model.select_tool(tool)
           end
@@ -358,7 +359,7 @@ module ProjektniBiro
         end
 
         def level_mark
-          point_marks(LEVEL_MARK, 'Kota saobraćajnice: kliknite mjesto na ulici (Enter za kraj). Između kota visina se mijenja linearno.')
+          point_marks(LEVEL_MARK, 'Kota saobraćajnice: kliknite mjesto na ulici (Enter za kraj). Između kota visina se mijenja linearno; na prelomima je zaobljena radijusom ulice (ako je zadan).')
         end
 
         def curb_ramp
@@ -612,7 +613,7 @@ module ProjektniBiro
             [:roundabout, command('Kružni tok', 'Cijeli kružni tok iz jedne tačke: prsten, otok, ivičnjaci, razdjelni otoci, prijelazi, oznake i krakovi.', 'roundabout') { roundabout }],
             [:crossing, command('Pješački prijelaz', 'Bijele pruge 0,50 m s razmakom 0,50 m preko svih traka; na ulici se sam okrene i uzme trake.', 'crossing') { crossing }],
             [:road, command('Cesta (kolni prilaz, pristupna, servisna)', 'Cesta zadana širinom; spaja se s ulicama (kolni prilaz dobija zaobljenje i spuštenu stazu).', 'road') { simple_road }],
-            [:level, command('Kota saobraćajnice', 'Visina na ulici; između kota visina se mijenja linearno, nagib preko 10 % se javlja.', 'level') { level_mark }],
+            [:level, command('Kota saobraćajnice', 'Visina na ulici; između kota visina se mijenja linearno (prelomi zaobljeni radijusom ulice), nagib preko 10 % se javlja.', 'level') { level_mark }],
             [:curb, command('Rampa za invalide', 'Rampa 120 cm gdje kliknete: na trotoaru s te strane, na kolovozu s obje strane.', 'curbramp') { curb_ramp }],
             [:ramp, command('Garažna rampa', 'Pravolinijska, polukružna, spiralna ili kombinovana rampa, jednosmjerna ili dvosmjerna, s visinama, pločom iznad i opremom.', 'garageramp') { garage_ramp }],
             [:section, command('Presjek rampe', 'Uzdužni presjek garažne rampe pored tlocrta: nagibi i dužine dionica, kote, ploča iznad i svijetla visina.', 'rampsection') { ramp_section }],

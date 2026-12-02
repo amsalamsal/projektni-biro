@@ -101,12 +101,19 @@ namespace SiteDesignPro.AutoCAD.Commands
                     return;
                 }
 
-                ctx.Svc.Update(existing, AsStreet(existing.Element, chosen));
+                SiteElement asStreet = AsStreet(existing.Element, chosen);
+                asStreet.Parameters[RoadElements.VerticalRadiusParameter] = ParamValue.Of(axis.Number("vradius"));
+                ctx.Svc.Update(existing, asStreet);
                 ctx.Write("Cesta " + existing.Element.Label + " je postala ulica s ovim presjekom.");
             }
-            else if (PlacementCommands.ConvertCurves(ctx, type, new[] { axisId }, Params(chosen)) == 0)
+            else
             {
-                return;
+                Dictionary<string, ParamValue> streetParams = Params(chosen);
+                streetParams[RoadElements.VerticalRadiusParameter] = ParamValue.Of(axis.Number("vradius"));
+                if (PlacementCommands.ConvertCurves(ctx, type, new[] { axisId }, streetParams) == 0)
+                {
+                    return;
+                }
             }
 
             // the height written at every point of the axis: an elevation mark there
@@ -151,6 +158,8 @@ namespace SiteDesignPro.AutoCAD.Commands
             f.Number("start", "Visina prve tačke u odnosu na " + baseText + " (m, + ili -)", 0, null, null, "Npr. 0,00, -1,20 ili 2,50.", draw, true, true);
             f.Choice("heights", "Visine ostalih tačaka", new[] { "Same|Iste kao prva", "Different|Upisujem za svaku tačku" }, "Same", "Upisujem: poslije svakog klika otvara se prozor za visinu te tačke.", draw);
             f.Field("start").Remember = false;
+            f.Number("vradius", "Vertikalno zaobljenje nivelete: radijus (m; 0 = bez zaobljenja)", 0, 0, 100000,
+                     "Gdje se nagib mijenja (između kota), niveleta se zaobljava parabolom ovog radijusa, npr. 500–2000 m. Mijenja se i kasnije u Uredi element.", null, false, true);
             return f;
         }
 
@@ -934,6 +943,33 @@ namespace SiteDesignPro.AutoCAD.Commands
                         Vec2 off = at + (dir.Perp() * 0.6);
                         var t = new DBText { Position = new Point3d(off.X * k, off.Y * k, 0), Height = th * 0.8, Rotation = ang, TextString = "i = " + Bs.Num(slope * 100, 2) + " %" + (slope > RoadLevels.MaxRoadSlope + 1e-9 ? " > 10 %!" : string.Empty) };
                         Add(t, slope > RoadLevels.MaxRoadSlope + 1e-9 ? "nagib:previse" : "nagib", slope > RoadLevels.MaxRoadSlope + 1e-9 ? Color.FromRgb(230, 40, 40) : null, 0);
+                    }
+                }
+
+                // vertical curves: radius and length at the break, below the slope texts
+                foreach (RoadProfile prof in profiles)
+                {
+                    foreach (VerticalCurve c in prof.Curves)
+                    {
+                        (Vec2 at, Vec2 dir) = RoadLevels.PointAt(prof.Road.Axis, prof.Road.Closed, c.Station);
+                        double ang = Math.Atan2(dir.Y, dir.X);
+                        if (ang > Math.PI / 2 || ang < -Math.PI / 2)
+                        {
+                            ang += Math.PI;
+                        }
+
+                        Vec2 off = at - (dir.Perp() * 1.2);
+                        var t = new DBText
+                        {
+                            Position = new Point3d(off.X * k, off.Y * k, 0), Height = th * 0.7, Rotation = ang,
+                            TextString = (c.Crest ? "konveksno" : "konkavno") + " R = " + Bs.Num(c.Radius, 0) + " m, T = " + Bs.Num(c.Tangent, 2) + " m",
+                        };
+                        Add(t, "zaobljenje", null, 0);
+                        if (c.Shortened)
+                        {
+                            ctx.Write("NAPOMENA: zaobljenje nivelete saobraćajnice " + prof.Road.DisplayName + " na stacionaži " + Bs.Num(c.Station, 2) + " m je R = " +
+                                      Bs.Num(c.Radius, 0) + " m umjesto " + Bs.Num(c.Asked, 0) + " m (kote su preblizu; zaobljenje zauzima najviše pola dionice).");
+                        }
                     }
                 }
 

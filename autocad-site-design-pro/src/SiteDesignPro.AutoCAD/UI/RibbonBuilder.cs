@@ -106,7 +106,7 @@ namespace SiteDesignPro.AutoCAD.UI
                 Stack(Small("Uredi ulicu", "SDPULICAUREDI", "edit", "Trake, širine, trotoari, staze, radijus i strelice ulice; obična cesta tako postaje ulica."),
                       Small("Pješački prijelaz", "SDPPJESACKIPRIJELAZ", "roads", "Pruge 0,50 / 0,50 m preko svih traka; na ulici se sam okrene i uzme trake."),
                       Small("Rampa za invalide", "SDPRAMPAINVALIDI", "roads", "Spušteni ivičnjak 120 cm gdje kliknete: na trotoaru s te strane, na kolovozu s obje strane.")),
-                Stack(Small("Kota saobraćajnice", "SDPKOTACESTE", "spotlevel", "Visina na ulici u odnosu na osnovnu visinu; između kota visina se mijenja linearno."),
+                Stack(Small("Kota saobraćajnice", "SDPKOTACESTE", "spotlevel", "Visina na ulici u odnosu na osnovnu visinu; između kota visina se mijenja linearno, a prelomi se zaobljavaju radijusom ulice."),
                       Small("Visine saobraćajnica", "SDPVISINECESTA", "slope", "Ravan ili neravan teren i osnovna visina saobraćajnica (m n.v.)."),
                       Types(cat, "Ostale ceste i staze", "roads", "roads", "cycling")),
                 Stack(Small("Garažna rampa", "SDPGARAZNARAMPA", "roads", "Pravolinijska, polukružna, spiralna ili kombinovana rampa; ispod tehničkog minimuma se ne može nacrtati."),

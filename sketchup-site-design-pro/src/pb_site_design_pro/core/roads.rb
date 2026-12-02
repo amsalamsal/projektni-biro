@@ -90,11 +90,11 @@ module ProjektniBiro
       # Cross-section of a street (the parameters of road.street; the same ranges as RoadSpec.Normalize in C#).
       class StreetSpec
         FIELDS = %w[direction lanesLeft lanesRight laneWidth sidewalkLeft sidewalkRight bikeLeft bikeRight cornerRadius
-                    arrows arrowSpacing median medianTo medianTaper].freeze
+                    arrows arrowSpacing median medianTo medianTaper verticalRadius].freeze
         DEFAULTS = {
           'direction' => 'two_way', 'lanesLeft' => 1, 'lanesRight' => 1, 'laneWidth' => 3.0, 'sidewalkLeft' => 1.6,
           'sidewalkRight' => 1.6, 'bikeLeft' => 0.0, 'bikeRight' => 0.0, 'cornerRadius' => 6.0, 'arrows' => true,
-          'arrowSpacing' => 40.0, 'median' => 0.0, 'medianTo' => 0.0, 'medianTaper' => 0.0
+          'arrowSpacing' => 40.0, 'median' => 0.0, 'medianTo' => 0.0, 'medianTaper' => 0.0, 'verticalRadius' => 0.0
         }.freeze
         RANGES = {
           'lanesLeft' => [1, 3, 'Broj traka lijevo'], 'lanesRight' => [1, 3, 'Broj traka desno'],
@@ -102,7 +102,8 @@ module ProjektniBiro
           'sidewalkRight' => [0.0, 5.0, 'Širina desnog trotoara'], 'bikeLeft' => [0.0, 2.0, 'Širina lijeve biciklističke staze'],
           'bikeRight' => [0.0, 2.0, 'Širina desne biciklističke staze'], 'cornerRadius' => [1.0, 30.0, 'Radijus ivičnjaka'],
           'arrowSpacing' => [10.0, 200.0, 'Razmak strelica'], 'median' => [0.0, 6.0, 'Širina srednjeg ostrva'],
-          'medianTo' => [0.0, 10_000.0, 'Srednje ostrvo do'], 'medianTaper' => [0.0, 500.0, 'Dužina spajanja traka']
+          'medianTo' => [0.0, 10_000.0, 'Srednje ostrvo do'], 'medianTaper' => [0.0, 500.0, 'Dužina spajanja traka'],
+          'verticalRadius' => [0.0, 100_000.0, 'Radijus vertikalnog zaobljenja']
         }.freeze
 
         attr_reader :values
@@ -183,7 +184,7 @@ module ProjektniBiro
             'laneWidth' => v['laneWidth'].to_f, 'sidewalkLeft' => v['sidewalkLeft'].to_f, 'sidewalkRight' => v['sidewalkRight'].to_f,
             'bikeLeft' => v['bikeLeft'].to_f, 'bikeRight' => v['bikeRight'].to_f, 'cornerRadius' => v['cornerRadius'].to_f,
             'arrows' => v['arrows'] == true, 'arrowSpacing' => v['arrowSpacing'].to_f, 'median' => v['median'].to_f,
-            'medianTo' => v['medianTo'].to_f, 'medianTaper' => v['medianTaper'].to_f
+            'medianTo' => v['medianTo'].to_f, 'medianTaper' => v['medianTaper'].to_f, 'verticalRadius' => v['verticalRadius'].to_f
           }
         end
 

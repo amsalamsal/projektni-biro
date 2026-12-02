@@ -2,6 +2,15 @@
 
 ## Neobjavljeno
 
+### Verzija 0.3.10 – vertikalno zaobljenje nivelete saobraćajnica (2.12.)
+
+* Ulice i ceste s različitim visinama mogu imati **vertikalno zaobljenje**: radijus (npr. 500–2000 m) se zadaje pri
+  crtanju (AutoCAD: prozor *Ulica – osovina i visine*; SketchUp: prozori *Ulica*, *Uredi ulicu* i *Cesta*) ili
+  kasnije kao parametar ulice. Na svakom prelomu nagiba niveleta je parabola tog radijusa (konveksna/konkavna), a
+  kolovoz, trotoari i oznake u 3D je prate. Kota može imati svoj radijus. Kad je dionica prekratka, zaobljenje se
+  skrati na pola dionice i to se javi. AutoCAD uz prelom ispisuje vrstu, R i dužinu tangente T.
+* Isti motor u AutoCAD-u i SketchUpu: isto zaobljenje u oba programa.
+
 ### Verzija 0.3.9 – visina i tabla znaka u 3D modelu (2.12.)
 
 * Saobraćajni znak u SketchUpu sada poštuje svoje parametre: **Visina stuba** (visina cijelog znaka) i **Donja ivica

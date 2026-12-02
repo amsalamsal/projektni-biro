@@ -407,6 +407,76 @@ namespace SiteDesignPro.Core.Tests
         }
 
         [Fact]
+        public void VerticalCurves_RoundTheProfileAtTheBreaks_WithTheRadiusOfTheRoadOrOfTheMark()
+        {
+            ElementType mt = Cat.RequireType(RoadElements.LevelMarkType);
+            SiteElement Mark(double x, double v, double radius = 0)
+            {
+                var e = new SiteElement(Guid.NewGuid().ToString(), RoadElements.LevelMarkType, new PointGeometry(new Vec3(x, 0, 0), 0)) { Parameters = mt.CreateDefaultParameters() };
+                e.Parameters["level"] = ParamValue.Of(v);
+                e.Parameters[RoadElements.MarkRadiusParameter] = ParamValue.Of(radius);
+                return e;
+            }
+
+            RoadProfile Profile(double roadRadius, double markRadius = 0)
+            {
+                var elements = new List<SiteElement>
+                {
+                    Path(RoadElements.StreetType, 0, 0, 200, 0, (RoadElements.VerticalRadiusParameter, ParamValue.Of(roadRadius))),
+                    Mark(0, 0), Mark(100, 5, markRadius), Mark(200, 0),
+                };
+                return Assert.Single(RoadElements.Profiles(elements, Cat));
+            }
+
+            // without a radius: straight grades, the break as it was
+            RoadProfile straight = Profile(0);
+            Assert.Empty(straight.Curves);
+            Assert.Equal(5, straight.At(100), 6);
+
+            // +5 % / −5 % with R = 1000 m: a crest curve 2 × 50 m long, 1,25 m below the break
+            RoadProfile p = Profile(1000);
+            VerticalCurve c = Assert.Single(p.Curves);
+            Assert.True(c.Crest);
+            Assert.Equal(1000, c.Radius, 6);
+            Assert.Equal(50, c.Tangent, 6);
+            Assert.False(c.Shortened);
+            Assert.Equal(3.75, p.At(100), 6);
+            Assert.Equal(3.4375, p.At(75), 6);
+            Assert.Equal(2.5, p.At(50), 6);   // the tangent points are on the grades
+            Assert.Equal(2.5, p.At(150), 6);
+            Assert.Equal(1.0, p.At(20), 6);   // outside the curve: the grade
+            for (double st = 1; st < 200; st += 1)
+            {
+                Assert.True(Math.Abs(p.At(st) - p.At(st - 1)) < 0.051, "smooth at " + st); // no step, slope at most 5 %
+            }
+
+            // too long for the stretches beside the break: half of each at most, the radius becomes smaller
+            VerticalCurve shortened = Assert.Single(Profile(5000).Curves);
+            Assert.True(shortened.Shortened);
+            Assert.Equal(1000, shortened.Radius, 6);
+
+            // the mark's own radius wins over the road's
+            RoadProfile own = Profile(1000, 400);
+            Assert.Equal(400, Assert.Single(own.Curves).Radius, 6);
+            Assert.Equal(4.5, own.At(100), 6);
+
+            // the road goes on level beyond the first and last mark: those are breaks too (a sag here)
+            var longer = new List<SiteElement>
+            {
+                Path(RoadElements.StreetType, 0, 0, 200, 0, (RoadElements.VerticalRadiusParameter, ParamValue.Of(1000.0))),
+                Mark(50, 0), Mark(150, 5),
+            };
+            RoadProfile ends = Assert.Single(RoadElements.Profiles(longer, Cat));
+            Assert.Equal(2, ends.Curves.Count);
+            Assert.False(ends.Curves[0].Crest);
+            Assert.Equal(0.3125, ends.At(50), 6);
+            Assert.Equal(0, ends.At(10), 6);
+
+            // the slopes reported are those of the grades
+            Assert.Equal(0.05, RoadLevels.Slopes(new[] { p })[0].Slope, 6);
+        }
+
+        [Fact]
         public void LevelMarks_TheMarkingsLieOnTheSlopedSurface()
         {
             var elements = new List<SiteElement> { Path(RoadElements.StreetType, 0, 0, 100, 0) };

@@ -81,8 +81,12 @@ module ProjektniBiro
                     'hint' => '6,00 m: ulice do 40 km/h, putnička i manja teretna vozila.')
           list << f('arrows', 'Strelice smjera na kolovozu', 'bool')
           list << f('arrowSpacing', 'Razmak strelica', 'number', 'unit' => 'm', 'min' => 10, 'max' => 200, 'show' => { 'arrows' => true })
+          unless roundabout
+            list << group('g4', 'Visine (niveleta)')
+            list << f('verticalRadius', 'Vertikalno zaobljenje nivelete: radijus (0 = bez)', 'number', 'unit' => 'm', 'min' => 0, 'max' => 100_000,
+                    'hint' => 'Gdje se nagib mijenja (između tačaka različite visine), niveleta se zaobljava parabolom ovog radijusa, npr. 500–2000 m.')
+          end
           if new_street && !roundabout
-            list << group('g4', 'Visine tačaka osovine')
             list << f('heights', 'Visine', 'radio', 'options' => [%w[click Iz\ kliknutih\ tačaka\ (3D)], %w[same Sve\ iste], %w[each Upiši\ za\ svaku\ tačku]],
                       'hint' => 'Iz kliknutih tačaka: tačke na terenu ili na drugim cestama daju njihovu visinu. Uzdužni nagib preko 10 % se javlja.')
             list << f('height', 'Visina (Z modela; može i m n.v.)', 'number', 'unit' => 'm', 'min' => -10_000, 'max' => 10_000, 'show' => { 'heights' => %w[same each] })
@@ -103,7 +107,9 @@ module ProjektniBiro
            f('width', 'Širina kolovoza', 'number', 'unit' => 'm', 'min' => 1, 'max' => 20,
              'hint' => 'Od 5 m dvosmjerna sa srednjom linijom, uža jednosmjerna; bez ivičnjaka i trotoara.'),
            f('heights', 'Visine', 'radio', 'options' => [%w[click Iz\ kliknutih\ tačaka\ (3D)], %w[same Sve\ iste], %w[each Upiši\ za\ svaku\ tačku]]),
-           f('height', 'Visina (Z modela; može i m n.v.)', 'number', 'unit' => 'm', 'min' => -10_000, 'max' => 10_000, 'show' => { 'heights' => %w[same each] })]
+           f('height', 'Visina (Z modela; može i m n.v.)', 'number', 'unit' => 'm', 'min' => -10_000, 'max' => 10_000, 'show' => { 'heights' => %w[same each] }),
+           f('verticalRadius', 'Vertikalno zaobljenje nivelete: radijus (0 = bez)', 'number', 'unit' => 'm', 'min' => 0, 'max' => 100_000,
+             'hint' => 'Gdje se nagib mijenja, niveleta se zaobljava parabolom ovog radijusa, npr. 500–2000 m.')]
         end
 
         def roundabout_fields

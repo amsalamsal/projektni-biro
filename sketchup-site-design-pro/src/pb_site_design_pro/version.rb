@@ -2,7 +2,7 @@
 
 module ProjektniBiro
   module SiteDesignPro
-    VERSION = '0.3.9'
+    VERSION = '0.3.10'
     # Exchange schema major version this extension reads.
     SUPPORTED_SCHEMA_MAJOR = 1
     SCHEMA_VERSION = '1.1.0'

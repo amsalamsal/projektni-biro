@@ -24,17 +24,72 @@ namespace SiteDesignPro.Core.Roads
 
         /// <summary>Height above (+) or below (−) the base elevation of the roads, in metres.</summary>
         public double Value { get; }
+
+        /// <summary>Radius of the vertical curve at this mark (m); 0 takes that of the road.</summary>
+        public double Radius { get; set; }
+    }
+
+    /// <summary>A vertical curve (parabola) at a break of a road profile.</summary>
+    public sealed class VerticalCurve
+    {
+        public VerticalCurve(double station, double height, double gradeIn, double gradeOut, double asked, double tangent)
+        {
+            Station = station;
+            Height = height;
+            GradeIn = gradeIn;
+            GradeOut = gradeOut;
+            Asked = asked;
+            Tangent = tangent;
+        }
+
+        /// <summary>Station and height of the break (intersection of the grades).</summary>
+        public double Station { get; }
+
+        public double Height { get; }
+
+        public double GradeIn { get; }
+
+        public double GradeOut { get; }
+
+        /// <summary>The radius asked for (m).</summary>
+        public double Asked { get; }
+
+        /// <summary>Half the length of the curve (m), along the station.</summary>
+        public double Tangent { get; }
+
+        /// <summary>Radius the curve has: smaller than asked when the stretches beside the break are too short.</summary>
+        public double Radius => Math.Abs(GradeOut - GradeIn) < 1e-12 ? 0 : 2 * Tangent / Math.Abs(GradeOut - GradeIn);
+
+        public bool Shortened => Radius < Asked - 0.5;
+
+        /// <summary>Crest (konveksno) or sag (konkavno) curve.</summary>
+        public bool Crest => GradeOut < GradeIn;
+
+        /// <summary>Height of the curve below (crest) or above (sag) the break, at the break.</summary>
+        public double Offset => Math.Abs(GradeOut - GradeIn) * Tangent / 4;
+
+        public bool Contains(double station) => Math.Abs(station - Station) < Tangent;
+
+        public double At(double station)
+        {
+            double x = station - (Station - Tangent);
+            return Height + (GradeIn * (station - Station)) + ((GradeOut - GradeIn) * x * x / (4 * Tangent));
+        }
     }
 
     /// <summary>Heights along one road: marks projected on its axis, linear in between, level beyond the first and last.</summary>
     public sealed class RoadProfile
     {
-        public RoadProfile(RoadSpec road, double length, List<(double Station, double Height)> points)
+        public RoadProfile(RoadSpec road, double length, List<(double Station, double Height)> points, IReadOnlyList<double>? radii = null)
         {
             Road = road;
             Length = length;
             Points = points;
+            Curves = BuildCurves(radii);
         }
+
+        /// <summary>Vertical curves at the breaks (radius of the mark, else of the road; none when it is 0).</summary>
+        public List<VerticalCurve> Curves { get; }
 
         public RoadSpec Road { get; }
 
@@ -44,6 +99,72 @@ namespace SiteDesignPro.Core.Roads
         public List<(double Station, double Height)> Points { get; }
 
         public double At(double station)
+        {
+            foreach (VerticalCurve c in Curves)
+            {
+                if (c.Contains(station))
+                {
+                    return c.At(station);
+                }
+            }
+
+            return Linear(station);
+        }
+
+        /// <summary>
+        /// Curves at the breaks: the profile is level before the first and after the last mark, so the first and
+        /// last marks are breaks too where the road goes on. A curve takes at most half of each stretch beside it,
+        /// so curves never overlap (its radius is then smaller than asked).
+        /// </summary>
+        private List<VerticalCurve> BuildCurves(IReadOnlyList<double>? radii)
+        {
+            var list = new List<VerticalCurve>();
+            if (Points.Count == 0)
+            {
+                return list;
+            }
+
+            var v = new List<(double S, double H, double R)>();
+            if (Points[0].Station > 0.01)
+            {
+                v.Add((0, Points[0].Height, 0));
+            }
+
+            for (int i = 0; i < Points.Count; i++)
+            {
+                double own = radii != null && i < radii.Count ? radii[i] : 0;
+                v.Add((Points[i].Station, Points[i].Height, own > 0 ? own : Road.VerticalRadius));
+            }
+
+            if (Length - Points[Points.Count - 1].Station > 0.01)
+            {
+                v.Add((Length, Points[Points.Count - 1].Height, 0));
+            }
+
+            for (int i = 1; i < v.Count - 1; i++)
+            {
+                double l1 = v[i].S - v[i - 1].S, l2 = v[i + 1].S - v[i].S;
+                if (v[i].R <= 0 || l1 < 0.01 || l2 < 0.01)
+                {
+                    continue;
+                }
+
+                double g1 = (v[i].H - v[i - 1].H) / l1, g2 = (v[i + 1].H - v[i].H) / l2;
+                double dg = Math.Abs(g2 - g1);
+                if (dg < 1e-6)
+                {
+                    continue;
+                }
+
+                double t = Math.Min(v[i].R * dg / 2, Math.Min(l1, l2) / 2);
+                list.Add(new VerticalCurve(v[i].S, v[i].H, g1, g2, v[i].R, t));
+            }
+
+            return list;
+        }
+
+        /// <summary>Height on the straight grades between the marks (without the curves).</summary>
+        public double Linear(double station)
         {
             if (Points.Count == 0)
             {
@@ -136,7 +257,7 @@ namespace SiteDesignPro.Core.Roads
 
         public static List<RoadProfile> Profiles(IReadOnlyList<RoadSpec> roads, IEnumerable<RoadLevelMark> marks)
         {
-            var points = roads.Select(_ => new List<(double, double)>()).ToList();
+            var points = roads.Select(_ => new List<(double S, double H, double R)>()).ToList();
             foreach (RoadLevelMark m in marks)
             {
                 int best = -1;
@@ -157,14 +278,15 @@ namespace SiteDesignPro.Core.Roads
 
                 if (best >= 0)
                 {
-                    points[best].Add((bestStation, m.Value));
+                    points[best].Add((bestStation, m.Value, m.Radius));
                 }
             }
 
             var list = new List<RoadProfile>();
             for (int i = 0; i < roads.Count; i++)
             {
-                list.Add(new RoadProfile(roads[i], Length(roads[i].Axis, roads[i].Closed), points[i].OrderBy(p => p.Item1).ToList()));
+                var sorted = points[i].OrderBy(p => p.S).ToList();
+                list.Add(new RoadProfile(roads[i], Length(roads[i].Axis, roads[i].Closed), sorted.Select(p => (p.S, p.H)).ToList(), sorted.Select(p => p.R).ToList()));
             }
 
             return list;

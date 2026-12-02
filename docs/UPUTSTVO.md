@@ -162,7 +162,7 @@ kružni tokovi, prijelazi i rampe crtaju se direktno u SketchUpu; grade se **ist
 | Kružni tok | Otok 10–30 m, prijelazni prsten, broj i dužina krakova, presjek krakova; klik na centar (po želji drugi klik za smjer prvog kraka) |
 | Pješački prijelaz | Klik na ulicu: trake i širina se preuzimaju, prijelaz ide okomito preko kolovoza; opcija biciklističke staze 80 cm |
 | Cesta | Kolni prilaz, interna pristupna ili servisna cesta zadana širinom |
-| Kota saobraćajnice | Klikovi na ulicu i visina; između kota visina se mijenja linearno, nagib preko 10 % se javlja |
+| Kota saobraćajnice | Klikovi na ulicu i visina; između kota visina se mijenja linearno, a prelomi se zaobljavaju radijusom ulice (vertikalno zaobljenje), nagib preko 10 % se javlja |
 | Rampa za invalide | Klik na trotoar (ta strana) ili na kolovoz (obje strane) |
 | Garažna rampa | Pravolinijska, polukružna, spiralna ili kombinovana; jednosmjerna/dvosmjerna, širina trake, zaštitni razmak, ostrvo, visine (početak može na visini ulice), prijelazne dionice, blagi dio pred ulicom, ploča iznad i svijetla visina, odvodnja, zidovi, grijanje. Uz ulicu se nudi smjer okomit na nju |
 | Presjek rampe | Uzdužni presjek rampe na mjestu klika (prati izmjene rampe) |
@@ -176,6 +176,13 @@ kružni tokovi, prijelazi i rampe crtaju se direktno u SketchUpu; grade se **ist
   presjeci u grupi *Saobraćajnice – tekstovi i presjeci*.
 * Pri crtanju osovine: Enter ili dvostruki klik = kraj, Backspace = poništi tačku, u VCB se upisuje dužina u m,
   `dužina;visina` ili `v visina` (visina sljedeće tačke).
+* **Vertikalno zaobljenje nivelete** (AutoCAD i SketchUp): u prozoru ulice ili ceste polje *Vertikalno zaobljenje
+  nivelete: radijus* (npr. 500–2000 m; 0 = bez). Gdje se nagib mijenja (na kotama i na tačkama osovine s različitim
+  visinama), niveleta se zaobljava parabolom tog radijusa – konveksno na vrhu, konkavno u udolini; i 3D površine
+  prate zaobljenje. Ako su kote preblizu, zaobljenje zauzima najviše pola dionice s obje strane i radijus bude manji
+  (AutoCAD to javi). Jedna kota može imati svoj radijus (parametar *Radijus vertikalnog zaobljenja na ovoj koti* u
+  *Uredi element*). U AutoCAD-u se uz prelom ispisuje npr. „konveksno R = 1000 m, T = 25,00 m“. Postojeća ulica:
+  parametar *Radijus vertikalnog zaobljenja nivelete* u *Uredi element* (AutoCAD) ili *Uredi ulicu* (SketchUp).
 * Upozorenja (nagib ulice preko 10 %, rampe preko 17 %, mali radijus rampe, niska svijetla visina) javljaju se odmah;
   zadnji izvještaj: *Saobraćajnice → Izvještaj posljednje izgradnje*.
 

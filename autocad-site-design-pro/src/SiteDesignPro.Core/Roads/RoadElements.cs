@@ -27,6 +27,11 @@ namespace SiteDesignPro.Core.Roads
         public const string RampType = "road.curb_ramp";
         public const string LevelMarkType = "road.level_mark";
 
+        /// <summary>Radius of the vertical curves of a road (m; 0 = none) and that of one elevation mark (0 = the road's).</summary>
+        public const string VerticalRadiusParameter = "verticalRadius";
+
+        public const string MarkRadiusParameter = "radius";
+
         /// <summary>A point where the user wants an accessible kerb ramp (on the sidewalk: that side; on the carriageway: both).</summary>
         public const string RampMarkType = "road.curb_ramp_mark";
 
@@ -290,6 +295,7 @@ namespace SiteDesignPro.Core.Roads
                 };
             }
 
+            s.VerticalRadius = Math.Max(0, N(VerticalRadiusParameter, 0));
             s.Id = e.Id;
             s.Name = !string.IsNullOrWhiteSpace(e.Label) ? e.Label! : e.Name;
             s.Closed = path.Closed;
@@ -490,7 +496,10 @@ namespace SiteDesignPro.Core.Roads
             {
                 if (e.TypeId == LevelMarkType && e.Geometry is PointGeometry pg)
                 {
-                    list.Add(new RoadLevelMark(e.Id, new Vec2(pg.Position.X / unitsPerMeter, pg.Position.Y / unitsPerMeter), e.Parameters.Number("level", 0)));
+                    list.Add(new RoadLevelMark(e.Id, new Vec2(pg.Position.X / unitsPerMeter, pg.Position.Y / unitsPerMeter), e.Parameters.Number("level", 0))
+                    {
+                        Radius = Math.Max(0, e.Parameters.Number(MarkRadiusParameter, 0)),
+                    });
                 }
             }
 

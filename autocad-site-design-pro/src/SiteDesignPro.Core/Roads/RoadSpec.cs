@@ -110,6 +110,12 @@ namespace SiteDesignPro.Core.Roads
         public double CornerRadius { get; set; } = DefaultCornerRadius;
 
         /// <summary>
+        /// Radius of the vertical curves at the breaks of the road's profile (m, parameter verticalRadius); 0 keeps
+        /// the profile straight between the elevation marks. A mark can have its own radius.
+        /// </summary>
+        public double VerticalRadius { get; set; }
+
+        /// <summary>
         /// Kerb radius for residential streets (up to 40 km/h) used by passenger cars and small delivery trucks:
         /// small enough to keep pedestrians safe and crossings short, large enough for a small truck to turn.
         /// </summary>
@@ -215,6 +221,7 @@ namespace SiteDesignPro.Core.Roads
             Kerbs = Kerbs,
             Markings = Markings,
             CornerRadius = CornerRadius,
+            VerticalRadius = VerticalRadius,
             Median = Median,
             MedianTo = MedianTo,
             MedianTaper = MedianTaper,
