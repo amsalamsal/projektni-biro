@@ -392,76 +392,75 @@ module ProjektniBiro
           end
         end
 
-        # Elevation marks of a road go into the heights of its axis when that gives exactly the AutoCAD profile: every
-        # mark of the road lies on a vertex of the axis, the axis is open and straight-segmented and no mark has a
-        # radius of its own. The vertices between the marks then get the height of the profile there (straight
-        # between the marks, level beyond the first and last one), so the axis is the same road as in AutoCAD and
-        # its heights can be edited in SketchUp. Otherwise the marks stay marks and the engine reads them as AutoCAD
-        # does. A mark belongs to the nearest road whose edge is less than 1 m away (as in AutoCAD).
+        # Elevation marks go into the heights of a road axis when that gives exactly the AutoCAD profile: the axis is
+        # open and without arcs, the marks near it (its edge less than 1 m away, as AutoCAD takes them) all lie on
+        # its vertices and none has a radius of its own. The vertices between the marks then get the height of the
+        # profile there (straight between the marks, level beyond the first and last one), so the axis is the same
+        # road as in AutoCAD and its heights can be edited in SketchUp. Every other mark stays a mark, which the
+        # engine reads as AutoCAD does. (A mark where two roads meet may lie on a vertex of one and on the axis of
+        # the other: it goes into the first, the engine makes it a mark again from there.)
         # Returns the ids of the marks that went into an axis.
         def absorb_marks(store, marks, existing, stats)
           absorbed = []
           return absorbed if marks.empty?
 
           roads = store.records.select { |r| NETWORK_ROADS.include?(r.type) && r.kind == 'path' }
-          owned = Hash.new { |h, k| h[k] = [] }
-          loose = []
-          marks.each do |it, geometry|
-            road = owner(roads, geometry['position'])
-            road ? owned[road] << [it, geometry] : loose << [it, geometry]
+          heights = {}
+          roads.each do |r|
+            h = axis_heights(r, marks)
+            heights[r] = h if h
           end
-          owned.each do |road, list|
-            heights = axis_heights(road.geometry, list)
-            unless heights
-              loose.concat(list)
+          marks.each do |it, geometry|
+            pos = geometry['position']
+            road = heights.keys.find { |r| vertex_at(r.geometry, pos) }
+            unless road
+              put(store, existing[it.id], it, geometry, stats)
               next
             end
 
+            remember_absorbed(store.model, it.id, road.id, vertex_at(road.geometry, pos))
+            old = existing[it.id]
+            store.erase(old.ref) if old && old.ref && old.ref.valid?
+            absorbed << it.id
+            stats['heights'] += 1
+          end
+          heights.each do |road, h|
             g = JSON.parse(JSON.generate(road.geometry))
-            g['vertices'] = g['vertices'].each_with_index.map { |v, i| [v[0], v[1], heights[i]] }
+            g['vertices'] = g['vertices'].each_with_index.map { |v, i| [v[0], v[1], h[i]] }
             store.update(road.ref, geometry: g)
             road.geometry = g
-            list.each do |it, geometry|
-              pos = geometry['position']
-              index = g['vertices'].index { |v| Math.hypot(v[0] - pos[0], v[1] - pos[1]) < 0.05 }
-              remember_absorbed(store.model, it.id, road.id, index)
-              old = existing[it.id]
-              store.erase(old.ref) if old && old.ref && old.ref.valid?
-              absorbed << it.id
-              stats['heights'] += 1
-            end
           end
-          loose.each { |it, geometry| put(store, existing[it.id], it, geometry, stats) }
           absorbed
         end
 
-        def owner(roads, pos)
-          best = nil
-          roads.each do |r|
-            pts = Geometry.tessellate(r.geometry['vertices'], r.geometry['bulges'], r.geometry['closed'] == true, 0.05)
-            hit = Plan.nearest(pts, pos, r.geometry['closed'] == true)
-            next unless hit
-
-            gap = hit[:dist] - SourceStore.half_width(r)
-            best = [r, gap] if gap < 1.0 && (best.nil? || gap < best[1])
-          end
-          best && best[0]
+        def vertex_at(geometry, pos)
+          geometry['vertices'].index { |q| Math.hypot(q[0] - pos[0], q[1] - pos[1]) < 0.05 }
         end
 
-        # Heights of every vertex of the axis from its marks, or nil when the marks cannot become the axis heights.
-        def axis_heights(geometry, list)
+        # Heights of every vertex of the axis from the marks on its vertices, or nil when the marks cannot become
+        # the axis heights (none on it, one beside its vertices, a radius of its own, a closed axis or one with arcs).
+        def axis_heights(road, marks)
+          geometry = road.geometry
           v = geometry['vertices']
-          return nil if geometry['closed'] == true || !geometry['bulges'].nil?
+          return nil if geometry['closed'] == true || !geometry['bulges'].nil? || v.length < 2
 
+          half = SourceStore.half_width(road)
           known = {}
-          list.each do |it, g|
+          marks.each do |it, g|
             pos = g['position']
+            index = vertex_at(geometry, pos)
+            if index.nil?
+              return nil if Plan.nearest(v, pos)[:dist] - half < 1.0
+
+              next
+            end
             level = it.params['level']
-            index = v.index { |q| Math.hypot(q[0] - pos[0], q[1] - pos[1]) < 0.05 }
-            return nil if index.nil? || !level.is_a?(Numeric) || it.params['radius'].to_f.positive?
+            return nil if !level.is_a?(Numeric) || it.params['radius'].to_f.positive?
 
             known[index] = level.to_f
           end
+          return nil if known.empty?
+
           stations = [0.0]
           (1...v.length).each { |i| stations << stations.last + Math.hypot(v[i][0] - v[i - 1][0], v[i][1] - v[i - 1][1]) }
           marked = known.keys.sort

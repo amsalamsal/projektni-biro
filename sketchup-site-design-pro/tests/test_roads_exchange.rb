@@ -64,6 +64,16 @@ class TestRoadsExchange < Minitest::Test
     X.sync(m3, [item('u1', R::STREET, axis, R::StreetSpec.new({}).to_params), mark('k1', 10, 0, 2.0, 'radius' => 800.0)], Geom::Transformation.new, delete: false)
     assert_equal 1, R::SourceStore.new(m3).records.count { |r| r.type == R::LEVEL_MARK }
 
+    # where two roads meet: the mark on the end of the side road lies on the axis of the main road
+    m5 = Sketchup::Model.new
+    side = path(20, 0, 0, 20, 30, 0, 20, 60, 0)
+    X.sync(m5, [item('u1', R::STREET, axis, R::StreetSpec.new({}).to_params), item('u2', R::STREET, side, R::StreetSpec.new({}).to_params),
+                mark('k1', 20, 0, 0.0), mark('k2', 20, 60, 3.0)], Geom::Transformation.new, delete: false)
+    recs = R::SourceStore.new(m5).records
+    assert_equal [0.0, 1.5, 3.0], recs.find { |r| r.id == 'u2' }.geometry['vertices'].map { |v| v[2] }
+    assert_equal [0.0] * 6, recs.find { |r| r.id == 'u1' }.geometry['vertices'].map { |v| v[2] }
+    assert_equal 0, recs.count { |r| r.type == R::LEVEL_MARK }
+
     # a mark far from every road stays a mark
     m4 = Sketchup::Model.new
     X.sync(m4, [item('u1', R::STREET, axis, R::StreetSpec.new({}).to_params), mark('k9', 20, 30, 1.0)], Geom::Transformation.new, delete: false)
