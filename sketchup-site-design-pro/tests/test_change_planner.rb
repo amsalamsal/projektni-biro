@@ -91,4 +91,16 @@ class TestChangePlanner < Minitest::Test
     assert_equal 'Novo: 5', plan.summary
     assert_equal 5, plan.to_h['actions'].length
   end
+
+  def test_elements_built_by_an_earlier_version_are_rebuilt_once_unless_edited_here
+    old = ModelEntry.new(id: 'a', project_id: 'P', type_id: 'furniture.bench', content_hash: 'h', ref: nil, outdated: true)
+    el = Struct.new(:id, :content_hash, :builder).new('a', 'h', 'bench')
+    planner = ChangePlanner.new({})
+    assert_equal :update, planner.send(:plan_element, el, old).kind
+    current = ModelEntry.new(id: 'a', project_id: 'P', type_id: 'furniture.bench', content_hash: 'h', ref: nil, outdated: false)
+    assert_equal :unchanged, planner.send(:plan_element, el, current).kind
+    edited = ModelEntry.new(id: 'a', project_id: 'P', type_id: 'furniture.bench', content_hash: 'h', ref: nil, outdated: true,
+                            local_params: { 'length' => 2.0 })
+    assert_equal :keep_local, planner.send(:plan_element, el, edited).kind
+  end
 end

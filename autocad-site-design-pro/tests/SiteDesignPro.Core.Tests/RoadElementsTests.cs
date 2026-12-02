@@ -407,6 +407,35 @@ namespace SiteDesignPro.Core.Tests
         }
 
         [Fact]
+        public void LevelMarks_AMarkWhereOneRoadGoesOnAsAnother_GivesBothRoadsThatHeight()
+        {
+            ElementType mt = Cat.RequireType(RoadElements.LevelMarkType);
+            SiteElement Mark(double x, double y, double v)
+            {
+                var e = new SiteElement(Guid.NewGuid().ToString(), RoadElements.LevelMarkType, new PointGeometry(new Vec3(x, y, 0), 0)) { Parameters = mt.CreateDefaultParameters() };
+                e.Parameters["level"] = ParamValue.Of(v);
+                return e;
+            }
+
+            // a street with a bike lane (wider) going on as one without, the mark at the common point
+            SiteElement wide = Path(RoadElements.StreetType, 0, 0, 50, 0, ("bikeRight", ParamValue.Of(2.0)));
+            SiteElement narrow = Path(RoadElements.StreetType, 50, 0, 100, 0);
+            List<RoadProfile> profiles = RoadElements.Profiles(new List<SiteElement> { wide, narrow, Mark(0, 0, 0), Mark(50, 0, 0.44), Mark(100, 0, 1.0) }, Cat);
+            Assert.Equal(2, profiles.Count);
+            RoadProfile a = profiles.Single(p => p.Road.Id == wide.Id), b = profiles.Single(p => p.Road.Id == narrow.Id);
+            Assert.Equal(0.44, a.At(50), 6);
+            Assert.Equal(0.44, b.At(0), 6);   // was 1,0: the mark went only to the wider street
+            Assert.Equal(0.72, b.At(25), 6);
+
+            // a side road ending on a main road takes the mark at its end as well
+            SiteElement main = Path(RoadElements.StreetType, 0, 0, 100, 0, ("bikeRight", ParamValue.Of(2.0)));
+            SiteElement side = Path(RoadElements.StreetType, 40, 0, 40, 60);
+            List<RoadProfile> t = RoadElements.Profiles(new List<SiteElement> { main, side, Mark(40, 0, 0.5), Mark(40, 60, 3.5) }, Cat);
+            Assert.Equal(0.5, t.Single(p => p.Road.Id == side.Id).At(0), 6);
+            Assert.Equal(0.5, t.Single(p => p.Road.Id == main.Id).At(40), 6);
+        }
+
+        [Fact]
         public void VerticalCurves_RoundTheProfileAtTheBreaks_WithTheRadiusOfTheRoadOrOfTheMark()
         {
             ElementType mt = Cat.RequireType(RoadElements.LevelMarkType);

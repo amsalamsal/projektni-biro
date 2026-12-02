@@ -255,6 +255,9 @@ namespace SiteDesignPro.Core.Roads
                 ? value - baseLevel
                 : value;
 
+        /// <summary>How close a mark must be to the end of a road axis to give that end its height (m).</summary>
+        public const double EndTolerance = 0.5;
+
         public static List<RoadProfile> Profiles(IReadOnlyList<RoadSpec> roads, IEnumerable<RoadLevelMark> marks)
         {
             var points = roads.Select(_ => new List<(double S, double H, double R)>()).ToList();
@@ -279,6 +282,27 @@ namespace SiteDesignPro.Core.Roads
                 if (best >= 0)
                 {
                     points[best].Add((bestStation, m.Value, m.Radius));
+                }
+
+                // a road that begins or ends at the mark takes it too: where a road goes on as another one (a street
+                // with a bike lane continuing as one without) or a side road ends at a main road, both have that height
+                // there, not only the one whose edge is nearest
+                for (int i = 0; i < roads.Count; i++)
+                {
+                    RoadSpec r = roads[i];
+                    if (i == best || r.Closed || r.Axis.Count < 2)
+                    {
+                        continue;
+                    }
+
+                    if (r.Axis[0].DistanceTo(m.Position) <= EndTolerance)
+                    {
+                        points[i].Add((0, m.Value, m.Radius));
+                    }
+                    else if (r.Axis[r.Axis.Count - 1].DistanceTo(m.Position) <= EndTolerance)
+                    {
+                        points[i].Add((Length(r.Axis, false), m.Value, m.Radius));
+                    }
                 }
             }
 

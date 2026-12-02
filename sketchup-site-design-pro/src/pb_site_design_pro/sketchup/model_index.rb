@@ -58,7 +58,8 @@ module ProjektniBiro
           current_fingerprint: fingerprint(entity),
           deleted_in_source: entity.get_attribute(DICT, 'deletedInSource') == true,
           local_params: local ? JSON.parse(local) : nil,
-          ref: entity
+          ref: entity,
+          outdated: entity.get_attribute(DICT, 'built') != ChangePlanner::BUILD_REVISION
         )
       end
 

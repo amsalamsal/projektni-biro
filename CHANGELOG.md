@@ -2,6 +2,16 @@
 
 ## Neobjavljeno
 
+### Verzija 0.3.15 – visina na spoju dvije ulice; stari 3D se ponovo izgradi (2.12.)
+
+* **Ispravljeno (AutoCAD i SketchUp):** kota na mjestu gdje se jedna ulica nastavlja u drugu (npr. ulica s
+  biciklističkom stazom u ulicu bez nje) pripadala je samo široj ulici; uža je na svom početku dobila visinu sljedeće
+  kote, pa je u SketchUpu na spoju nastala stepenica. Sada kotu dobije i svaka ulica koja na njoj počinje ili završava
+  (i sporedna ulica koja završava na glavnoj).
+* SketchUp: elementi izgrađeni starijom verzijom ponovo se izgrade jednom (pri sljedećem uvozu ili *Osvježi
+  saobraćajnice*), pa ispravke izgleda (npr. bez linija trouglova na zakrivljenim ulicama iz 0.3.13) stignu i na
+  postojeće modele. Elementi mijenjani u SketchUpu se ne diraju.
+
 ### Verzija 0.3.14 – Z osovine iz AutoCAD-a više ne mijenja visine ulice u SketchUpu (2.12.)
 
 * **Ispravljeno:** osovina ulice iz AutoCAD-a sa svojim Z visinama (3D polilinija, tačke uhvaćene na objekte s

@@ -9,8 +9,9 @@ module ProjektniBiro
     #   deleted_in_source    - already marked as deleted by an earlier import
     #   local_params         - parameters edited in SketchUp (Site Design Pro edit dialog), or nil
     #   ref                  - opaque reference to the entity (adapter use only)
+    #   outdated             - built by an earlier version that drew it differently (ChangePlanner::BUILD_REVISION)
     ModelEntry = Compat.kw_struct(:id, :project_id, :type_id, :content_hash, :stored_fingerprint, :current_fingerprint,
-                                  :deleted_in_source, :local_params, :ref) do
+                                  :deleted_in_source, :local_params, :ref, :outdated) do
       def locally_modified?
         (stored_fingerprint && current_fingerprint && stored_fingerprint != current_fingerprint) ||
           (local_params.is_a?(Hash) && !local_params.empty?)
@@ -24,6 +25,10 @@ module ProjektniBiro
 
     # Compares a package with the model and plans the import. Pure: never touches the model.
     class ChangePlanner
+      # Raised when the 3D of unchanged elements comes out differently (e.g. 0.3.15: the edges inside curved road
+      # surfaces are hidden): elements built before are rebuilt once, unless they were edited in SketchUp.
+      BUILD_REVISION = 1
+
       POLICIES = {
         modified: %w[keep overwrite],   # elements edited in SketchUp whose source also changed
         deleted: %w[mark delete keep]   # managed elements missing from the package
@@ -81,7 +86,9 @@ module ProjektniBiro
 
         source_changed = entry.content_hash != el.content_hash
         local = entry.locally_modified?
-        if !source_changed && !local
+        if !source_changed && !local && entry.outdated
+          PlanAction.new(:update, el, entry, 'Ponovo izgrađeno novom verzijom dodatka.')
+        elsif !source_changed && !local
           PlanAction.new(:unchanged, el, entry, nil)
         elsif !source_changed
           PlanAction.new(:keep_local, el, entry, 'Izmijenjeno u SketchUp-u; izvor nepromijenjen – izmjene iz SketchUp-a se zadržavaju.')

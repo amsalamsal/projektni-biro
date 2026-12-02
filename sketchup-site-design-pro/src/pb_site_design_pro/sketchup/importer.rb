@@ -305,7 +305,7 @@ module ProjektniBiro
           'contentHash' => element.content_hash, 'revision' => element.revision, 'lod' => @lod,
           'params' => JSON.generate(element.params), 'properties' => JSON.generate(element.properties),
           'custom' => JSON.generate(element.custom), 'importedAt' => Time.now.utc.strftime('%Y-%m-%dT%H:%M:%SZ'),
-          'deletedInSource' => false
+          'deletedInSource' => false, 'built' => ChangePlanner::BUILD_REVISION
         }
         if element.kind == 'point'
           attrs['position'] = element.geometry[:position]
