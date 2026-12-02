@@ -2,6 +2,13 @@
 
 ## Neobjavljeno
 
+### Verzija 0.3.13 – bez linija trouglova na zakrivljenim ulicama (2.12.)
+
+* SketchUp: na ulici s lukom u osovini (ili s vertikalnim zaobljenjem) površine kolovoza, trotoara i ivičnjaka više
+  ne pokazuju linije trouglova. Rubovi između trouglova iste površine koji se lome manje od 10° se sakriju (nisu
+  obrisani ni omekšani, pa Push/Pull radi kao i prije); oštri rubovi (strana ivičnjaka) i granice materijala ostaju.
+  Postojeće ulice se poprave s *Saobraćajnice → Osvježi saobraćajnice*.
+
 ### Verzija 0.3.12 – ispravka visina ulica pri prenosu iz AutoCAD-a u SketchUp (2.12.)
 
 * **Ispravljeno:** kad su kote iz AutoCAD-a stajale samo na nekim tačkama osovine (npr. krivina nacrtana s puno

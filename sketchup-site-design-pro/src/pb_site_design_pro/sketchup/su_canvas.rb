@@ -12,6 +12,9 @@ module ProjektniBiro
     class SuCanvas
       DICT = 'SiteDesignPro'
       COPLANAR_ANGLE = 0.05 * Math::PI / 180.0
+      # Edges between two triangles of one smooth surface that meet at less than this angle are hidden: a curved
+      # and sloped road (an arc in the axis, a vertical curve) is not one plane, but its triangles should not show.
+      GENTLE_ANGLE = 10.0 * Math::PI / 180.0
       PLANAR_TOL = 1e-4 # metres
 
       attr_reader :entities, :stats
@@ -54,7 +57,10 @@ module ProjektniBiro
           add_polygon_mesh(grp.entities, polygons)
         else
           polygons.each { |poly| add_polygon(grp.entities, poly, solid) }
-          join_coplanar(grp.entities) if smooth
+          if smooth
+            join_coplanar(grp.entities)
+            hide_coplanar(grp.entities)
+          end
         end
         grp.material = @materials.get(material)
         grp.layer = @tags[tag] if tag && @tags[tag]
@@ -189,20 +195,21 @@ module ProjektniBiro
         Log.write(:debug, "spajanje ravnih trouglova nije uspjelo (#{e.message})")
       end
 
-      # In a large triangle mesh the edges between two triangles in one plane are hidden (not softened, not
-      # smoothed and not erased): a flat or evenly sloped part shows no diagonals, while every triangle stays a face
-      # of its own that Push/Pull works on. Edges where the surface bends stay visible.
+      # In a smooth surface the edges between two triangles in one plane, or bending only gently (less than
+      # GENTLE_ANGLE: a curved and sloped road), are hidden (not softened, not smoothed and not erased): the surface
+      # shows no diagonals, while every triangle stays a face of its own that Push/Pull works on. Edges where the
+      # surface turns sharply (the side of a kerb) and between materials stay visible.
       def hide_coplanar(ents)
-        coplanar_edges(ents).each { |e| e.hidden = true }
+        coplanar_edges(ents, GENTLE_ANGLE).each { |e| e.hidden = true }
       rescue StandardError => e # hiding is cosmetic
         Log.write(:debug, "skrivanje ivica ravnih trouglova nije uspjelo (#{e.message})")
       end
 
-      def coplanar_edges(ents)
+      def coplanar_edges(ents, angle = COPLANAR_ANGLE)
         ents.grep(Sketchup::Edge).select do |edge|
           faces = edge.faces
           faces.length == 2 && faces[0].material == faces[1].material &&
-            faces[0].normal.angle_between(faces[1].normal) < COPLANAR_ANGLE
+            faces[0].normal.angle_between(faces[1].normal) < angle
         end
       end
     end

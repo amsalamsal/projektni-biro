@@ -257,7 +257,7 @@ module Sketchup
   end
 
   class Drawingelement < Entity
-    attr_accessor :layer, :material
+    attr_accessor :layer, :material, :hidden
 
     def erase!
       parent.entities.remove(self)
