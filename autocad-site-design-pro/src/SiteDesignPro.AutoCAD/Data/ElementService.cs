@@ -741,10 +741,10 @@ namespace SiteDesignPro.AutoCAD.Data
             ElementType type = catalog.RequireType(element.TypeId);
             if (element.TypeId == TrafficSigns.TypeId)
             {
-                ParameterSet p = element.Parameters.Clone();
-                if (TrafficSigns.FollowChoice(Read(entity)?.Element?.Parameters.Text(TrafficSigns.Parameter, TrafficSigns.None), p))
+                ParameterSet signParams = element.Parameters.Clone();
+                if (TrafficSigns.FollowChoice(Read(entity)?.Element?.Parameters.Text(TrafficSigns.Parameter, TrafficSigns.None), signParams))
                 {
-                    element.Parameters = p;
+                    element.Parameters = signParams;
                 }
             }
 
