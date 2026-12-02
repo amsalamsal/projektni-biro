@@ -411,6 +411,84 @@ module ProjektniBiro
       end
 
       # Builds the request the road engine reads.
+      # Arcs in a road axis (the AutoCAD grip option "Convert to Arc"): a straight segment becomes an arc through a
+      # point or with a radius, an arc becomes straight again. Bulges as in AutoCAD: tan(sweep / 4), positive
+      # counter-clockwise (the arc bulges to the right of the direction of the segment).
+      module Arcs
+        module_function
+
+        # Largest bulge: an arc of almost a full circle is not a road.
+        MAX_BULGE = Math.tan(300.0 * Math::PI / 180 / 4)
+
+        # Bulge of the arc from a through p to b (plan), 0 when p lies on the chord.
+        def bulge_through(a, b, p)
+          ab = Geometry.sub(b, a)
+          side = Geometry.cross(ab, Geometry.sub(p, a))
+          pa = Geometry.sub(a, p)
+          pb = Geometry.sub(b, p)
+          la = Geometry.len(pa)
+          lb = Geometry.len(pb)
+          return 0.0 if Geometry.len(ab) < 1e-9 || la < 1e-9 || lb < 1e-9 || side.abs < 1e-9 * Geometry.len(ab)
+
+          # the inscribed angle at p; the arc through p has the central angle 2 pi - 2 alpha
+          alpha = Math.acos([[Geometry.dot(pa, pb) / (la * lb), -1.0].max, 1.0].min)
+          b = Math.tan((Math::PI - alpha) / 2)
+          b = [b, MAX_BULGE].min
+          side.negative? ? b : -b
+        end
+
+        # Bulge of the shorter arc of radius r on the side of point p (nil when the chord is longer than 2 r).
+        def bulge_for_radius(a, b, r, p)
+          c = Geometry.dist(a, b)
+          return nil if r.nil? || c < 1e-9 || r < (c / 2) - 1e-9
+
+          sweep = 2 * Math.asin([c / (2 * r), 1.0].min)
+          side = Geometry.cross(Geometry.sub(b, a), Geometry.sub(p, a))
+          t = Math.tan(sweep / 4)
+          side.negative? ? t : -t
+        end
+
+        # Radius of a segment with a bulge (0 for a straight one).
+        def radius(a, b, bulge)
+          return 0.0 if bulge.to_f.abs < 1e-12
+
+          Geometry.arc_from_bulge(a, b, bulge.to_f)[:radius]
+        end
+
+        # Segment of a path geometry nearest to p in plan: [index, distance].
+        def nearest_segment(geometry, p)
+          v = geometry['vertices']
+          closed = geometry['closed'] == true
+          best = nil
+          Geometry.segment_count(v, closed).times do |i|
+            a = v[i]
+            b = v[(i + 1) % v.length]
+            pts = Geometry.tessellate([a, b], [bulge(geometry, i)], false, 0.02)
+            hit = Plan.nearest(pts, p, false)
+            best = [i, hit[:dist]] if hit && (best.nil? || hit[:dist] < best[1])
+          end
+          best
+        end
+
+        def bulge(geometry, i)
+          (geometry['bulges'] || [])[i].to_f
+        end
+
+        # The geometry with segment i given the bulge (no bulges kept when all segments are straight).
+        def with_bulge(geometry, i, value)
+          g = JSON.parse(JSON.generate(geometry))
+          n = Geometry.segment_count(g['vertices'], g['closed'] == true)
+          bulges = (0...n).map { |k| (g['bulges'] || [])[k].to_f }
+          bulges[i] = value.to_f
+          if bulges.any? { |x| x.abs > 1e-12 }
+            g['bulges'] = bulges
+          else
+            g.delete('bulges')
+          end
+          g
+        end
+      end
+
       module Request
         module_function
 

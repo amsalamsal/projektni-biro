@@ -2,6 +2,13 @@
 
 ## Neobjavljeno
 
+### Verzija 0.3.11 – lukovi u osovinama saobraćajnica u SketchUpu (2.12.)
+
+* SketchUp: nova naredba **Saobraćajnice → Zakrivi osovinu (luk)** (i dugme na traci), kao *Convert to Arc* u
+  AutoCAD-u: klik na dionicu osovine ulice ili ceste, pa tačka kroz koju luk prolazi (pregled luka i radijusa uz
+  kursor) ili radijus upisan u VCB; 0 vraća ravnu dionicu. Ulica se odmah ponovo gradi po luku (kolovoz, trotoari,
+  ivičnjaci, oznake, visine), a luk se prenosi i u AutoCAD.
+
 ### Verzija 0.3.10 – vertikalno zaobljenje nivelete saobraćajnica (2.12.)
 
 * Ulice i ceste s različitim visinama mogu imati **vertikalno zaobljenje**: radijus (npr. 500–2000 m) se zadaje pri

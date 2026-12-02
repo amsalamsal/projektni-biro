@@ -362,6 +362,19 @@ module ProjektniBiro
           point_marks(LEVEL_MARK, 'Kota saobraćajnice: kliknite mjesto na ulici (Enter za kraj). Između kota visina se mijenja linearno; na prelomima je zaobljena radijusom ulice (ako je zadan).')
         end
 
+        # ---- Zakrivi osovinu
+
+        def arc_axis
+          roads = -> { store.records.select { |r| Roads.network_road?(r.type) && r.kind == 'path' } }
+          if roads.call.empty?
+            UI.messagebox('U modelu nema ulica ni cesta. Nova ulica: Saobraćajnice > Ulica.')
+            return
+          end
+          model.select_tool(Tools::ArcTool.new(roads) do |rec, i, bulge|
+            change(bulge.zero? ? 'Ravna dionica' : 'Zakrivi osovinu') { |st| st.update(rec.ref, geometry: Arcs.with_bulge(rec.geometry, i, bulge)) }
+          end)
+        end
+
         def curb_ramp
           point_marks(CURB_RAMP_MARK, 'Rampa za invalide (120 cm): kliknite sredinu – na trotoaru (ta strana) ili na kolovozu (obje strane). Enter za kraj.')
         end
@@ -612,6 +625,7 @@ module ProjektniBiro
             [:edit, command('Uredi ulicu', 'Trake, širine, trotoari, staze, radijus i strelice ulice (odaberite osovinu ili kliknite ulicu); obična cesta postaje ulica.', 'streetedit') { edit_street }],
             [:roundabout, command('Kružni tok', 'Cijeli kružni tok iz jedne tačke: prsten, otok, ivičnjaci, razdjelni otoci, prijelazi, oznake i krakovi.', 'roundabout') { roundabout }],
             [:crossing, command('Pješački prijelaz', 'Bijele pruge 0,50 m s razmakom 0,50 m preko svih traka; na ulici se sam okrene i uzme trake.', 'crossing') { crossing }],
+            [:arc, command('Zakrivi osovinu (luk)', 'Kao „Convert to Arc“ u AutoCAD-u: kliknite dionicu osovine, pa tačku kroz koju luk prolazi ili upišite radijus; 0 = ravna dionica.', 'roadarc') { arc_axis }],
             [:road, command('Cesta (kolni prilaz, pristupna, servisna)', 'Cesta zadana širinom; spaja se s ulicama (kolni prilaz dobija zaobljenje i spuštenu stazu).', 'road') { simple_road }],
             [:level, command('Kota saobraćajnice', 'Visina na ulici; između kota visina se mijenja linearno (prelomi zaobljeni radijusom ulice), nagib preko 10 % se javlja.', 'level') { level_mark }],
             [:curb, command('Rampa za invalide', 'Rampa 120 cm gdje kliknete: na trotoaru s te strane, na kolovozu s obje strane.', 'curbramp') { curb_ramp }],

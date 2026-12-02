@@ -67,14 +67,14 @@ class TestRoadsUi < Minitest::Test
   def test_menu_toolbar_and_icons
     items = roads_menu.items.reject { |i| i == :separator }.map(&:text)
     ['Ulica', 'Uredi ulicu', 'Kružni tok', 'Pješački prijelaz', 'Kota saobraćajnice', 'Rampa za invalide', 'Garažna rampa',
-     'Presjek rampe', 'Osvježi saobraćajnice', 'Ulica iz odabranih linija'].each { |t| assert_includes items, t }
+     'Presjek rampe', 'Osvježi saobraćajnice', 'Ulica iz odabranih linija', 'Zakrivi osovinu (luk)'].each { |t| assert_includes items, t }
     roads_menu.items.reject { |i| i == :separator }.each do |c|
       next unless c.small_icon
 
       assert File.file?(c.small_icon), c.small_icon
       assert File.file?(c.large_icon), c.large_icon
     end
-    assert(ObjectSpace.each_object(UI::Toolbar).any? { |t| t.items.length == 11 })
+    assert(ObjectSpace.each_object(UI::Toolbar).any? { |t| t.items.length == 12 })
   end
 
   def test_street_is_drawn_and_kept_even_without_the_engine
@@ -96,6 +96,50 @@ class TestRoadsUi < Minitest::Test
     assert_in_delta 1.5, rec.geometry['vertices'][2][2], 1e-6
     assert_in_delta 2.0, rec.params['lanesLeft']
     assert(UI.log.any? { |e| e[0] == :messagebox && e[1] =~ /izmjena je sačuvana/i })
+  end
+
+  def test_a_segment_of_the_axis_becomes_an_arc_and_straight_again
+    ENV['SDP_ROADS_ENGINE'] = 'nepostojeci-motor-xyz'
+    run_command('Ulica')
+    form
+    t = @model.tool
+    click(t, 0, 0)
+    click(t, 40, 0)
+    click(t, 40, 40)
+    t.onReturn(@view)
+
+    run_command('Zakrivi osovinu (luk)')
+    arc = @model.tool
+    assert_kind_of R::Tools::ArcTool, arc
+    refute arc.enableVCB?
+    click(arc, 20, 30) # far from every road: nothing
+    refute arc.enableVCB?
+    click(arc, 20, 1)  # the first segment
+    assert arc.enableVCB?
+    arc.onMouseMove(0, Units.m_to_in(20), Units.m_to_in(-8), @view)
+    arc.draw(@view)
+    click(arc, 20, -8) # the arc goes through (20, -8)
+    rec = R::SourceStore.new(@model).records.first
+    bulge = rec.geometry['bulges'][0]
+    assert_operator bulge, :>, 0
+    assert_equal 0.0, rec.geometry['bulges'][1]
+    pts = Geometry.tessellate(rec.geometry['vertices'], rec.geometry['bulges'], false, 0.001, 4096)
+    assert_operator R::Plan.nearest(pts, [20.0, -8.0])[:dist], :<, 0.02
+
+    # the second segment with a radius, then the first one straight again
+    click(arc, 41, 20)
+    arc.onMouseMove(0, Units.m_to_in(45), Units.m_to_in(20), @view)
+    arc.onUserText('30', @view)
+    rec = R::SourceStore.new(@model).records.first
+    assert_in_delta 30.0, R::Arcs.radius(rec.geometry['vertices'][1], rec.geometry['vertices'][2], rec.geometry['bulges'][1]), 1e-6
+    click(arc, 20, -7)
+    arc.onUserText('15', @view) # shorter than half the segment (20 m)
+    assert(UI.log.any? { |e| e[0] == :messagebox && e[1] =~ /najmanje pola dionice/ })
+    arc.onUserText('0', @view)
+    rec = R::SourceStore.new(@model).records.first
+    assert_equal 0.0, rec.geometry['bulges'][0]
+    arc.onCancel(0, @view)
+    assert_nil @model.tool
   end
 
   def test_whole_network_with_the_engine

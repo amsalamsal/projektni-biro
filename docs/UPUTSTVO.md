@@ -162,6 +162,7 @@ kružni tokovi, prijelazi i rampe crtaju se direktno u SketchUpu; grade se **ist
 | Kružni tok | Otok 10–30 m, prijelazni prsten, broj i dužina krakova, presjek krakova; klik na centar (po želji drugi klik za smjer prvog kraka) |
 | Pješački prijelaz | Klik na ulicu: trake i širina se preuzimaju, prijelaz ide okomito preko kolovoza; opcija biciklističke staze 80 cm |
 | Cesta | Kolni prilaz, interna pristupna ili servisna cesta zadana širinom |
+| Zakrivi osovinu (luk) | Kao *Convert to Arc* u AutoCAD-u: klik na dionicu osovine ulice ili ceste, pa klik na tačku kroz koju luk prolazi (vidi se luk i R) ili upis radijusa u VCB (kraći luk na strani kursora); 0 = dionica ponovo ravna. Više dionica zaredom, Esc = druga dionica / kraj |
 | Kota saobraćajnice | Klikovi na ulicu i visina; između kota visina se mijenja linearno, a prelomi se zaobljavaju radijusom ulice (vertikalno zaobljenje), nagib preko 10 % se javlja |
 | Rampa za invalide | Klik na trotoar (ta strana) ili na kolovoz (obje strane) |
 | Garažna rampa | Pravolinijska, polukružna, spiralna ili kombinovana; jednosmjerna/dvosmjerna, širina trake, zaštitni razmak, ostrvo, visine (početak može na visini ulice), prijelazne dionice, blagi dio pred ulicom, ploča iznad i svijetla visina, odvodnja, zidovi, grijanje. Uz ulicu se nudi smjer okomit na nju |
@@ -172,6 +173,8 @@ kružni tokovi, prijelazi i rampe crtaju se direktno u SketchUpu; grade se **ist
 * **Osovine** su male grupe u grupi *Saobraćajnice – osovine* (oznaka *VU Saobraćajnice – osovine*). Mogu se
   pomjerati, rotirati, kopirati i brisati alatima SketchUpa, a tačke ravne osovine pomjerati unutar njene grupe (i
   gore-dolje: to je visina osovine tu). Saobraćajnice se same osvježe; *Poništi* (Undo) vraća i osovinu i 3D.
+  Osovina s lukom (*Zakrivi osovinu*) mijenja se tom naredbom ili u *Uredi ulicu*; njene tačke se ne pomjeraju
+  unutar grupe (grupa se i dalje pomjera, rotira i kopira).
 * **3D** se gradi u grupi *Saobraćajnice – 3D* (kao uvezeni paket), tekstovi L / h / nagib garažnih rampi i uzdužni
   presjeci u grupi *Saobraćajnice – tekstovi i presjeci*.
 * Pri crtanju osovine: Enter ili dvostruki klik = kraj, Backspace = poništi tačku, u VCB se upisuje dužina u m,

@@ -267,6 +267,123 @@ module ProjektniBiro
           end
         end
 
+        # Zakrivi osovinu (as the AutoCAD grip "Convert to Arc"): click a segment of the axis of a street or road, then
+        # the point the arc goes through, or type its radius (the shorter arc on the side of the cursor); 0 makes the
+        # segment straight again. One segment after another; Esc goes back, a second Esc ends. The block gets the
+        # record, the index of the segment and the new bulge.
+        class ArcTool < BaseTool
+          PICK = 'Zakrivi osovinu: kliknite dionicu osovine ulice ili ceste (Esc za kraj).'
+          SHAPE = 'Kliknite tačku kroz koju luk prolazi ili upišite radijus u m (0 = ravna dionica); Esc = druga dionica.'
+
+          def initialize(records, &commit)
+            super(PICK)
+            @records = records
+            @commit = commit
+            @list = records.call
+            @target = nil
+            @hover = nil
+          end
+
+          def enableVCB?
+            !@target.nil?
+          end
+
+          def status
+            super
+            Sketchup.vcb_label = 'Radijus' if @target
+          end
+
+          # [record, segment index, a, b] of the segment under p, or nil
+          def find(p)
+            best = nil
+            @list.each do |rec|
+              hit = Arcs.nearest_segment(rec.geometry, p)
+              next unless hit && hit[1] <= SourceStore.half_width(rec) + 2.0
+
+              best = [rec, hit[0], hit[1]] if best.nil? || hit[1] < best[2]
+            end
+            return nil unless best
+
+            v = best[0].geometry['vertices']
+            [best[0], best[1], v[best[1]], v[(best[1] + 1) % v.length]]
+          end
+
+          def onMouseMove(flags, x, y, view)
+            super
+            @hover = @target.nil? && @mouse ? find(@mouse) : nil
+          end
+
+          def onLButtonDown(_flags, x, y, view)
+            pick(view, x, y, nil)
+            return unless @ip.valid?
+
+            p = Tools.to_m(@ip.position)
+            if @target.nil?
+              @target = find(p)
+              return UI.beep unless @target
+
+              @prompt = SHAPE
+              status
+              view.invalidate
+            else
+              apply(Arcs.bulge_through(@target[2], @target[3], p), view)
+            end
+          end
+
+          def onUserText(text, view)
+            return UI.beep unless @target
+
+            r = Roads.parse_number(text.to_s)
+            return UI.beep if r.nil? || r.negative?
+            return apply(0.0, view) if r.zero?
+
+            a, b = @target[2], @target[3]
+            side = @mouse || Geometry.add(Geometry.scale(Geometry.add(a, b), 0.5), Geometry.perp(Geometry.sub(b, a)))
+            bulge = Arcs.bulge_for_radius(a, b, r, side)
+            return UI.messagebox("Radijus mora biti najmanje pola dionice: #{Roads.num(Geometry.dist(a, b) / 2)} m.") if bulge.nil?
+
+            apply(bulge, view)
+          end
+
+          def apply(bulge, view)
+            rec, i = @target
+            @target = nil
+            @prompt = PICK
+            @commit.call(rec, i, bulge)
+            @list = @records.call
+            status
+            view.invalidate
+          end
+
+          def onCancel(_reason, view)
+            return cancel(view) unless @target
+
+            @target = nil
+            @prompt = PICK
+            status
+            view.invalidate
+          end
+
+          def draw(view)
+            super
+            lines = []
+            if @target
+              a, b = @target[2], @target[3]
+              lines << [[a, b], :helper]
+              if @mouse
+                bulge = Arcs.bulge_through(a, b, @mouse)
+                lines << [Geometry.tessellate([a, b], [bulge], false, 0.02), :axis]
+                r = Arcs.radius(a, b, bulge)
+                view.draw_text(view.screen_coords(Tools.to_in(@mouse)), r.positive? ? "  R = #{Roads.num(r)} m" : '  ravno') if view.respond_to?(:draw_text) && view.respond_to?(:screen_coords)
+              end
+            elsif @hover
+              rec, i = @hover
+              lines << [Geometry.tessellate([@hover[2], @hover[3]], [Arcs.bulge(rec.geometry, i)], false, 0.02), :helper]
+            end
+            Tools.draw_lines(view, lines)
+          end
+        end
+
         # One or more single points (crossings, marks, ramps, centres). The block gets the point (metres) and returns
         # :continue to pick another point, :done to end the tool, or anything else when it has selected the next
         # tool itself. Enter ends it too.
