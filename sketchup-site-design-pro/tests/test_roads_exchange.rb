@@ -34,6 +34,42 @@ class TestRoadsExchange < Minitest::Test
     skip 'motor saobraćajnica nije dostupan (SDP_ROADS_ENGINE_TEST)' if @engine.empty?
   end
 
+  def item(id, type, geometry, params = {})
+    X::Item.new(id: id, type: type, name: id, label: id, params: params, geometry: geometry)
+  end
+
+  def mark(id, x, y, level, params = {})
+    item(id, R::LEVEL_MARK, { 'kind' => 'point', 'position' => [x.to_f, y.to_f, 0.0], 'rotation' => 0.0 }, { 'level' => level }.merge(params))
+  end
+
+  # The marks of AutoCAD on some vertices of an axis with more vertices (a curve drawn as many short segments): the
+  # vertices between them get the height of the profile, not 0 (that gave a saw-tooth road).
+  def test_marks_on_some_vertices_give_the_whole_axis_its_heights
+    axis = path(0, 0, 0, 10, 0, 0, 20, 0, 0, 30, 0, 0, 40, 0, 0, 50, 0, 0)
+    items = [item('u1', R::STREET, axis, R::StreetSpec.new({}).to_params), mark('k1', 10, 0, 2.0), mark('k2', 40, 0, 5.0)]
+    stats = X.sync(@model, items, Geom::Transformation.new, delete: false)
+    assert_equal 2, stats['heights']
+    rec = R::SourceStore.new(@model).records.find { |r| r.type == R::STREET }
+    assert_equal [2.0, 2.0, 3.0, 4.0, 5.0, 5.0], rec.geometry['vertices'].map { |v| v[2].round(6) }
+    assert(R::SourceStore.new(@model).records.none? { |r| r.type == R::LEVEL_MARK })
+
+    # a mark between two vertices (or with a radius of its own): all marks stay marks, the axis stays in the plan
+    m2 = Sketchup::Model.new
+    items = [item('u1', R::STREET, axis, R::StreetSpec.new({}).to_params), mark('k1', 10, 0, 2.0), mark('k2', 35, 1, 5.0)]
+    X.sync(m2, items, Geom::Transformation.new, delete: false)
+    recs = R::SourceStore.new(m2).records
+    assert_equal [0.0] * 6, recs.find { |r| r.type == R::STREET }.geometry['vertices'].map { |v| v[2] }
+    assert_equal 2, recs.count { |r| r.type == R::LEVEL_MARK }
+    m3 = Sketchup::Model.new
+    X.sync(m3, [item('u1', R::STREET, axis, R::StreetSpec.new({}).to_params), mark('k1', 10, 0, 2.0, 'radius' => 800.0)], Geom::Transformation.new, delete: false)
+    assert_equal 1, R::SourceStore.new(m3).records.count { |r| r.type == R::LEVEL_MARK }
+
+    # a mark far from every road stays a mark
+    m4 = Sketchup::Model.new
+    X.sync(m4, [item('u1', R::STREET, axis, R::StreetSpec.new({}).to_params), mark('k9', 20, 30, 1.0)], Geom::Transformation.new, delete: false)
+    assert_equal [0.0] * 6, R::SourceStore.new(m4).records.find { |r| r.type == R::STREET }.geometry['vertices'].map { |v| v[2] }
+  end
+
   def path(*xyz)
     { 'kind' => 'path', 'vertices' => xyz.each_slice(3).map { |v| v.map(&:to_f) }, 'closed' => false }
   end

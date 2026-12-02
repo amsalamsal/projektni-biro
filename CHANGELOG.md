@@ -2,6 +2,15 @@
 
 ## Neobjavljeno
 
+### Verzija 0.3.12 – ispravka visina ulica pri prenosu iz AutoCAD-a u SketchUp (2.12.)
+
+* **Ispravljeno:** kad su kote iz AutoCAD-a stajale samo na nekim tačkama osovine (npr. krivina nacrtana s puno
+  kratkih dionica), ostale tačke osovine u SketchUpu su dobile visinu 0, pa je cesta skakala gore-dolje (cik-cak).
+  Sada tačke između kota dobiju visinu nivelete tu (ravno između kota, ravno iza prve i zadnje), isto kao u AutoCAD-u.
+* Kote koje nisu na tačkama osovine, kote s vlastitim radijusom zaobljenja i kote na osovinama s lukovima ostaju
+  kote, a motor ih čita kao AutoCAD. Kota pripada najbližoj ulici (do 1 m od ivice), kao u AutoCAD-u.
+* Postojeći modeli se poprave ponovnim prenosom iz AutoCAD-a (izvoz u AutoCAD-u, uvoz u SketchUpu).
+
 ### Verzija 0.3.11 – lukovi u osovinama saobraćajnica u SketchUpu (2.12.)
 
 * SketchUp: nova naredba **Saobraćajnice → Zakrivi osovinu (luk)** (i dugme na traci), kao *Convert to Arc* u
