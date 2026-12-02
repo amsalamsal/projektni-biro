@@ -22,6 +22,7 @@
   .asset .mono { margin: 0 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .detail { background: var(--panel); border: 1px solid var(--line); border-radius: 4px; overflow: auto; padding: 10px 12px; }
   .detail img { width: 100%; aspect-ratio: 1; object-fit: cover; background: #f4f5f2; border-radius: 3px; }
+  .asset img.sign, .detail img.sign { object-fit: contain; padding: 8px; box-sizing: border-box; background: #fff; }
   .detail h2 { font-size: 14px; margin: 8px 0 2px; }
   .meta { width: 100%; font-size: 12px; margin: 8px 0; }
   .meta td { padding: 3px 4px; border-bottom: 1px solid #f0f0f0; }
@@ -66,13 +67,18 @@
   var GEOM = { point: 'tačkasti (umetanje klikom)', path: 'linijski (trasa)', polygon: 'površinski (kontura)' };
   var UNITS = { length: 'm', angle: '°' };
 
-  function asset(id) { return data.assets.filter(function (a) { return a.assetId === id; })[0]; }
+  // a library entry; the signs share one element type, so entries are told apart by their key
+  function keyOf(a) { return a.key || a.assetId; }
+  function asset(key) { return data.assets.filter(function (a) { return keyOf(a) === key; })[0]; }
+
+  // lower case without diacritics: "pjesaci" also finds "Pješaci"
+  function fold(t) { return t.toLowerCase().replace(/[čć]/g, 'c').replace(/š/g, 's').replace(/ž/g, 'z').replace(/đ/g, 'd'); }
 
   function visible() {
-    var q = $('#search').value.toLowerCase();
+    var q = $('#search').value.trim();
     return data.assets.filter(function (a) {
       return (!folder || q || a.folder === folder) && (!sub || q || a.subcategory === sub) && (!$('#onlyModel').checked || a.inModel) &&
-        (!q || (a.name + ' ' + (a.nameEn || '') + ' ' + a.assetId + ' ' + (a.subcategory || '')).toLowerCase().indexOf(q) >= 0);
+        (!q || fold(a.name + ' ' + (a.nameEn || '') + ' ' + a.assetId + ' ' + (a.sign || '') + ' ' + (a.subcategory || '')).indexOf(fold(q)) >= 0);
     });
   }
 
@@ -90,15 +96,16 @@
   function renderGrid() {
     var rows = visible();
     $('#grid').innerHTML = rows.map(function (a) {
-      return '<button class="asset' + (a.assetId === current ? ' active' : '') + '" data-id="' + esc(a.assetId) + '">' +
-        '<img loading="lazy" alt="" src="' + esc(a.preview) + '"><div class="t">' + esc(a.name) + '</div><div class="mono">' + esc(a.assetId) + '</div></button>';
+      return '<button class="asset' + (keyOf(a) === current ? ' active' : '') + '" data-id="' + esc(keyOf(a)) + '">' +
+        '<img loading="lazy" alt=""' + (a.sign ? ' class="sign"' : '') + ' src="' + esc(a.preview) + '"><div class="t">' + esc(a.name) + '</div><div class="mono">' + esc(a.sign || a.assetId) + '</div></button>';
     }).join('') || '<div class="empty">Nema modela koji odgovaraju izboru.</div>';
-    $('#note').textContent = rows.length + ' prikazano · ukupno ' + data.assets.length + ' modela u 14 kategorija' +
+    $('#note').textContent = rows.length + ' prikazano · ukupno ' + data.assets.length + ' modela u ' + data.folders.length + ' kategorija' +
       (data.missing && data.missing.length ? ' · NEDOSTAJU datoteke: ' + data.missing.join(', ') : '');
   }
 
   function fieldFor(p) {
-    var v = p['default'], id = 'p_' + p.key, lab = esc(p.label || p.key);
+    var a = asset(current);
+    var v = a && a.sign && p.key === 'signCode' ? a.sign : p['default'], id = 'p_' + p.key, lab = esc(p.label || p.key);
     var input;
     if (p.type === 'bool') {
       input = '<input type="checkbox" id="' + id + '"' + (v ? ' checked' : '') + '>';
@@ -124,7 +131,7 @@
     var a = asset(current);
     if (!a) { $('#detail').innerHTML = '<div class="empty">Odaberite model.</div>'; return; }
     var d = a.dimensions || {};
-    var html = '<img alt="" src="' + esc(a.preview) + '"><h2>' + esc(a.name) + '</h2><div class="mono">' + esc(a.assetId) + '</div>' +
+    var html = '<img alt=""' + (a.sign ? ' class="sign"' : '') + ' src="' + esc(a.preview) + '"><h2>' + esc(a.name) + '</h2><div class="mono">' + esc(a.assetId) + (a.sign ? ' · ' + esc(a.sign) : '') + '</div>' +
       '<table class="meta">' +
       '<tr><td>Kategorija</td><td>' + esc(a.category) + ' / ' + esc(a.subcategory) + '</td></tr>' +
       '<tr><td>Vrsta</td><td>' + esc(GEOM[a.geometry] || a.geometry) + '</td></tr>' +
@@ -137,7 +144,7 @@
       '<tr><td>Materijali</td><td class="mono">' + esc((a.materials || []).join(', ')) + '</td></tr>' +
       (a.inModel ? '<tr><td>U ovom modelu</td><td>' + a.inModel + ' <button class="small" id="selectType">Odaberi</button></td></tr>' : '') +
       '</table>';
-    if (details && details.id === current) {
+    if (details && details.key === current) {
       if (details.geometry !== 'point') {
         html += '<div class="params"><h3>' + (details.geometry === 'path' ? 'Trasa' : 'Kontura') + '</h3>' +
           '<div class="muted" style="font-size:12px">Ako su odabrane ivice (trasa) ili lice (kontura), model se izrađuje na njima; inače se klikom umeće uzorak zadane veličine.</div>' +
@@ -158,7 +165,7 @@
 
   function collectParams() {
     var out = {};
-    (details && details.id === current ? details.parameters : []).forEach(function (p) {
+    (details && details.key === current ? details.parameters : []).forEach(function (p) {
       var el = $('#p_' + p.key);
       if (!el) { return; }
       var v;
@@ -174,16 +181,16 @@
     return s;
   }
 
-  function select(id) {
-    current = id;
+  function select(key) {
+    current = key;
     details = null;
     renderGrid();
     renderDetail();
-    sdp.call('details', { id: id });
+    sdp.call('details', { id: asset(key).assetId, key: key });
   }
 
   sdp.render = function (d) {
-    if (d.mode === 'details') { details = d; renderDetail(); return; }
+    if (d.mode === 'details') { d.key = d.key || d.id; if (d.key === current) { details = d; renderDetail(); } return; }
     if (d.mode === 'message') { renderDetail({ kind: d.kind, text: d.text }); return; }
     data = d;
     if (!folder && d.folders.length) { folder = d.folders[0].id; }
@@ -210,11 +217,12 @@
   $('#detail').addEventListener('click', function (e) {
     var b = e.target.closest('button');
     if (!b || !current) { return; }
-    if (b.id === 'insert') { sdp.call('insert', { id: current, params: collectParams(), shape: shape() }); }
-    if (b.id === 'replace') { sdp.call('replace', { id: current, params: collectParams() }); }
-    if (b.id === 'importDae') { sdp.call('importDae', { id: current }); }
-    if (b.id === 'openFolder') { sdp.call('openFolder', { id: current }); }
-    if (b.id === 'selectType') { sdp.call('selectType', { id: current }); }
+    var id = asset(current).assetId;
+    if (b.id === 'insert') { sdp.call('insert', { id: id, params: collectParams(), shape: shape() }); }
+    if (b.id === 'replace') { sdp.call('replace', { id: id, params: collectParams() }); }
+    if (b.id === 'importDae') { sdp.call('importDae', { id: id }); }
+    if (b.id === 'openFolder') { sdp.call('openFolder', { id: id, sign: asset(current).sign }); }
+    if (b.id === 'selectType') { sdp.call('selectType', { id: id }); }
   });
   $('#search').addEventListener('input', renderGrid);
   $('#onlyModel').addEventListener('change', renderGrid);

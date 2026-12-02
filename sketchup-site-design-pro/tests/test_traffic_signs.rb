@@ -44,6 +44,23 @@ class TestTrafficSigns < Minitest::Test
     end
   end
 
+  def test_the_model_library_lists_every_sign_with_its_picture
+    index = TrafficSigns.add_to_index(lib.index_data, { TrafficSigns.key('krivina-nalijevo') => 2 }, File.join(SHARED, 'catalog'))
+    folder = index['folders'].last
+    assert_equal [TrafficSigns::FOLDER, signs.length], [folder['id'], folder['count']]
+    entries = index['assets'].select { |a| a['folder'] == TrafficSigns::FOLDER }
+    assert_equal signs.map { |s| s['id'] }, entries.map { |a| a['sign'] }
+    assert_equal entries.length, entries.map { |a| a['key'] }.uniq.length
+    assert(entries.all? { |a| a['assetId'] == TrafficSigns::TYPE_ID && a['hasModel'] })
+    groups = catalog_json('traffic-signs.json')['groups'].map { |g| g['name'] }
+    assert_equal groups.sort, entries.map { |a| a['subcategory'] }.uniq.sort
+    html = File.join(ROOT, 'sketchup-site-design-pro', 'src', 'pb_site_design_pro', 'sketchup', 'ui', 'html')
+    entries.each { |a| assert File.file?(File.expand_path(a['preview'], html)), "nema slike za #{a['sign']}" }
+    assert_equal 2, entries.find { |a| a['sign'] == 'krivina-nalijevo' }['inModel']
+    # the other models are still there
+    assert_equal lib.index_data['assets'].length + signs.length, index['assets'].length
+  end
+
   def test_model_path_only_for_a_chosen_known_sign
     g = lib.default_geometry(TrafficSigns::TYPE_ID, [0.0, 0.0, 0.0], 0.0)
     chosen = lib.element(TrafficSigns::TYPE_ID, params: { 'signCode' => 'obavezno-zaustavljanje-stop' }, geometry: g)

@@ -236,6 +236,8 @@ okreće lice znaka prema vozaču. Isti znak se može postaviti više puta, Enter
 * Drugi znak: **Promijeni znak** (odabir znakova, pa slika) ili parametar *Znak* u *Uredi element*.
 * Znak bez odabrane slike (parametar *Znak* = „bez“) i dalje je jednostavan okrugli, trouglasti ili pravougaoni
   panel kao ranije.
+* I u samom SketchUpu: **Biblioteka 3D modela → Saobraćajni znakovi** prikazuje svih 180 znakova sa slikama, po
+  grupama i s pretragom. Odaberete znak i kliknete *Umetni u model* (ili *Zamijeni odabrano* za odabrane znakove).
 
 ## Parking na površini
 

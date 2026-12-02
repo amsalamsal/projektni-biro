@@ -38,7 +38,8 @@ async function open(browser, file, fixture, size) {
     console.log('import.html (preview)');
     let { page, errors } = await open(browser, 'import.html', 'preview.json');
     check((await page.textContent('#title')).includes('Primjer: stambeni kompleks'), 'title shows project');
-    check((await page.$$('#actions tr')).length === 140, 'all 139 planned elements and the terrain listed');
+    const planned = JSON.parse(fs.readFileSync(path.join(FIX, 'preview.json'), 'utf8')).plan.actions.length;
+    check((await page.$$('#actions tr')).length === planned + 1, 'all ' + planned + ' planned elements and the terrain listed');
     check((await page.textContent('#cards')).includes('Teren'), 'terrain change card shown');
     await page.fill('#filter', 'klupa');
     check((await page.$$('#actions tr')).length === 4, 'filter narrows to 4 benches');
@@ -115,7 +116,7 @@ async function open(browser, file, fixture, size) {
     await page.close();
     console.log('models.html');
     ({ page, errors } = await open(browser, 'models.html', 'models.json', { width: 1180, height: 760 }));
-    check((await page.$$('#cats button')).length === 14, '14 library categories');
+    check((await page.$$('#cats button')).length === 15, '14 library categories and the traffic signs');
     check((await page.textContent('#cats')).includes('Zelenilo i sadnja'), 'Bosnian category names');
     await page.click('#cats button:nth-child(5)');
     const greenery = await page.$$('#grid .asset');
@@ -142,6 +143,26 @@ async function open(browser, file, fixture, size) {
     check(mcalls.some((c) => c[0] === 'replace' && c[1].id === 'furniture.bench'), 'replace sends the asset');
     await page.evaluate(() => window.sdp.render({ mode: 'message', kind: 'warning', text: '<b>x</b> preskočeno' }));
     check((await page.innerHTML('#detail')).includes('&lt;b&gt;x&lt;/b&gt;'), 'messages are HTML-escaped');
+    // traffic signs: their own category with a picture per sign, inserted as road.traffic_sign with the sign chosen
+    await page.fill('#search', '');
+    await page.click('#cats button[data-folder="Znakovi"]');
+    const signs = await page.$$('#grid .asset');
+    check(signs.length >= 150, 'the sign category lists every sign (' + signs.length + ')');
+    check((await page.$$('#subs button')).length === 5, 'sign groups as chips');
+    const signImgs = await page.waitForFunction(() => Array.from(document.querySelectorAll('#grid img.sign')).slice(0, 8).every((i) => i.complete && i.naturalWidth > 0), null, { timeout: 5000 }).then(() => true, () => false);
+    check(signImgs, 'sign pictures load');
+    await page.fill('#search', 'zaustavljanje');
+    const stop = '#grid .asset[data-id="road.traffic_sign:obavezno-zaustavljanje-stop"]';
+    check(!!(await page.$(stop)), 'search without diacritics finds the STOP sign');
+    await page.click(stop);
+    mcalls = await page.evaluate(() => window.__calls);
+    check(mcalls.some((c) => c[0] === 'details' && c[1].id === 'road.traffic_sign' && c[1].key === 'road.traffic_sign:obavezno-zaustavljanje-stop'), 'a sign requests the details of its element type');
+    await page.evaluate((d) => window.sdp.render(d), JSON.parse(fs.readFileSync(path.join(FIX, 'models-details-sign.json'), 'utf8')));
+    check((await page.$eval('#p_signCode', (e) => e.value)) === 'obavezno-zaustavljanje-stop', 'the sign is preselected');
+    check((await page.textContent('#detail')).includes('U ovom modelu'), 'placed signs are counted per sign');
+    await page.click('#insert');
+    mcalls = await page.evaluate(() => window.__calls);
+    check(mcalls.some((c) => c[0] === 'insert' && c[1].id === 'road.traffic_sign' && c[1].params.signCode === 'obavezno-zaustavljanje-stop'), 'insert places the chosen sign');
     check(errors.length === 0, 'no script errors' + (errors.length ? ': ' + errors.join('; ') : ''));
     if (shots) { await page.screenshot({ path: path.join(shots, 'models.png') }); }
     await page.close();

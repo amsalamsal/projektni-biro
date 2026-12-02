@@ -194,7 +194,13 @@ module ProjektniBiro
         lib = AssetInsert.library
         dlg = create('Vanjsko uređenje PRO – biblioteka 3D modela', 'models.html', 'Models', 1180, 760)
         counts = lambda do
-          ModelIndex.managed_entities(Sketchup.active_model).group_by { |e| e.get_attribute(Editing::DICT, 'type') }.transform_values(&:length)
+          ents = ModelIndex.managed_entities(Sketchup.active_model)
+          by_type = ents.group_by { |e| e.get_attribute(Editing::DICT, 'type') }.transform_values(&:length)
+          # placed traffic signs also by the chosen sign, for the entries of the sign category
+          signs = (ents.select { |e| e.get_attribute(Editing::DICT, 'type') == TrafficSigns::TYPE_ID }).group_by do |e|
+            TrafficSigns.key((JSON.parse(e.get_attribute(Editing::DICT, 'params') || '{}')[TrafficSigns::PARAM] rescue nil) || TrafficSigns::NONE)
+          end
+          by_type.merge(signs.transform_values(&:length))
         end
         message = ->(kind, text) { push(dlg, 'mode' => 'message', 'kind' => kind, 'text' => text) }
         guarded = lambda do |label, &blk|
@@ -209,13 +215,15 @@ module ProjektniBiro
         end
         dlg.add_action_callback('ready') do |_ctx|
           guarded.call('Učitavanje biblioteke') do
-            push(dlg, lib.index_data(counts.call).merge('mode' => 'index', 'missing' => lib.missing_files.first(20), 'lod' => AssetInsert.lod))
+            n = counts.call
+            push(dlg, TrafficSigns.add_to_index(lib.index_data(n), n).merge('mode' => 'index', 'missing' => lib.missing_files.first(20), 'lod' => AssetInsert.lod))
           end
         end
         dlg.add_action_callback('details') do |_ctx, arg|
-          id = parse(arg)['id']
+          o = parse(arg)
+          id = o['id']
           guarded.call('Detalji modela') do
-            push(dlg, 'mode' => 'details', 'id' => id, 'parameters' => lib.parameters(id), 'geometry' => lib.type_definition(id)['geometry'],
+            push(dlg, 'mode' => 'details', 'id' => id, 'key' => o['key'] || id, 'parameters' => lib.parameters(id), 'geometry' => lib.type_definition(id)['geometry'],
                       'optionLabels' => AssetInsert.catalog.option_labels,
                       'materials' => AssetInsert.catalog.materials.values.map { |m| { 'key' => m.key, 'name' => m.name } })
           end
@@ -235,7 +243,8 @@ module ProjektniBiro
         end
         dlg.add_action_callback('importDae') { |_ctx, arg| guarded.call('Uvoz DAE') { AssetInsert.import_dae(parse(arg)['id']) } }
         dlg.add_action_callback('openFolder') do |_ctx, arg|
-          path = lib.file(parse(arg)['id'], 'model')
+          o = parse(arg)
+          path = o['sign'] ? File.join(TrafficSigns.dir, "#{o['sign']}.skp") : lib.file(o['id'], 'model')
           UI.openURL("file:///#{File.dirname(path).tr('\\', '/')}") if path
         end
         dlg.add_action_callback('selectType') { |_ctx, arg| Commands.select_type(parse(arg)['id']) }

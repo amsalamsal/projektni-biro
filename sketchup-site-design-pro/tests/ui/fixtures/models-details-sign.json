@@ -1,0 +1,910 @@
+{
+  "mode": "details",
+  "id": "road.traffic_sign",
+  "key": "road.traffic_sign:obavezno-zaustavljanje-stop",
+  "parameters": [
+    {
+      "key": "postCount",
+      "label": "Broj stubova",
+      "type": "integer",
+      "default": 1,
+      "min": 0,
+      "max": 2,
+      "group": "Konfiguracija",
+      "labelEn": "Number of posts",
+      "groupEn": "Configuration"
+    },
+    {
+      "key": "postHeight",
+      "label": "Visina stupca",
+      "type": "length",
+      "default": 2.6,
+      "min": 0.3,
+      "max": 15,
+      "group": "Dimenzije",
+      "labelEn": "Post height",
+      "groupEn": "Dimensions"
+    },
+    {
+      "key": "postDiameter",
+      "label": "Prečnik stupca",
+      "type": "length",
+      "default": 0.076,
+      "min": 0.02,
+      "max": 0.6,
+      "group": "Dimenzije",
+      "labelEn": "Post diameter",
+      "groupEn": "Dimensions"
+    },
+    {
+      "key": "plateWidth",
+      "label": "Širina panela",
+      "type": "length",
+      "default": 0.6,
+      "min": 0.05,
+      "max": 20,
+      "required": true,
+      "group": "Dimenzije",
+      "labelEn": "Panel width",
+      "groupEn": "Dimensions"
+    },
+    {
+      "key": "plateHeight",
+      "label": "Visina panela",
+      "type": "length",
+      "default": 0.6,
+      "min": 0.05,
+      "max": 10,
+      "required": true,
+      "group": "Dimenzije",
+      "labelEn": "Panel height",
+      "groupEn": "Dimensions"
+    },
+    {
+      "key": "plateBottom",
+      "label": "Visina donje ivice panela",
+      "type": "length",
+      "default": 2.0,
+      "min": 0,
+      "max": 15,
+      "group": "Dimenzije",
+      "labelEn": "Panel bottom height",
+      "groupEn": "Dimensions"
+    },
+    {
+      "key": "plateShape",
+      "label": "Oblik panela",
+      "type": "enum",
+      "default": "circle",
+      "options": [
+        "rectangle",
+        "circle",
+        "triangle"
+      ],
+      "group": "Izgled",
+      "labelEn": "Panel shape",
+      "groupEn": "Appearance"
+    },
+    {
+      "key": "plateThickness",
+      "label": "Debljina panela",
+      "type": "length",
+      "default": 0.02,
+      "min": 0.002,
+      "max": 1,
+      "group": "Dimenzije",
+      "labelEn": "Panel thickness",
+      "groupEn": "Dimensions"
+    },
+    {
+      "key": "viewingDirection",
+      "label": "Napomena o smjeru gledanja",
+      "type": "text",
+      "default": "",
+      "group": "Informacije",
+      "labelEn": "Viewing direction note",
+      "groupEn": "Information"
+    },
+    {
+      "key": "postMaterial",
+      "label": "Materijal stupca",
+      "type": "material",
+      "default": "steel_galv",
+      "group": "Izgled",
+      "labelEn": "Post material",
+      "groupEn": "Appearance"
+    },
+    {
+      "key": "plateMaterial",
+      "label": "Materijal panela",
+      "type": "material",
+      "default": "sign_plate",
+      "group": "Izgled",
+      "labelEn": "Panel material",
+      "groupEn": "Appearance"
+    },
+    {
+      "key": "signCode",
+      "label": "Znak",
+      "type": "enum",
+      "options": [
+        "none",
+        "opasnost-na-putu",
+        "ukrstanje-puteva-iste-vaznosti",
+        "ukrstanje-sa-sporednim-putem-pod-pravim-uglom",
+        "spajanje-sporednog-puta-pod-pravim-uglom-s-desne-strane",
+        "spajanje-sporednog-puta-pod-ostrim-uglom-s-lijeve-strane",
+        "spajanje-sporednog-puta-pod-ostrim-uglom-s-desne-strane",
+        "krivina-nalijevo",
+        "krivina-nadesno",
+        "dvostruka-krivina-prva-nalijevo",
+        "dvostruka-krivina-prva-nadesno",
+        "opasna-nizbrdica",
+        "opasan-uspon",
+        "suzenje-puta",
+        "suzenje-puta-s-desne-strane",
+        "suzenje-puta-s-lijeve-strane",
+        "neravan-kolovoz-izbocina",
+        "neravan-kolovoz-ulegnuce",
+        "neravan-kolovoz-uzastopne-izbocine",
+        "klizav-kolovoz",
+        "kamenje-prsti",
+        "odronjavanje-kamenja",
+        "svjetlosni-saobracajni-znakovi-uspravni",
+        "svjetlosni-saobracajni-znakovi-polozeni",
+        "radovi-na-putu",
+        "saobracaj-u-oba-smjera",
+        "kruzni-tok-saobracaja",
+        "poledica",
+        "opasnost-od-prevrtanja-vozila",
+        "kolona-zaustavljenih-vozila",
+        "neucvrscena-bankina",
+        "pjesaci-na-putu",
+        "obiljezeni-pjesacki-prelaz",
+        "djeca-na-putu",
+        "blizina-aerodroma-nisko-letenje-aviona",
+        "tunel",
+        "bocni-vjetar",
+        "opasnost-od-pozara",
+        "biciklisti-na-putu",
+        "pokretni-most",
+        "blizina-obale",
+        "tramvajska-pruga",
+        "zivotinje-na-putu",
+        "divljac-na-putu",
+        "prelaz-preko-zeljeznicke-pruge-s-branicima",
+        "prelaz-preko-zeljeznicke-pruge-bez-branika",
+        "andrijin-krst-jedan-kolosijek",
+        "andrijin-krst-dva-ili-vise-kolosijeka",
+        "priblizavanje-prelazu-preko-pruge-240-m-tri-crte",
+        "priblizavanje-prelazu-preko-pruge-160-m-dvije-crte",
+        "priblizavanje-prelazu-preko-pruge-80-m-jedna-crta",
+        "ukrstanje-s-putem-s-prvenstvom-prolaza",
+        "obavezno-zaustavljanje-stop",
+        "zabrana-saobracaja-u-oba-smjera",
+        "zabrana-saobracaja-u-jednom-smjeru",
+        "zabrana-saobracaja-za-sva-motorna-vozila-osim-motocikala",
+        "zabrana-saobracaja-za-sva-motorna-vozila",
+        "zabrana-saobracaja-za-autobuse",
+        "zabrana-saobracaja-za-teretna-vozila",
+        "zabrana-saobracaja-za-vozila-s-materijama-koje-mogu-zagaditi-vodu",
+        "zabrana-saobracaja-za-vozila-s-eksplozivom-ili-lako-zapaljivim-materijama",
+        "zabrana-saobracaja-za-vozila-s-opasnim-materijama",
+        "zabrana-saobracaja-za-motorna-vozila-s-prikolicom",
+        "zabrana-saobracaja-za-teretna-vozila-s-prikolicom",
+        "zabrana-saobracaja-za-traktore",
+        "zabrana-saobracaja-za-motocikle",
+        "zabrana-saobracaja-za-mopede",
+        "zabrana-saobracaja-za-bicikle",
+        "zabrana-saobracaja-za-mopede-i-bicikle",
+        "zabrana-saobracaja-za-zaprezna-vozila",
+        "zabrana-saobracaja-za-rucna-kolica",
+        "zabrana-saobracaja-za-pjesake",
+        "ogranicenje-sirine-vozila",
+        "ogranicenje-visine-vozila",
+        "ogranicenje-mase-vozila",
+        "ogranicenje-osovinskog-opterecenja",
+        "ogranicenje-duzine-vozila",
+        "najmanji-razmak-izmedju-vozila",
+        "zabrana-skretanja-ulijevo",
+        "zabrana-skretanja-udesno",
+        "zabrana-polukruznog-okretanja",
+        "ogranicenje-brzine",
+        "zabrana-pretjecanja",
+        "zabrana-pretjecanja-za-teretna-vozila",
+        "zabrana-prolaza-bez-zaustavljanja-carina",
+        "zabrana-prolaza-bez-zaustavljanja-policija",
+        "zabrana-prolaza-bez-zaustavljanja-putarina",
+        "zabrana-davanja-zvucnih-znakova",
+        "prvenstvo-prolaza-za-vozila-iz-suprotnog-smjera",
+        "zabrana-zaustavljanja-i-parkiranja",
+        "zabrana-fotografisanja",
+        "zabrana-parkiranja-neparnim-danima",
+        "zabrana-parkiranja-parnim-danima",
+        "najmanja-dozvoljena-brzina",
+        "staza-za-bicikliste",
+        "staza-za-pjesake",
+        "razdvojena-staza-za-pjesake-i-bicikliste",
+        "staza-za-jahace",
+        "obavezan-smjer-pravo",
+        "obavezan-smjer-desno",
+        "obavezan-smjer-lijevo",
+        "obavezno-skretanje-udesno",
+        "obavezno-skretanje-ulijevo",
+        "obavezno-polukruzno-okretanje",
+        "dozvoljeni-smjerovi-pravo-i-desno",
+        "dozvoljeni-smjerovi-pravo-i-lijevo",
+        "dozvoljeni-smjerovi-lijevo-i-desno",
+        "obavezno-obilazenje-s-desne-strane",
+        "obavezno-obilazenje-s-lijeve-strane",
+        "dozvoljeno-obilazenje-s-obje-strane",
+        "put-s-prvenstvom-prolaza",
+        "zavrsetak-puta-s-prvenstvom-prolaza",
+        "prvenstvo-prolaza-u-odnosu-na-vozila-iz-suprotnog-smjera",
+        "obiljezeni-pjesacki-prelaz-2",
+        "prelaz-za-bicikliste",
+        "djeca-na-putu-2",
+        "podzemni-ili-nadzemni-pjesacki-prolaz",
+        "put-s-jednosmjernim-saobracajem",
+        "put-s-jednosmjernim-saobracajem-pravougaona-tabla",
+        "preporucena-brzina",
+        "parkiraliste",
+        "garaza",
+        "vremenski-ograniceno-parkiranje",
+        "prestanak-zabrane-pretjecanja",
+        "prestanak-zabrane-pretjecanja-za-teretna-vozila",
+        "prestanak-ogranicenja-brzine",
+        "prestanak-zabrane-davanja-zvucnih-znakova",
+        "zavrsetak-staze-za-bicikliste",
+        "zavrsetak-staze-za-pjesake",
+        "zavrsetak-staze-za-jahace",
+        "podrucje-usporenog-saobracaja",
+        "zavrsetak-podrucja-usporenog-saobracaja",
+        "skolska-saobracajna-sluzba",
+        "bolnica",
+        "stanica-za-prvu-pomoc",
+        "policija",
+        "telefon",
+        "benzinska-stanica",
+        "informacije",
+        "hotel-ili-motel",
+        "restoran",
+        "kafana",
+        "voda-za-pice",
+        "autobusko-stajaliste",
+        "tramvajska-stanica",
+        "taksi-stanica",
+        "aerodrom",
+        "luka-pristaniste",
+        "trajekt",
+        "marina",
+        "kamp-za-satore",
+        "kamp-za-kamp-prikolice",
+        "kamp-za-satore-i-kamp-prikolice",
+        "izletiste",
+        "planinarski-dom",
+        "aparat-za-gasenje-pozara",
+        "pomoc-na-putu",
+        "radionica-za-popravku-vozila",
+        "autopraonica",
+        "toalet",
+        "radio-stanica-s-informacijama-o-saobracaju",
+        "vodozastitno-podrucje",
+        "autoput",
+        "zavrsetak-autoputa",
+        "put-rezervisan-za-motorna-vozila",
+        "zavrsetak-puta-rezervisanog-za-motorna-vozila",
+        "planinski-prevoj",
+        "rijeka",
+        "naziv-tunela",
+        "naziv-mosta-ili-vijadukta",
+        "smjer-kretanja-do-raskrsnice-sa-zabranjenim-lijevim-skretanjem",
+        "strelasti-putokaz-s-brojem-puta",
+        "strelasti-putokaz-lokalni",
+        "strelasti-putokaz-za-aerodrom",
+        "putokazna-tabla-s-nazivom-mjesta",
+        "putokazna-tabla-s-vise-mjesta",
+        "putokaz-za-obilazak",
+        "obilazak-za-teretna-vozila",
+        "obilazak-za-pjesake",
+        "tabla-za-oznacavanje-prepreke-obilazenje-desno",
+        "tabla-za-oznacavanje-prepreke-obilazenje-lijevo"
+      ],
+      "default": "none",
+      "group": "Znak",
+      "labelEn": "Sign",
+      "groupEn": "Sign"
+    },
+    {
+      "key": "iconSize",
+      "label": "Veličina slike znaka u tlocrtu",
+      "type": "length",
+      "default": 1.2,
+      "min": 0.2,
+      "max": 10,
+      "group": "Znak",
+      "labelEn": "Size of the sign picture in plan",
+      "groupEn": "Sign"
+    }
+  ],
+  "geometry": "point",
+  "optionLabels": {
+    "single": "pojedinačno",
+    "perpendicular": "okomito",
+    "parallel": "paralelno",
+    "angled": "pod uglom 45°",
+    "one_way": "jednosmjerna",
+    "two_way": "dvosmjerna",
+    "above_ground": "nadzemno",
+    "back": "nazad",
+    "barrier": "rampa",
+    "bars": "šipke",
+    "basketweave": "pleter",
+    "box": "kvadar",
+    "center": "sredina",
+    "circle": "krug",
+    "columnar": "stubasta",
+    "conical": "kupasta",
+    "existing_remove": "postojeće – uklanja se",
+    "existing_retain": "postojeće – zadržava se",
+    "fabric": "platno",
+    "flat": "ravan",
+    "forward": "naprijed",
+    "front": "naprijed",
+    "glass": "staklo",
+    "herringbone": "riblja kost",
+    "horizontal_cylinder": "horizontalni cilindar",
+    "left": "lijevo",
+    "mesh": "mreža",
+    "metal": "metal",
+    "mixed": "miješani",
+    "mono": "jednovodni",
+    "none": "bez",
+    "organic": "biootpad",
+    "oval": "ovalna",
+    "paper": "papir",
+    "plastic": "plastika",
+    "proposed": "projektovano",
+    "pyramid": "piramidalni",
+    "random": "slobodan",
+    "rectangle": "pravougaonik",
+    "reverse": "obrnuto",
+    "right": "desno",
+    "round": "okrugla",
+    "semi_underground": "polupodzemno",
+    "sliding": "klizna",
+    "solar": "solarni",
+    "solid": "puni",
+    "square": "kvadrat",
+    "stack": "slog u nizu",
+    "stretcher": "slog s preklopom",
+    "swing_double": "dvokrilna",
+    "swing_single": "jednokrilna",
+    "textile": "tekstil",
+    "triangle": "trougao",
+    "underground": "podzemno",
+    "vertical_cylinder": "vertikalni cilindar",
+    "opasnost-na-putu": "Opasnost na putu",
+    "ukrstanje-puteva-iste-vaznosti": "Ukrštanje puteva iste važnosti",
+    "ukrstanje-sa-sporednim-putem-pod-pravim-uglom": "Ukrštanje sa sporednim putem pod pravim uglom",
+    "spajanje-sporednog-puta-pod-pravim-uglom-s-desne-strane": "Spajanje sporednog puta pod pravim uglom s desne strane",
+    "spajanje-sporednog-puta-pod-ostrim-uglom-s-lijeve-strane": "Spajanje sporednog puta pod oštrim uglom s lijeve strane",
+    "spajanje-sporednog-puta-pod-ostrim-uglom-s-desne-strane": "Spajanje sporednog puta pod oštrim uglom s desne strane",
+    "krivina-nalijevo": "Krivina nalijevo",
+    "krivina-nadesno": "Krivina nadesno",
+    "dvostruka-krivina-prva-nalijevo": "Dvostruka krivina, prva nalijevo",
+    "dvostruka-krivina-prva-nadesno": "Dvostruka krivina, prva nadesno",
+    "opasna-nizbrdica": "Opasna nizbrdica",
+    "opasan-uspon": "Opasan uspon",
+    "suzenje-puta": "Suženje puta",
+    "suzenje-puta-s-desne-strane": "Suženje puta s desne strane",
+    "suzenje-puta-s-lijeve-strane": "Suženje puta s lijeve strane",
+    "neravan-kolovoz-izbocina": "Neravan kolovoz – izbočina",
+    "neravan-kolovoz-ulegnuce": "Neravan kolovoz – ulegnuće",
+    "neravan-kolovoz-uzastopne-izbocine": "Neravan kolovoz – uzastopne izbočine",
+    "klizav-kolovoz": "Klizav kolovoz",
+    "kamenje-prsti": "Kamenje pršti",
+    "odronjavanje-kamenja": "Odronjavanje kamenja",
+    "svjetlosni-saobracajni-znakovi-uspravni": "Svjetlosni saobraćajni znakovi (uspravni)",
+    "svjetlosni-saobracajni-znakovi-polozeni": "Svjetlosni saobraćajni znakovi (položeni)",
+    "radovi-na-putu": "Radovi na putu",
+    "saobracaj-u-oba-smjera": "Saobraćaj u oba smjera",
+    "kruzni-tok-saobracaja": "Kružni tok saobraćaja",
+    "poledica": "Poledica",
+    "opasnost-od-prevrtanja-vozila": "Opasnost od prevrtanja vozila",
+    "kolona-zaustavljenih-vozila": "Kolona zaustavljenih vozila",
+    "neucvrscena-bankina": "Neučvršćena bankina",
+    "pjesaci-na-putu": "Pješaci na putu",
+    "obiljezeni-pjesacki-prelaz": "Obilježeni pješački prelaz",
+    "djeca-na-putu": "Djeca na putu",
+    "blizina-aerodroma-nisko-letenje-aviona": "Blizina aerodroma (nisko letenje aviona)",
+    "tunel": "Tunel",
+    "bocni-vjetar": "Bočni vjetar",
+    "opasnost-od-pozara": "Opasnost od požara",
+    "biciklisti-na-putu": "Biciklisti na putu",
+    "pokretni-most": "Pokretni most",
+    "blizina-obale": "Blizina obale",
+    "tramvajska-pruga": "Tramvajska pruga",
+    "zivotinje-na-putu": "Životinje na putu",
+    "divljac-na-putu": "Divljač na putu",
+    "prelaz-preko-zeljeznicke-pruge-s-branicima": "Prelaz preko željezničke pruge s branicima",
+    "prelaz-preko-zeljeznicke-pruge-bez-branika": "Prelaz preko željezničke pruge bez branika",
+    "andrijin-krst-jedan-kolosijek": "Andrijin krst – jedan kolosijek",
+    "andrijin-krst-dva-ili-vise-kolosijeka": "Andrijin krst – dva ili više kolosijeka",
+    "priblizavanje-prelazu-preko-pruge-240-m-tri-crte": "Približavanje prelazu preko pruge (240 m, tri crte)",
+    "priblizavanje-prelazu-preko-pruge-160-m-dvije-crte": "Približavanje prelazu preko pruge (160 m, dvije crte)",
+    "priblizavanje-prelazu-preko-pruge-80-m-jedna-crta": "Približavanje prelazu preko pruge (80 m, jedna crta)",
+    "ukrstanje-s-putem-s-prvenstvom-prolaza": "Ukrštanje s putem s prvenstvom prolaza",
+    "obavezno-zaustavljanje-stop": "Obavezno zaustavljanje (STOP)",
+    "zabrana-saobracaja-u-oba-smjera": "Zabrana saobraćaja u oba smjera",
+    "zabrana-saobracaja-u-jednom-smjeru": "Zabrana saobraćaja u jednom smjeru",
+    "zabrana-saobracaja-za-sva-motorna-vozila-osim-motocikala": "Zabrana saobraćaja za sva motorna vozila osim motocikala",
+    "zabrana-saobracaja-za-sva-motorna-vozila": "Zabrana saobraćaja za sva motorna vozila",
+    "zabrana-saobracaja-za-autobuse": "Zabrana saobraćaja za autobuse",
+    "zabrana-saobracaja-za-teretna-vozila": "Zabrana saobraćaja za teretna vozila",
+    "zabrana-saobracaja-za-vozila-s-materijama-koje-mogu-zagaditi-vodu": "Zabrana saobraćaja za vozila s materijama koje mogu zagaditi vodu",
+    "zabrana-saobracaja-za-vozila-s-eksplozivom-ili-lako-zapaljivim-materijama": "Zabrana saobraćaja za vozila s eksplozivom ili lako zapaljivim materijama",
+    "zabrana-saobracaja-za-vozila-s-opasnim-materijama": "Zabrana saobraćaja za vozila s opasnim materijama",
+    "zabrana-saobracaja-za-motorna-vozila-s-prikolicom": "Zabrana saobraćaja za motorna vozila s prikolicom",
+    "zabrana-saobracaja-za-teretna-vozila-s-prikolicom": "Zabrana saobraćaja za teretna vozila s prikolicom",
+    "zabrana-saobracaja-za-traktore": "Zabrana saobraćaja za traktore",
+    "zabrana-saobracaja-za-motocikle": "Zabrana saobraćaja za motocikle",
+    "zabrana-saobracaja-za-mopede": "Zabrana saobraćaja za mopede",
+    "zabrana-saobracaja-za-bicikle": "Zabrana saobraćaja za bicikle",
+    "zabrana-saobracaja-za-mopede-i-bicikle": "Zabrana saobraćaja za mopede i bicikle",
+    "zabrana-saobracaja-za-zaprezna-vozila": "Zabrana saobraćaja za zaprežna vozila",
+    "zabrana-saobracaja-za-rucna-kolica": "Zabrana saobraćaja za ručna kolica",
+    "zabrana-saobracaja-za-pjesake": "Zabrana saobraćaja za pješake",
+    "ogranicenje-sirine-vozila": "Ograničenje širine vozila",
+    "ogranicenje-visine-vozila": "Ograničenje visine vozila",
+    "ogranicenje-mase-vozila": "Ograničenje mase vozila",
+    "ogranicenje-osovinskog-opterecenja": "Ograničenje osovinskog opterećenja",
+    "ogranicenje-duzine-vozila": "Ograničenje dužine vozila",
+    "najmanji-razmak-izmedju-vozila": "Najmanji razmak između vozila",
+    "zabrana-skretanja-ulijevo": "Zabrana skretanja ulijevo",
+    "zabrana-skretanja-udesno": "Zabrana skretanja udesno",
+    "zabrana-polukruznog-okretanja": "Zabrana polukružnog okretanja",
+    "ogranicenje-brzine": "Ograničenje brzine",
+    "zabrana-pretjecanja": "Zabrana pretjecanja",
+    "zabrana-pretjecanja-za-teretna-vozila": "Zabrana pretjecanja za teretna vozila",
+    "zabrana-prolaza-bez-zaustavljanja-carina": "Zabrana prolaza bez zaustavljanja – carina",
+    "zabrana-prolaza-bez-zaustavljanja-policija": "Zabrana prolaza bez zaustavljanja – policija",
+    "zabrana-prolaza-bez-zaustavljanja-putarina": "Zabrana prolaza bez zaustavljanja – putarina",
+    "zabrana-davanja-zvucnih-znakova": "Zabrana davanja zvučnih znakova",
+    "prvenstvo-prolaza-za-vozila-iz-suprotnog-smjera": "Prvenstvo prolaza za vozila iz suprotnog smjera",
+    "zabrana-zaustavljanja-i-parkiranja": "Zabrana zaustavljanja i parkiranja",
+    "zabrana-fotografisanja": "Zabrana fotografisanja",
+    "zabrana-parkiranja-neparnim-danima": "Zabrana parkiranja neparnim danima",
+    "zabrana-parkiranja-parnim-danima": "Zabrana parkiranja parnim danima",
+    "najmanja-dozvoljena-brzina": "Najmanja dozvoljena brzina",
+    "staza-za-bicikliste": "Staza za bicikliste",
+    "staza-za-pjesake": "Staza za pješake",
+    "razdvojena-staza-za-pjesake-i-bicikliste": "Razdvojena staza za pješake i bicikliste",
+    "staza-za-jahace": "Staza za jahače",
+    "obavezan-smjer-pravo": "Obavezan smjer – pravo",
+    "obavezan-smjer-desno": "Obavezan smjer – desno",
+    "obavezan-smjer-lijevo": "Obavezan smjer – lijevo",
+    "obavezno-skretanje-udesno": "Obavezno skretanje udesno",
+    "obavezno-skretanje-ulijevo": "Obavezno skretanje ulijevo",
+    "obavezno-polukruzno-okretanje": "Obavezno polukružno okretanje",
+    "dozvoljeni-smjerovi-pravo-i-desno": "Dozvoljeni smjerovi – pravo i desno",
+    "dozvoljeni-smjerovi-pravo-i-lijevo": "Dozvoljeni smjerovi – pravo i lijevo",
+    "dozvoljeni-smjerovi-lijevo-i-desno": "Dozvoljeni smjerovi – lijevo i desno",
+    "obavezno-obilazenje-s-desne-strane": "Obavezno obilaženje s desne strane",
+    "obavezno-obilazenje-s-lijeve-strane": "Obavezno obilaženje s lijeve strane",
+    "dozvoljeno-obilazenje-s-obje-strane": "Dozvoljeno obilaženje s obje strane",
+    "put-s-prvenstvom-prolaza": "Put s prvenstvom prolaza",
+    "zavrsetak-puta-s-prvenstvom-prolaza": "Završetak puta s prvenstvom prolaza",
+    "prvenstvo-prolaza-u-odnosu-na-vozila-iz-suprotnog-smjera": "Prvenstvo prolaza u odnosu na vozila iz suprotnog smjera",
+    "obiljezeni-pjesacki-prelaz-2": "Obilježeni pješački prelaz – obavještenje",
+    "prelaz-za-bicikliste": "Prelaz za bicikliste",
+    "djeca-na-putu-2": "Djeca na putu – obavještenje",
+    "podzemni-ili-nadzemni-pjesacki-prolaz": "Podzemni ili nadzemni pješački prolaz",
+    "put-s-jednosmjernim-saobracajem": "Put s jednosmjernim saobraćajem",
+    "put-s-jednosmjernim-saobracajem-pravougaona-tabla": "Put s jednosmjernim saobraćajem (pravougaona tabla)",
+    "preporucena-brzina": "Preporučena brzina",
+    "parkiraliste": "Parkiralište",
+    "garaza": "Garaža",
+    "vremenski-ograniceno-parkiranje": "Vremenski ograničeno parkiranje",
+    "prestanak-zabrane-pretjecanja": "Prestanak zabrane pretjecanja",
+    "prestanak-zabrane-pretjecanja-za-teretna-vozila": "Prestanak zabrane pretjecanja za teretna vozila",
+    "prestanak-ogranicenja-brzine": "Prestanak ograničenja brzine",
+    "prestanak-zabrane-davanja-zvucnih-znakova": "Prestanak zabrane davanja zvučnih znakova",
+    "zavrsetak-staze-za-bicikliste": "Završetak staze za bicikliste",
+    "zavrsetak-staze-za-pjesake": "Završetak staze za pješake",
+    "zavrsetak-staze-za-jahace": "Završetak staze za jahače",
+    "podrucje-usporenog-saobracaja": "Područje usporenog saobraćaja",
+    "zavrsetak-podrucja-usporenog-saobracaja": "Završetak područja usporenog saobraćaja",
+    "skolska-saobracajna-sluzba": "Školska saobraćajna služba",
+    "bolnica": "Bolnica",
+    "stanica-za-prvu-pomoc": "Stanica za prvu pomoć",
+    "policija": "Policija",
+    "telefon": "Telefon",
+    "benzinska-stanica": "Benzinska stanica",
+    "informacije": "Informacije",
+    "hotel-ili-motel": "Hotel ili motel",
+    "restoran": "Restoran",
+    "kafana": "Kafana",
+    "voda-za-pice": "Voda za piće",
+    "autobusko-stajaliste": "Autobusko stajalište",
+    "tramvajska-stanica": "Tramvajska stanica",
+    "taksi-stanica": "Taksi stanica",
+    "aerodrom": "Aerodrom",
+    "luka-pristaniste": "Luka – pristanište",
+    "trajekt": "Trajekt",
+    "marina": "Marina",
+    "kamp-za-satore": "Kamp za šatore",
+    "kamp-za-kamp-prikolice": "Kamp za kamp prikolice",
+    "kamp-za-satore-i-kamp-prikolice": "Kamp za šatore i kamp prikolice",
+    "izletiste": "Izletište",
+    "planinarski-dom": "Planinarski dom",
+    "aparat-za-gasenje-pozara": "Aparat za gašenje požara",
+    "pomoc-na-putu": "Pomoć na putu",
+    "radionica-za-popravku-vozila": "Radionica za popravku vozila",
+    "autopraonica": "Autopraonica",
+    "toalet": "Toalet",
+    "radio-stanica-s-informacijama-o-saobracaju": "Radio-stanica s informacijama o saobraćaju",
+    "vodozastitno-podrucje": "Vodozaštitno područje",
+    "autoput": "Autoput",
+    "zavrsetak-autoputa": "Završetak autoputa",
+    "put-rezervisan-za-motorna-vozila": "Put rezervisan za motorna vozila",
+    "zavrsetak-puta-rezervisanog-za-motorna-vozila": "Završetak puta rezervisanog za motorna vozila",
+    "planinski-prevoj": "Planinski prevoj",
+    "rijeka": "Rijeka",
+    "naziv-tunela": "Naziv tunela",
+    "naziv-mosta-ili-vijadukta": "Naziv mosta ili vijadukta",
+    "smjer-kretanja-do-raskrsnice-sa-zabranjenim-lijevim-skretanjem": "Smjer kretanja do raskrsnice sa zabranjenim lijevim skretanjem",
+    "strelasti-putokaz-s-brojem-puta": "Strelasti putokaz s brojem puta",
+    "strelasti-putokaz-lokalni": "Strelasti putokaz (lokalni)",
+    "strelasti-putokaz-za-aerodrom": "Strelasti putokaz za aerodrom",
+    "putokazna-tabla-s-nazivom-mjesta": "Putokazna tabla s nazivom mjesta",
+    "putokazna-tabla-s-vise-mjesta": "Putokazna tabla s više mjesta",
+    "putokaz-za-obilazak": "Putokaz za obilazak",
+    "obilazak-za-teretna-vozila": "Obilazak za teretna vozila",
+    "obilazak-za-pjesake": "Obilazak za pješake",
+    "tabla-za-oznacavanje-prepreke-obilazenje-desno": "Tabla za označavanje prepreke – obilaženje desno",
+    "tabla-za-oznacavanje-prepreke-obilazenje-lijevo": "Tabla za označavanje prepreke – obilaženje lijevo"
+  },
+  "materials": [
+    {
+      "key": "concrete_paver",
+      "name": "Betonsko popločanje"
+    },
+    {
+      "key": "natural_stone",
+      "name": "Popločanje prirodnim kamenom"
+    },
+    {
+      "key": "porcelain",
+      "name": "Porculanske ploče"
+    },
+    {
+      "key": "asphalt",
+      "name": "Asfalt"
+    },
+    {
+      "key": "asphalt_red",
+      "name": "Obojeni asfalt (biciklistički)"
+    },
+    {
+      "key": "permeable_paver",
+      "name": "Vodopropusno popločanje"
+    },
+    {
+      "key": "grass_grid",
+      "name": "Travna rešetka"
+    },
+    {
+      "key": "gravel",
+      "name": "Šljunak / agregat"
+    },
+    {
+      "key": "rubber",
+      "name": "Gumena sigurnosna podloga"
+    },
+    {
+      "key": "tactile",
+      "name": "Taktilno popločanje"
+    },
+    {
+      "key": "soil",
+      "name": "Zemlja za sadnju"
+    },
+    {
+      "key": "terrain",
+      "name": "Teren (postojeći)"
+    },
+    {
+      "key": "mulch",
+      "name": "Malč od kore"
+    },
+    {
+      "key": "sand",
+      "name": "Pijesak za igru"
+    },
+    {
+      "key": "timber_deck",
+      "name": "Drvena podna obloga"
+    },
+    {
+      "key": "timber",
+      "name": "Drvo"
+    },
+    {
+      "key": "grass",
+      "name": "Travnjak"
+    },
+    {
+      "key": "meadow",
+      "name": "Livada"
+    },
+    {
+      "key": "sedum",
+      "name": "Zeleni krov (sedum)"
+    },
+    {
+      "key": "planting_mixed",
+      "name": "Zasad (miješani)"
+    },
+    {
+      "key": "planting_flowers",
+      "name": "Zasad (cvjetni)"
+    },
+    {
+      "key": "foliage",
+      "name": "Lišće (listopadno)"
+    },
+    {
+      "key": "foliage_evergreen",
+      "name": "Lišće (zimzeleno)"
+    },
+    {
+      "key": "foliage_fruit",
+      "name": "Lišće (voćka)"
+    },
+    {
+      "key": "flower_red",
+      "name": "Cvjetovi crveni"
+    },
+    {
+      "key": "flower_yellow",
+      "name": "Cvjetovi žuti"
+    },
+    {
+      "key": "flower_white",
+      "name": "Cvjetovi bijeli"
+    },
+    {
+      "key": "flower_violet",
+      "name": "Cvjetovi ljubičasti"
+    },
+    {
+      "key": "flower_pink",
+      "name": "Cvjetovi ružičasti"
+    },
+    {
+      "key": "fruit_red",
+      "name": "Plodovi"
+    },
+    {
+      "key": "grass_blade",
+      "name": "Ukrasna trava"
+    },
+    {
+      "key": "foliage_dark",
+      "name": "Lišće tamno"
+    },
+    {
+      "key": "foliage_light",
+      "name": "Lišće svijetlo"
+    },
+    {
+      "key": "plastic_red",
+      "name": "Plastika crvena (igralište)"
+    },
+    {
+      "key": "plastic_yellow",
+      "name": "Plastika žuta (igralište)"
+    },
+    {
+      "key": "plastic_blue",
+      "name": "Plastika plava (igralište)"
+    },
+    {
+      "key": "rope",
+      "name": "Uže / mreža"
+    },
+    {
+      "key": "rubber_black",
+      "name": "Guma crna"
+    },
+    {
+      "key": "stainless",
+      "name": "Nehrđajući čelik"
+    },
+    {
+      "key": "screen_display",
+      "name": "Ekran"
+    },
+    {
+      "key": "bark",
+      "name": "Kora"
+    },
+    {
+      "key": "water",
+      "name": "Voda"
+    },
+    {
+      "key": "pool_finish",
+      "name": "Obloga bazena"
+    },
+    {
+      "key": "pond_liner",
+      "name": "Folija jezerca"
+    },
+    {
+      "key": "concrete",
+      "name": "Beton"
+    },
+    {
+      "key": "concrete_precast",
+      "name": "Montažni beton"
+    },
+    {
+      "key": "concrete_slab",
+      "name": "Betonske ploče"
+    },
+    {
+      "key": "stone_wall",
+      "name": "Kamena zidarija"
+    },
+    {
+      "key": "render_white",
+      "name": "Fasadna žbuka, svijetla"
+    },
+    {
+      "key": "brick",
+      "name": "Opeka"
+    },
+    {
+      "key": "gabion",
+      "name": "Gabion"
+    },
+    {
+      "key": "steel_galv",
+      "name": "Pocinčani čelik"
+    },
+    {
+      "key": "steel_dark",
+      "name": "Plastificirani čelik (taman)"
+    },
+    {
+      "key": "aluminium",
+      "name": "Aluminij"
+    },
+    {
+      "key": "glass",
+      "name": "Staklo"
+    },
+    {
+      "key": "fabric",
+      "name": "Membransko platno"
+    },
+    {
+      "key": "solar_pv",
+      "name": "Fotonaponski modul"
+    },
+    {
+      "key": "plastic_dark",
+      "name": "Plastika (tamna)"
+    },
+    {
+      "key": "plastic_green",
+      "name": "Plastika (zelena)"
+    },
+    {
+      "key": "hdpe",
+      "name": "PEHD"
+    },
+    {
+      "key": "grate_steel",
+      "name": "Čelična rešetka"
+    },
+    {
+      "key": "cast_iron",
+      "name": "Liveni poklopac"
+    },
+    {
+      "key": "line_paint_white",
+      "name": "Boja za oznake (bijela)"
+    },
+    {
+      "key": "line_paint_yellow",
+      "name": "Boja za oznake (žuta)"
+    },
+    {
+      "key": "line_paint_blue",
+      "name": "Boja za oznake (plava)"
+    },
+    {
+      "key": "bike_crossing_blue",
+      "name": "Biciklistički prijelaz (RAL 5010, 30 % providno)"
+    },
+    {
+      "key": "asphalt_bordo_dark",
+      "name": "Tamni bordo asfalt (spuštena biciklistička staza)"
+    },
+    {
+      "key": "curb_ramp_dark",
+      "name": "Tamni beton (rampa za invalide)"
+    },
+    {
+      "key": "granite_setts",
+      "name": "Granitna kaldrma"
+    },
+    {
+      "key": "asphalt_new",
+      "name": "Asfalt (Asphalt New)"
+    },
+    {
+      "key": "blacktop_old",
+      "name": "Stari asfalt (Blacktop Old 02)"
+    },
+    {
+      "key": "led_light",
+      "name": "Zidno LED svjetlo"
+    },
+    {
+      "key": "marking_green",
+      "name": "Biciklistička površina (zelena)"
+    },
+    {
+      "key": "acrylic_court",
+      "name": "Akrilna podloga terena"
+    },
+    {
+      "key": "sign_plate",
+      "name": "Ploča znaka"
+    },
+    {
+      "key": "luminaire",
+      "name": "Svjetiljka"
+    },
+    {
+      "key": "building_massing",
+      "name": "Volumen objekta"
+    },
+    {
+      "key": "zone_safety",
+      "name": "Sigurnosna zona"
+    },
+    {
+      "key": "zone_service",
+      "name": "Servisna zona / zona održavanja"
+    },
+    {
+      "key": "zone_excavation",
+      "name": "Gabarit iskopa"
+    },
+    {
+      "key": "zone_coverage",
+      "name": "Ilustrativni domet"
+    },
+    {
+      "key": "zone_root",
+      "name": "Zona zaštite korijena"
+    },
+    {
+      "key": "zone_heat",
+      "name": "Grijana zona / zona komfora"
+    },
+    {
+      "key": "zone_generic",
+      "name": "Zona"
+    },
+    {
+      "key": "default",
+      "name": "Zadani materijal"
+    }
+  ]
+}

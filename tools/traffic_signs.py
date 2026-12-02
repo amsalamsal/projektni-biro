@@ -3,6 +3,9 @@
     python3 tools/traffic_signs.py          # writes the options of road.traffic_sign / signCode and their labels
     python3 tools/traffic_signs.py --check  # exit code 1 when something is out of step (used by the tests)
 
+It also writes the picture of every sign (<id>.svg next to its model) for the SketchUp model library, drawn from the
+same front view as the AutoCAD sign picker, so both show the same sign.
+
 traffic-signs.json itself comes from the user's SketchUp models (Desktop/znakovi): every sign has an id, a name, a
 group and its front view as coloured faces; the matching model is
 sketchup-site-design-pro/src/pb_site_design_pro/Assets/Traffic/road.traffic_sign/znakovi/<id>.skp.
@@ -32,6 +35,27 @@ def parameters(items):
     ]
 
 
+def svg(sign):
+    """The sign's front view as a square SVG picture (mm, y up in the data, down in SVG)."""
+    f = sign["face"]
+    size = max(f["right"] - f["left"], f["top"] - f["bottom"]) * 1.08
+    cx, cy = (f["left"] + f["right"]) / 2, (f["bottom"] + f["top"]) / 2
+    x0, y0 = cx - size / 2, -cy - size / 2
+    out = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="%g %g %g %g">' % (round(x0), round(y0), round(size), round(size))]
+    for layer in sign["layers"]:
+        r, g, b = layer["rgb"]
+        d = []
+        for face in layer["faces"]:
+            for loop in face:
+                if len(loop) < 3:
+                    continue
+                d.append("M" + " ".join("%g %g" % (round(x, 1), round(-y, 1)) for x, y in loop) + "Z")
+        if d:
+            out.append('<path fill="#%02x%02x%02x" fill-rule="evenodd" d="%s"/>' % (r, g, b, "".join(d)))
+    out.append("</svg>\n")
+    return "\n".join(out)
+
+
 def main():
     check = "--check" in sys.argv
     items = signs()
@@ -44,6 +68,10 @@ def main():
             problems.append("neispravan id: " + s["id"])
         if not (MODELS / (s["id"] + ".skp")).is_file():
             problems.append("nema modela: " + s["id"] + ".skp")
+    pictures = {MODELS / (s["id"] + ".svg"): svg(s) for s in items}
+    stale = [p for p, text in pictures.items() if not p.is_file() or p.read_text(encoding="utf-8") != text]
+    if stale:
+        problems.append("slike znakova nisu ažurne (%d)" % len(stale))
 
     types_path = CAT / "element-types.json"
     text = types_path.read_text(encoding="utf-8")
@@ -90,6 +118,8 @@ def main():
         for p in problems:
             print(p)
         sys.exit(1 if problems else 0)
+    for p in stale:
+        p.write_text(pictures[p], encoding="utf-8", newline="\n")
     types_path.write_text(text, encoding="utf-8")
     builders_path.write_text(builders, encoding="utf-8")
     json.loads(types_path.read_text(encoding="utf-8"))

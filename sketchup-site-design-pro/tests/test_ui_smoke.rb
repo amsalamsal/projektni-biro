@@ -115,7 +115,10 @@ class TestUiSmoke < Minitest::Test
     assert_equal page_calls('models.html'), (page_calls('models.html') & d.callbacks.keys).sort
     d.fire('ready')
     assert_equal 'index', d.last_render['mode']
-    assert_equal 14, d.last_render['folders'].length
+    assert_equal 15, d.last_render['folders'].length
+    assert_equal TrafficSigns::FOLDER, d.last_render['folders'].last['id']
+    d.fire('details', 'id' => TrafficSigns::TYPE_ID, 'key' => TrafficSigns.key('krivina-nalijevo'))
+    assert_equal [TrafficSigns.key('krivina-nalijevo'), true], [d.last_render['key'], d.last_render['parameters'].any? { |p| p['key'] == TrafficSigns::PARAM }]
     d.fire('details', 'id' => 'furniture.bench')
     assert_equal 'details', d.last_render['mode']
 

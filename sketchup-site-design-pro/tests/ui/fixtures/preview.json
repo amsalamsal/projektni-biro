@@ -34,7 +34,7 @@
     ],
     "trueNorth": 0.0,
     "crs": "EPSG:3908",
-    "elementCount": 139,
+    "elementCount": 160,
     "groups": [
       {
         "group": "Anotacije i reference",
@@ -46,7 +46,7 @@
       },
       {
         "group": "Saobraćajnice i parking",
-        "count": 73
+        "count": 94
       },
       {
         "group": "Parter i popločanje",
@@ -146,7 +146,7 @@
       "deleted": "mark"
     },
     "counts": {
-      "create": 139,
+      "create": 160,
       "update": 0,
       "restore": 0,
       "conflict": 0,
@@ -1270,9 +1270,177 @@
         "name": "Dječija igračka sprava",
         "type": "recreation.playground_unit",
         "reason": "Novi element."
+      },
+      {
+        "kind": "create",
+        "id": "1f1c25c5-f30a-520d-8059-9a4fd9c0fc2f",
+        "label": null,
+        "name": "Kolovoz",
+        "type": "road.carriageway",
+        "reason": "Novi element."
+      },
+      {
+        "kind": "create",
+        "id": "63e9b8b2-cd6b-57e1-b35b-eeae052378c7",
+        "label": null,
+        "name": "Razdjelna linija",
+        "type": "road.marking_line",
+        "reason": "Novi element."
+      },
+      {
+        "kind": "create",
+        "id": "740b7ff3-54a0-56f9-ad92-769364b9def9",
+        "label": null,
+        "name": "Razdjelna linija",
+        "type": "road.marking_line",
+        "reason": "Novi element."
+      },
+      {
+        "kind": "create",
+        "id": "321397de-bc7b-54d2-ad95-54c55ad0afd8",
+        "label": null,
+        "name": "Razdjelna linija",
+        "type": "road.marking_line",
+        "reason": "Novi element."
+      },
+      {
+        "kind": "create",
+        "id": "f31e75f2-36e7-5ea7-9284-a144eafff550",
+        "label": null,
+        "name": "Razdjelna linija",
+        "type": "road.marking_line",
+        "reason": "Novi element."
+      },
+      {
+        "kind": "create",
+        "id": "d268209f-d0fe-516a-aa0c-f9c595e8aa42",
+        "label": null,
+        "name": "Razdjelna linija",
+        "type": "road.marking_line",
+        "reason": "Novi element."
+      },
+      {
+        "kind": "create",
+        "id": "d317a53e-a139-50b2-a0ee-553d83498a81",
+        "label": null,
+        "name": "Razdjelna linija",
+        "type": "road.marking_line",
+        "reason": "Novi element."
+      },
+      {
+        "kind": "create",
+        "id": "b17fb9dd-e854-5dae-8a6d-7a51df41bcb5",
+        "label": null,
+        "name": "Razdjelna linija",
+        "type": "road.marking_line",
+        "reason": "Novi element."
+      },
+      {
+        "kind": "create",
+        "id": "ff3033cd-6d5a-5321-83fa-5c9ed8d114db",
+        "label": null,
+        "name": "Razdjelna linija",
+        "type": "road.marking_line",
+        "reason": "Novi element."
+      },
+      {
+        "kind": "create",
+        "id": "78a57fee-2abb-595b-b318-476b221f2933",
+        "label": null,
+        "name": "Razdjelna linija",
+        "type": "road.marking_line",
+        "reason": "Novi element."
+      },
+      {
+        "kind": "create",
+        "id": "08a36e82-1894-53f2-92e4-afc9b05c60eb",
+        "label": null,
+        "name": "Razdjelna linija",
+        "type": "road.marking_line",
+        "reason": "Novi element."
+      },
+      {
+        "kind": "create",
+        "id": "d4999dd0-c148-5616-9855-715421e03630",
+        "label": null,
+        "name": "Razdjelna linija",
+        "type": "road.marking_line",
+        "reason": "Novi element."
+      },
+      {
+        "kind": "create",
+        "id": "e915bffb-27ff-5c00-8af2-ac551919a3a4",
+        "label": null,
+        "name": "Razdjelna linija",
+        "type": "road.marking_line",
+        "reason": "Novi element."
+      },
+      {
+        "kind": "create",
+        "id": "e847d888-c6bc-56f2-8d7e-d337ffa55db2",
+        "label": null,
+        "name": "Razdjelna linija",
+        "type": "road.marking_line",
+        "reason": "Novi element."
+      },
+      {
+        "kind": "create",
+        "id": "101c5f42-1e78-5567-9df6-661bf58b0861",
+        "label": null,
+        "name": "Razdjelna linija",
+        "type": "road.marking_line",
+        "reason": "Novi element."
+      },
+      {
+        "kind": "create",
+        "id": "dc986063-ea90-5843-a14e-f6978556fbbd",
+        "label": null,
+        "name": "Razdjelna linija",
+        "type": "road.marking_line",
+        "reason": "Novi element."
+      },
+      {
+        "kind": "create",
+        "id": "ce22682f-e242-599a-94c4-011b888cfe56",
+        "label": null,
+        "name": "Razdjelna linija",
+        "type": "road.marking_line",
+        "reason": "Novi element."
+      },
+      {
+        "kind": "create",
+        "id": "91fbc8e2-bd0d-5390-9d73-c5f88001da06",
+        "label": null,
+        "name": "Razdjelna linija",
+        "type": "road.marking_line",
+        "reason": "Novi element."
+      },
+      {
+        "kind": "create",
+        "id": "50316461-4768-5ae4-8a56-734d7cf54882",
+        "label": null,
+        "name": "Razdjelna linija",
+        "type": "road.marking_line",
+        "reason": "Novi element."
+      },
+      {
+        "kind": "create",
+        "id": "275daf96-f38c-5c0d-bacf-0b7ac2dca95c",
+        "label": null,
+        "name": "Razdjelna linija",
+        "type": "road.marking_line",
+        "reason": "Novi element."
+      },
+      {
+        "kind": "create",
+        "id": "81dcab0c-6477-5c29-9331-14418e468fe8",
+        "label": null,
+        "name": "Razdjelna linija",
+        "type": "road.marking_line",
+        "reason": "Novi element."
       }
     ],
-    "summary": "Novo: 139",
+    "summary": "Novo: 160",
     "changes": true
   },
   "options": {

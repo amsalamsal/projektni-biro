@@ -2,6 +2,13 @@
 
 ## Neobjavljeno
 
+### Verzija 0.3.8 – znakovi u SketchUp biblioteci modela (2.12.)
+
+* SketchUp **Biblioteka 3D modela** ima novu kategoriju **Saobraćajni znakovi**: svih 180 znakova, svaki sa svojom
+  slikom, u četiri grupe (opasnosti, izričite naredbe, obavještenja, putokazi i table) i s pretragom bez kvačica.
+  Klik na znak pa *Umetni u model* postavlja njegov 3D model; *Zamijeni odabrano* mijenja odabrane znakove u taj znak.
+  Uz svaki znak piše koliko ih je već u modelu.
+
 ### Verzija 0.3.7 – saobraćajni znakovi (1.12.)
 
 * **Saobraćajni znakovi** (Saobraćajnice → Saobraćajni znak, naredbe `SDPZNAK` i `SDPZNAKPROMIJENI`): 180 znakova
