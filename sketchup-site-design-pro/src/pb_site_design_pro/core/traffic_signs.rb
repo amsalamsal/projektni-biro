@@ -25,6 +25,94 @@ module ProjektniBiro
         end
       end
 
+      # Dimensions the element asks for (metres), each taken from the element when it sets it, otherwise from the
+      # sign's own model: overall height, lower edge of the plate, plate width and height.
+      def self.target(element, catalog_dir = CatalogFiles.default_dir)
+        sign = find(element.text(PARAM, NONE), catalog_dir)
+        return nil unless sign
+
+        own = own_dimensions(sign)
+        own.keys.to_h { |k| [k, element.given?(k) ? element.num(k, own[k]) : own[k]] }
+      end
+
+      def self.find(id, catalog_dir = CatalogFiles.default_dir)
+        catalogue(catalog_dir)['signs'].find { |s| s['id'] == id }
+      end
+
+      # The sign's model as it is: the values written into the parameters when the sign is chosen.
+      def self.own_dimensions(sign)
+        f = sign['face'] || {}
+        { 'postHeight' => sign['height'].to_f, 'plateBottom' => f['bottom'].to_f / 1000.0,
+          'plateWidth' => (f['right'].to_f - f['left'].to_f) / 1000.0, 'plateHeight' => (f['top'].to_f - f['bottom'].to_f) / 1000.0 }
+      end
+
+      # Parameters for a sign chosen in the SketchUp library: its own dimensions where the person did not set them.
+      def self.fill(params, catalog_dir = CatalogFiles.default_dir)
+        sign = find(params[PARAM], catalog_dir)
+        return params unless sign
+
+        own_dimensions(sign).transform_values { |v| v.round(3) }.merge(params)
+      end
+
+      # How the points of a sign model move to give it the asked height and plate size. Points are metres in the
+      # model (x across the sign from the post axis, y towards the back, z up from the foot of the post). The plate
+      # (everything from its lower edge up) is lifted and scaled; what is below it (the post and its foot) stays, so
+      # the post stretches with the plate. The post keeps its thickness: points of the post within the plate height
+      # are not scaled across.
+      class Stretch
+        EPS = 0.005
+
+        attr_reader :key
+
+        # nil when the model already has the asked dimensions.
+        def self.for(sign, target, points)
+          own = TrafficSigns.own_dimensions(sign)
+          return nil if own.all? { |k, v| (target[k].to_f - v).abs < 0.001 }
+
+          new(sign, own, target, points)
+        end
+
+        def initialize(sign, own, target, points)
+          f = sign['face']
+          @bottom = own['plateBottom']
+          @cx = (f['left'].to_f + f['right'].to_f) / 2000.0
+          @sx = own['plateWidth'] > 1e-6 ? target['plateWidth'] / own['plateWidth'] : 1.0
+          @sz = own['plateHeight'] > 1e-6 ? target['plateHeight'] / own['plateHeight'] : 1.0
+          # the person changes either the plate's lower edge or the height of the whole sign
+          lift = (target['plateBottom'] - own['plateBottom']).abs > 0.001 ? target['plateBottom'] - own['plateBottom'] : target['postHeight'] - own['postHeight']
+          fixed = points.select { |p| p[2] < @bottom - EPS }
+          # the plate cannot go into the part that stays (the foot of the post)
+          lowest = fixed.empty? ? 0.0 : fixed.map { |p| p[2] }.max + 0.05
+          @new_bottom = [@bottom + lift, lowest].max
+          @posts = clusters(fixed.map { |p| p[0] })
+          plate = points.reject { |p| p[2] < @bottom - EPS }
+          @front = plate.empty? ? 0.0 : plate.map { |p| p[1] }.min
+          @key = format('%s h%d b%d w%d v%d', sign['id'], (target['postHeight'] * 1000).round, (@new_bottom * 1000).round,
+                        (target['plateWidth'] * 1000).round, (target['plateHeight'] * 1000).round)
+        end
+
+        def map(p)
+          x, y, z = p
+          return [x, y, z] if z < @bottom - EPS
+
+          post = @posts.any? { |a, b| x >= a - 0.002 && x <= b + 0.002 } && y > @front + 0.003
+          [post ? x : @cx + ((x - @cx) * @sx), y, @new_bottom + ((z - @bottom) * @sz)]
+        end
+
+        private
+
+        # x ranges of the post(s): values closer than 2 cm belong to the same post
+        def clusters(xs)
+          xs.sort.each_with_object([]) do |x, acc|
+            if acc.empty? || x - acc.last[1] > 0.02
+              acc << [x, x]
+            else
+              acc.last[1] = x
+            end
+          end
+        end
+      end
+
       # Library key of one sign in the 3D model library (several entries share the element type).
       def self.key(id)
         "#{TYPE_ID}:#{id}"
@@ -46,6 +134,7 @@ module ProjektniBiro
                      'geometry' => 'point', 'kind' => 'custom',
                      'dimensions' => { 'x' => ((f['right'].to_f - f['left'].to_f) / 1000.0).round(3), 'y' => 0.1, 'z' => s['height'].to_f },
                      'preview' => "../../../Assets/Traffic/#{TYPE_ID}/znakovi/#{s['id']}.svg",
+                     'signParams' => own_dimensions(s).transform_values { |v| v.round(3) },
                      'source' => 'vlastiti SketchUp modeli znakova', 'inModel' => in_model[key(s['id'])] || 0,
                      'hasModel' => File.file?(File.join(dir, "#{s['id']}.skp")))
         end

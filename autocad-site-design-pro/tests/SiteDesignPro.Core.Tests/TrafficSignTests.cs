@@ -61,6 +61,24 @@ namespace SiteDesignPro.Core.Tests
         }
 
         [Fact]
+        public void ChangingTheSignBringsItsOwnPlateButHeightEditsStay()
+        {
+            ElementType type = TestSupport.Catalog.RequireType(TrafficSigns.TypeId);
+            ParameterSet p = type.CreateDefaultParameters();
+            TrafficSigns.Apply(TrafficSigns.Find("opasnost-na-putu")!, p);
+            p["postHeight"] = ParamValue.Of(3.5);
+            Assert.False(TrafficSigns.FollowChoice("opasnost-na-putu", p));
+            Assert.Equal(3.5, p.Number("postHeight"));
+
+            p[TrafficSigns.Parameter] = ParamValue.Of("parkiraliste");
+            Assert.True(TrafficSigns.FollowChoice("opasnost-na-putu", p));
+            TrafficSign park = TrafficSigns.Find("parkiraliste")!;
+            Assert.Equal(System.Math.Round(park.Width, 3), p.Number("plateWidth"), 3);
+            Assert.Equal("rectangle", p.Text("plateShape"));
+            Assert.False(TrafficSigns.FollowChoice("parkiraliste", p));
+        }
+
+        [Fact]
         public void ThePlanSymbolShowsTheSignInFrontOfThePost()
         {
             ElementType type = TestSupport.Catalog.RequireType(TrafficSigns.TypeId);

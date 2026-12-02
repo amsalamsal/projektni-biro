@@ -65,7 +65,7 @@ module ProjektniBiro
       # Builds one element into `entities`; returns the new entity (raises with the build report on failure).
       def build(model, element, entities)
         report = Report.new('Biblioteka modela')
-        sign = TrafficSigns.model_path(element)
+        sign = SignModels.definition(model, element)
         entity = if sign
                    g = element.geometry
                    canvas(model, entities, report).external_instance(sign, g[:position], g[:rotation], name: element.display_name, attributes: attributes(element))
@@ -132,6 +132,7 @@ module ProjektniBiro
       # Starts insertion: path/polygon models use the selected edges/face when present, otherwise the insert
       # tool places the model (point) or a default-size outline (path/polygon) at the clicked point.
       def start(id, params, shape = {})
+        params = TrafficSigns.fill(params) # a chosen sign keeps its own height and plate unless they are set
         model = Sketchup.active_model
         kind = library.type_definition(id)['geometry']
         from_selection = kind == 'polygon' ? polygon_from(model) : (kind == 'path' ? path_from(model) : nil)
@@ -153,6 +154,7 @@ module ProjektniBiro
 
       # Replaces the selected element(s) with the chosen model, keeping position, rotation and tag.
       def replace(id, params)
+        params = TrafficSigns.fill(params)
         model = Sketchup.active_model
         sel = model.selection.to_a.select { |e| e.is_a?(Sketchup::ComponentInstance) || e.is_a?(Sketchup::Group) }
         raise PackageError, 'odaberite element ili komponentu koju želite zamijeniti' if sel.empty?

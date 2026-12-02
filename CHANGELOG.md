@@ -2,6 +2,17 @@
 
 ## Neobjavljeno
 
+### Verzija 0.3.9 – visina i tabla znaka u 3D modelu (2.12.)
+
+* Saobraćajni znak u SketchUpu sada poštuje svoje parametre: **Visina stuba** (visina cijelog znaka) i **Donja ivica
+  table** podižu ili spuštaju tablu, a stub se produžava; **Širina** i **Visina table** povećavaju ili smanjuju tablu
+  (stub zadržava debljinu). Važi za umetanje iz biblioteke, *Zamijeni odabrano*, izmjenu u *Svojstva elementa* i za
+  znakove iz AutoCAD-a. Za svaku kombinaciju mjera pravi se zasebna kopija modela; originalni model ostaje netaknut.
+* Biblioteka: za znak se prikazuju samo parametri koji važe za njegov model, s njegovim stvarnim mjerama; izbor drugog
+  znaka u polju *Znak* upisuje i njegove mjere.
+* Izmjena u *Svojstva elementa* više ne pretvara znak u jednostavnu generisanu tablu.
+* AutoCAD: kad se u *Uredi element* promijeni sam znak, novi znak dobije svoje mjere (ne ostaju mjere starog znaka).
+
 ### Verzija 0.3.8 – znakovi u SketchUp biblioteci modela (2.12.)
 
 * SketchUp **Biblioteka 3D modela** ima novu kategoriju **Saobraćajni znakovi**: svih 180 znakova, svaki sa svojom

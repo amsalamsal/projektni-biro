@@ -103,9 +103,15 @@
       (data.missing && data.missing.length ? ' · NEDOSTAJU datoteke: ' + data.missing.join(', ') : '');
   }
 
+  // a sign from the sign category: its own height and plate; the other parameters of the simple sign do not
+  // apply to its 3D model and are not shown
+  var SIGN_PARAMS = ['signCode', 'postHeight', 'plateBottom', 'plateWidth', 'plateHeight'];
+
+  function signOf(id) { return data.assets.filter(function (a) { return a.sign === id; })[0]; }
+
   function fieldFor(p) {
     var a = asset(current);
-    var v = a && a.sign && p.key === 'signCode' ? a.sign : p['default'], id = 'p_' + p.key, lab = esc(p.label || p.key);
+    var v = a && a.sign && p.key === 'signCode' ? a.sign : a && a.signParams && a.signParams[p.key] !== undefined ? a.signParams[p.key] : p['default'], id = 'p_' + p.key, lab = esc(p.label || p.key);
     var input;
     if (p.type === 'bool') {
       input = '<input type="checkbox" id="' + id + '"' + (v ? ' checked' : '') + '>';
@@ -153,7 +159,9 @@
             : '<div class="param"><label for="s_width">Širina (m)</label><input type="number" step="any" min="0.1" id="s_width" value="4"></div>' +
               '<div class="param"><label for="s_depth">Dubina (m)</label><input type="number" step="any" min="0.1" id="s_depth" value="3"></div>') + '</div>';
       }
-      html += '<div class="params"><h3>Parametri</h3>' + details.parameters.map(fieldFor).join('') + '</div>';
+      var shown = a.sign ? details.parameters.filter(function (p) { return SIGN_PARAMS.indexOf(p.key) >= 0; }) : details.parameters;
+      html += '<div class="params"><h3>Parametri</h3>' + shown.map(fieldFor).join('') +
+        (a.sign ? '<div class="muted" style="font-size:12px">Visina stuba je visina cijelog znaka; tabla se podiže ili spušta, a stub produžava. Ostali parametri jednostavnog znaka ne važe za ovaj 3D model.</div>' : '') + '</div>';
     } else {
       html += '<div class="muted">Učitavanje parametara…</div>';
     }
@@ -223,6 +231,13 @@
     if (b.id === 'importDae') { sdp.call('importDae', { id: id }); }
     if (b.id === 'openFolder') { sdp.call('openFolder', { id: id, sign: asset(current).sign }); }
     if (b.id === 'selectType') { sdp.call('selectType', { id: id }); }
+  });
+  // another sign in the "Znak" list: its own height and plate size
+  $('#detail').addEventListener('change', function (e) {
+    if (e.target.id !== 'p_signCode') { return; }
+    var s = signOf(e.target.value);
+    if (!s || !s.signParams) { return; }
+    Object.keys(s.signParams).forEach(function (k) { var el = $('#p_' + k); if (el) { el.value = s.signParams[k]; } });
   });
   $('#search').addEventListener('input', renderGrid);
   $('#onlyModel').addEventListener('change', renderGrid);

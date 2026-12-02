@@ -739,6 +739,15 @@ namespace SiteDesignPro.AutoCAD.Data
         {
             var entity = (Entity)tr.GetObject(m.ObjectId, OpenMode.ForWrite);
             ElementType type = catalog.RequireType(element.TypeId);
+            if (element.TypeId == TrafficSigns.TypeId)
+            {
+                ParameterSet p = element.Parameters.Clone();
+                if (TrafficSigns.FollowChoice(Read(entity)?.Element?.Parameters.Text(TrafficSigns.Parameter, TrafficSigns.None), p))
+                {
+                    element.Parameters = p;
+                }
+            }
+
             if (CheckMinimums && RampMinimums.Applies(type))
             {
                 // only what the change breaks: a ramp drawn before the rule can still be changed for the better

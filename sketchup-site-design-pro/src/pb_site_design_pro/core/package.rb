@@ -62,6 +62,11 @@ module ProjektniBiro
         @geometry[:kind]
       end
 
+      # Whether the element itself sets the parameter (not only its type default).
+      def given?(key)
+        @raw_params.key?(key)
+      end
+
       def param(key, fallback = nil)
         v = @params[key]
         v.nil? ? fallback : v
@@ -94,6 +99,7 @@ module ProjektniBiro
       def with_params(overrides)
         copy = dup
         copy.instance_variable_set(:@params, @params.merge(overrides))
+        copy.instance_variable_set(:@raw_params, @raw_params.merge(overrides))
         copy
       end
     end

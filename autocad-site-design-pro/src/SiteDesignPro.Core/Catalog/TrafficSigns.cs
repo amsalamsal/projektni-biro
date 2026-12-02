@@ -147,6 +147,22 @@ namespace SiteDesignPro.Core.Catalog
             p["plateShape"] = ParamValue.Of(sign.Shape);
         }
 
+        /// <summary>
+        /// After an edit: when the sign itself was changed (not only its height or plate), the new sign brings its
+        /// own plate and height, so its 3D model is not stretched to the old sign's size. True when applied.
+        /// </summary>
+        public static bool FollowChoice(string? previous, ParameterSet p)
+        {
+            string now = p.Text(Parameter, None);
+            if (string.Equals(now, previous ?? None, StringComparison.Ordinal) || Find(now) is not TrafficSign sign)
+            {
+                return false;
+            }
+
+            Apply(sign, p);
+            return true;
+        }
+
         public static string GroupName(string id) => Groups.FirstOrDefault(g => g.Id == id).Name ?? id;
 
         /// <summary>Reads a catalogue file (mm in the file, metres in memory).</summary>

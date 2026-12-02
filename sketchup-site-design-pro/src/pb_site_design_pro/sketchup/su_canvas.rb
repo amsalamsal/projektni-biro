@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require_relative 'sign_models'
+
 module ProjektniBiro
   module SiteDesignPro
     # Canvas implementation on SketchUp entities (see RecordingCanvas for the contract). Converts metres to
@@ -86,8 +88,9 @@ module ProjektniBiro
       end
 
       # Places an external SketchUp component (custom asset or library mapping) instead of a builder.
+      # path: a .skp file or an already loaded definition
       def external_instance(path, origin, rotation, name: nil, attributes: {})
-        defn = @model.definitions.load(path)
+        defn = path.is_a?(Sketchup::ComponentDefinition) ? path : @model.definitions.load(path)
         inst = @entities.add_instance(defn, SuCanvas.transformation(origin, rotation))
         inst.name = name.to_s if name
         write_attributes(inst, attributes)

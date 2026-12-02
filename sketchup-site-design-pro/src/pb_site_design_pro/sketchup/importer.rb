@@ -250,7 +250,7 @@ module ProjektniBiro
 
       def build(element, canvas)
         attrs = element_attributes(element)
-        path = custom_component(element)
+        path = SignModels.definition(@model, element) || custom_component(element)
         if path && element.kind == 'point'
           g = element.geometry
           return canvas.external_instance(path, g[:position], g[:rotation], name: element.display_name, attributes: attrs)

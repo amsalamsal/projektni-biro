@@ -141,6 +141,14 @@ module ProjektniBiro
         canvas = SuCanvas.new(model, entity.parent.entities, materials, defs, report)
         builder = Builders.for(element.builder).new(ctx)
         if element.kind == 'point'
+          # a traffic sign keeps its own model, with the new height and plate size
+          sign = SignModels.definition(model, element)
+          if sign
+            entity.definition = sign
+            entity.set_attribute(DICT, 'fingerprint', ModelIndex.fingerprint(entity))
+            return entity
+          end
+
           key = builder.definition_key(element)
           defn = defs[key]
           unless defn && defn.valid?

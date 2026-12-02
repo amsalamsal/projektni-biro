@@ -8791,7 +8791,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:opasnost-na-putu",
-      "sign": "opasnost-na-putu"
+      "sign": "opasnost-na-putu",
+      "signParams": {
+        "postHeight": 2.715,
+        "plateBottom": 2.222,
+        "plateWidth": 0.556,
+        "plateHeight": 0.493
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -8829,7 +8835,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:ukrstanje-puteva-iste-vaznosti",
-      "sign": "ukrstanje-puteva-iste-vaznosti"
+      "sign": "ukrstanje-puteva-iste-vaznosti",
+      "signParams": {
+        "postHeight": 2.715,
+        "plateBottom": 2.222,
+        "plateWidth": 0.556,
+        "plateHeight": 0.493
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -8867,7 +8879,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:ukrstanje-sa-sporednim-putem-pod-pravim-uglom",
-      "sign": "ukrstanje-sa-sporednim-putem-pod-pravim-uglom"
+      "sign": "ukrstanje-sa-sporednim-putem-pod-pravim-uglom",
+      "signParams": {
+        "postHeight": 2.715,
+        "plateBottom": 2.222,
+        "plateWidth": 0.556,
+        "plateHeight": 0.493
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -8905,7 +8923,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:spajanje-sporednog-puta-pod-pravim-uglom-s-desne-strane",
-      "sign": "spajanje-sporednog-puta-pod-pravim-uglom-s-desne-strane"
+      "sign": "spajanje-sporednog-puta-pod-pravim-uglom-s-desne-strane",
+      "signParams": {
+        "postHeight": 2.715,
+        "plateBottom": 2.222,
+        "plateWidth": 0.556,
+        "plateHeight": 0.493
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -8943,7 +8967,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:spajanje-sporednog-puta-pod-ostrim-uglom-s-lijeve-strane",
-      "sign": "spajanje-sporednog-puta-pod-ostrim-uglom-s-lijeve-strane"
+      "sign": "spajanje-sporednog-puta-pod-ostrim-uglom-s-lijeve-strane",
+      "signParams": {
+        "postHeight": 2.715,
+        "plateBottom": 2.222,
+        "plateWidth": 0.556,
+        "plateHeight": 0.493
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -8981,7 +9011,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:spajanje-sporednog-puta-pod-ostrim-uglom-s-desne-strane",
-      "sign": "spajanje-sporednog-puta-pod-ostrim-uglom-s-desne-strane"
+      "sign": "spajanje-sporednog-puta-pod-ostrim-uglom-s-desne-strane",
+      "signParams": {
+        "postHeight": 2.715,
+        "plateBottom": 2.222,
+        "plateWidth": 0.556,
+        "plateHeight": 0.493
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -9019,7 +9055,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:krivina-nalijevo",
-      "sign": "krivina-nalijevo"
+      "sign": "krivina-nalijevo",
+      "signParams": {
+        "postHeight": 2.715,
+        "plateBottom": 2.222,
+        "plateWidth": 0.556,
+        "plateHeight": 0.493
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -9057,7 +9099,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:krivina-nadesno",
-      "sign": "krivina-nadesno"
+      "sign": "krivina-nadesno",
+      "signParams": {
+        "postHeight": 2.715,
+        "plateBottom": 2.222,
+        "plateWidth": 0.556,
+        "plateHeight": 0.493
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -9095,7 +9143,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:dvostruka-krivina-prva-nalijevo",
-      "sign": "dvostruka-krivina-prva-nalijevo"
+      "sign": "dvostruka-krivina-prva-nalijevo",
+      "signParams": {
+        "postHeight": 2.715,
+        "plateBottom": 2.222,
+        "plateWidth": 0.556,
+        "plateHeight": 0.493
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -9133,7 +9187,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:dvostruka-krivina-prva-nadesno",
-      "sign": "dvostruka-krivina-prva-nadesno"
+      "sign": "dvostruka-krivina-prva-nadesno",
+      "signParams": {
+        "postHeight": 2.715,
+        "plateBottom": 2.222,
+        "plateWidth": 0.556,
+        "plateHeight": 0.493
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -9171,7 +9231,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:opasna-nizbrdica",
-      "sign": "opasna-nizbrdica"
+      "sign": "opasna-nizbrdica",
+      "signParams": {
+        "postHeight": 2.715,
+        "plateBottom": 2.222,
+        "plateWidth": 0.556,
+        "plateHeight": 0.493
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -9209,7 +9275,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:opasan-uspon",
-      "sign": "opasan-uspon"
+      "sign": "opasan-uspon",
+      "signParams": {
+        "postHeight": 2.715,
+        "plateBottom": 2.222,
+        "plateWidth": 0.556,
+        "plateHeight": 0.493
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -9247,7 +9319,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:suzenje-puta",
-      "sign": "suzenje-puta"
+      "sign": "suzenje-puta",
+      "signParams": {
+        "postHeight": 2.715,
+        "plateBottom": 2.222,
+        "plateWidth": 0.556,
+        "plateHeight": 0.493
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -9285,7 +9363,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:suzenje-puta-s-desne-strane",
-      "sign": "suzenje-puta-s-desne-strane"
+      "sign": "suzenje-puta-s-desne-strane",
+      "signParams": {
+        "postHeight": 2.715,
+        "plateBottom": 2.222,
+        "plateWidth": 0.556,
+        "plateHeight": 0.493
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -9323,7 +9407,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:suzenje-puta-s-lijeve-strane",
-      "sign": "suzenje-puta-s-lijeve-strane"
+      "sign": "suzenje-puta-s-lijeve-strane",
+      "signParams": {
+        "postHeight": 2.715,
+        "plateBottom": 2.222,
+        "plateWidth": 0.556,
+        "plateHeight": 0.493
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -9361,7 +9451,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:neravan-kolovoz-izbocina",
-      "sign": "neravan-kolovoz-izbocina"
+      "sign": "neravan-kolovoz-izbocina",
+      "signParams": {
+        "postHeight": 2.715,
+        "plateBottom": 2.222,
+        "plateWidth": 0.556,
+        "plateHeight": 0.493
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -9399,7 +9495,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:neravan-kolovoz-ulegnuce",
-      "sign": "neravan-kolovoz-ulegnuce"
+      "sign": "neravan-kolovoz-ulegnuce",
+      "signParams": {
+        "postHeight": 2.715,
+        "plateBottom": 2.222,
+        "plateWidth": 0.556,
+        "plateHeight": 0.493
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -9437,7 +9539,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:neravan-kolovoz-uzastopne-izbocine",
-      "sign": "neravan-kolovoz-uzastopne-izbocine"
+      "sign": "neravan-kolovoz-uzastopne-izbocine",
+      "signParams": {
+        "postHeight": 2.715,
+        "plateBottom": 2.222,
+        "plateWidth": 0.556,
+        "plateHeight": 0.493
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -9475,7 +9583,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:klizav-kolovoz",
-      "sign": "klizav-kolovoz"
+      "sign": "klizav-kolovoz",
+      "signParams": {
+        "postHeight": 2.715,
+        "plateBottom": 2.222,
+        "plateWidth": 0.556,
+        "plateHeight": 0.493
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -9513,7 +9627,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:kamenje-prsti",
-      "sign": "kamenje-prsti"
+      "sign": "kamenje-prsti",
+      "signParams": {
+        "postHeight": 2.715,
+        "plateBottom": 2.222,
+        "plateWidth": 0.556,
+        "plateHeight": 0.493
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -9551,7 +9671,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:odronjavanje-kamenja",
-      "sign": "odronjavanje-kamenja"
+      "sign": "odronjavanje-kamenja",
+      "signParams": {
+        "postHeight": 2.715,
+        "plateBottom": 2.222,
+        "plateWidth": 0.556,
+        "plateHeight": 0.493
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -9589,7 +9715,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:svjetlosni-saobracajni-znakovi-uspravni",
-      "sign": "svjetlosni-saobracajni-znakovi-uspravni"
+      "sign": "svjetlosni-saobracajni-znakovi-uspravni",
+      "signParams": {
+        "postHeight": 2.715,
+        "plateBottom": 2.222,
+        "plateWidth": 0.556,
+        "plateHeight": 0.493
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -9627,7 +9759,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:svjetlosni-saobracajni-znakovi-polozeni",
-      "sign": "svjetlosni-saobracajni-znakovi-polozeni"
+      "sign": "svjetlosni-saobracajni-znakovi-polozeni",
+      "signParams": {
+        "postHeight": 2.715,
+        "plateBottom": 2.222,
+        "plateWidth": 0.556,
+        "plateHeight": 0.493
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -9665,7 +9803,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:radovi-na-putu",
-      "sign": "radovi-na-putu"
+      "sign": "radovi-na-putu",
+      "signParams": {
+        "postHeight": 2.715,
+        "plateBottom": 2.222,
+        "plateWidth": 0.556,
+        "plateHeight": 0.493
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -9703,7 +9847,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:saobracaj-u-oba-smjera",
-      "sign": "saobracaj-u-oba-smjera"
+      "sign": "saobracaj-u-oba-smjera",
+      "signParams": {
+        "postHeight": 2.715,
+        "plateBottom": 2.222,
+        "plateWidth": 0.556,
+        "plateHeight": 0.493
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -9741,7 +9891,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:kruzni-tok-saobracaja",
-      "sign": "kruzni-tok-saobracaja"
+      "sign": "kruzni-tok-saobracaja",
+      "signParams": {
+        "postHeight": 2.715,
+        "plateBottom": 2.222,
+        "plateWidth": 0.556,
+        "plateHeight": 0.493
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -9779,7 +9935,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:poledica",
-      "sign": "poledica"
+      "sign": "poledica",
+      "signParams": {
+        "postHeight": 2.715,
+        "plateBottom": 2.222,
+        "plateWidth": 0.556,
+        "plateHeight": 0.493
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -9817,7 +9979,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:opasnost-od-prevrtanja-vozila",
-      "sign": "opasnost-od-prevrtanja-vozila"
+      "sign": "opasnost-od-prevrtanja-vozila",
+      "signParams": {
+        "postHeight": 2.715,
+        "plateBottom": 2.222,
+        "plateWidth": 0.556,
+        "plateHeight": 0.493
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -9855,7 +10023,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:kolona-zaustavljenih-vozila",
-      "sign": "kolona-zaustavljenih-vozila"
+      "sign": "kolona-zaustavljenih-vozila",
+      "signParams": {
+        "postHeight": 2.715,
+        "plateBottom": 2.222,
+        "plateWidth": 0.556,
+        "plateHeight": 0.493
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -9893,7 +10067,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:neucvrscena-bankina",
-      "sign": "neucvrscena-bankina"
+      "sign": "neucvrscena-bankina",
+      "signParams": {
+        "postHeight": 2.715,
+        "plateBottom": 2.222,
+        "plateWidth": 0.556,
+        "plateHeight": 0.493
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -9931,7 +10111,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:pjesaci-na-putu",
-      "sign": "pjesaci-na-putu"
+      "sign": "pjesaci-na-putu",
+      "signParams": {
+        "postHeight": 2.715,
+        "plateBottom": 2.222,
+        "plateWidth": 0.556,
+        "plateHeight": 0.493
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -9969,7 +10155,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:obiljezeni-pjesacki-prelaz",
-      "sign": "obiljezeni-pjesacki-prelaz"
+      "sign": "obiljezeni-pjesacki-prelaz",
+      "signParams": {
+        "postHeight": 2.715,
+        "plateBottom": 2.222,
+        "plateWidth": 0.556,
+        "plateHeight": 0.493
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -10007,7 +10199,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:djeca-na-putu",
-      "sign": "djeca-na-putu"
+      "sign": "djeca-na-putu",
+      "signParams": {
+        "postHeight": 2.715,
+        "plateBottom": 2.222,
+        "plateWidth": 0.556,
+        "plateHeight": 0.493
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -10045,7 +10243,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:blizina-aerodroma-nisko-letenje-aviona",
-      "sign": "blizina-aerodroma-nisko-letenje-aviona"
+      "sign": "blizina-aerodroma-nisko-letenje-aviona",
+      "signParams": {
+        "postHeight": 2.715,
+        "plateBottom": 2.222,
+        "plateWidth": 0.556,
+        "plateHeight": 0.493
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -10083,7 +10287,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:tunel",
-      "sign": "tunel"
+      "sign": "tunel",
+      "signParams": {
+        "postHeight": 2.715,
+        "plateBottom": 2.222,
+        "plateWidth": 0.556,
+        "plateHeight": 0.493
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -10121,7 +10331,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:bocni-vjetar",
-      "sign": "bocni-vjetar"
+      "sign": "bocni-vjetar",
+      "signParams": {
+        "postHeight": 2.715,
+        "plateBottom": 2.222,
+        "plateWidth": 0.556,
+        "plateHeight": 0.493
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -10159,7 +10375,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:opasnost-od-pozara",
-      "sign": "opasnost-od-pozara"
+      "sign": "opasnost-od-pozara",
+      "signParams": {
+        "postHeight": 2.715,
+        "plateBottom": 2.222,
+        "plateWidth": 0.556,
+        "plateHeight": 0.493
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -10197,7 +10419,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:biciklisti-na-putu",
-      "sign": "biciklisti-na-putu"
+      "sign": "biciklisti-na-putu",
+      "signParams": {
+        "postHeight": 2.715,
+        "plateBottom": 2.222,
+        "plateWidth": 0.556,
+        "plateHeight": 0.493
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -10235,7 +10463,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:pokretni-most",
-      "sign": "pokretni-most"
+      "sign": "pokretni-most",
+      "signParams": {
+        "postHeight": 2.715,
+        "plateBottom": 2.222,
+        "plateWidth": 0.556,
+        "plateHeight": 0.493
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -10273,7 +10507,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:blizina-obale",
-      "sign": "blizina-obale"
+      "sign": "blizina-obale",
+      "signParams": {
+        "postHeight": 2.715,
+        "plateBottom": 2.222,
+        "plateWidth": 0.556,
+        "plateHeight": 0.493
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -10311,7 +10551,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:tramvajska-pruga",
-      "sign": "tramvajska-pruga"
+      "sign": "tramvajska-pruga",
+      "signParams": {
+        "postHeight": 2.715,
+        "plateBottom": 2.222,
+        "plateWidth": 0.556,
+        "plateHeight": 0.493
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -10349,7 +10595,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:zivotinje-na-putu",
-      "sign": "zivotinje-na-putu"
+      "sign": "zivotinje-na-putu",
+      "signParams": {
+        "postHeight": 2.715,
+        "plateBottom": 2.222,
+        "plateWidth": 0.556,
+        "plateHeight": 0.493
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -10387,7 +10639,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:divljac-na-putu",
-      "sign": "divljac-na-putu"
+      "sign": "divljac-na-putu",
+      "signParams": {
+        "postHeight": 2.715,
+        "plateBottom": 2.222,
+        "plateWidth": 0.556,
+        "plateHeight": 0.493
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -10425,7 +10683,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:prelaz-preko-zeljeznicke-pruge-s-branicima",
-      "sign": "prelaz-preko-zeljeznicke-pruge-s-branicima"
+      "sign": "prelaz-preko-zeljeznicke-pruge-s-branicima",
+      "signParams": {
+        "postHeight": 2.715,
+        "plateBottom": 2.222,
+        "plateWidth": 0.556,
+        "plateHeight": 0.493
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -10463,7 +10727,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:prelaz-preko-zeljeznicke-pruge-bez-branika",
-      "sign": "prelaz-preko-zeljeznicke-pruge-bez-branika"
+      "sign": "prelaz-preko-zeljeznicke-pruge-bez-branika",
+      "signParams": {
+        "postHeight": 2.715,
+        "plateBottom": 2.222,
+        "plateWidth": 0.556,
+        "plateHeight": 0.493
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -10501,7 +10771,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:andrijin-krst-jedan-kolosijek",
-      "sign": "andrijin-krst-jedan-kolosijek"
+      "sign": "andrijin-krst-jedan-kolosijek",
+      "signParams": {
+        "postHeight": 2.827,
+        "plateBottom": 2.474,
+        "plateWidth": 0.52,
+        "plateHeight": 0.353
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -10539,7 +10815,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:andrijin-krst-dva-ili-vise-kolosijeka",
-      "sign": "andrijin-krst-dva-ili-vise-kolosijeka"
+      "sign": "andrijin-krst-dva-ili-vise-kolosijeka",
+      "signParams": {
+        "postHeight": 2.827,
+        "plateBottom": 2.323,
+        "plateWidth": 0.519,
+        "plateHeight": 0.504
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -10577,7 +10859,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:priblizavanje-prelazu-preko-pruge-240-m-tri-crte",
-      "sign": "priblizavanje-prelazu-preko-pruge-240-m-tri-crte"
+      "sign": "priblizavanje-prelazu-preko-pruge-240-m-tri-crte",
+      "signParams": {
+        "postHeight": 2.708,
+        "plateBottom": 1.56,
+        "plateWidth": 0.556,
+        "plateHeight": 1.148
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -10615,7 +10903,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:priblizavanje-prelazu-preko-pruge-160-m-dvije-crte",
-      "sign": "priblizavanje-prelazu-preko-pruge-160-m-dvije-crte"
+      "sign": "priblizavanje-prelazu-preko-pruge-160-m-dvije-crte",
+      "signParams": {
+        "postHeight": 2.708,
+        "plateBottom": 1.56,
+        "plateWidth": 0.556,
+        "plateHeight": 1.148
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -10653,7 +10947,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:priblizavanje-prelazu-preko-pruge-80-m-jedna-crta",
-      "sign": "priblizavanje-prelazu-preko-pruge-80-m-jedna-crta"
+      "sign": "priblizavanje-prelazu-preko-pruge-80-m-jedna-crta",
+      "signParams": {
+        "postHeight": 2.708,
+        "plateBottom": 1.56,
+        "plateWidth": 0.556,
+        "plateHeight": 1.148
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -10691,7 +10991,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:ukrstanje-s-putem-s-prvenstvom-prolaza",
-      "sign": "ukrstanje-s-putem-s-prvenstvom-prolaza"
+      "sign": "ukrstanje-s-putem-s-prvenstvom-prolaza",
+      "signParams": {
+        "postHeight": 2.715,
+        "plateBottom": 2.222,
+        "plateWidth": 0.556,
+        "plateHeight": 0.493
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -10729,7 +11035,13 @@
       "inModel": 3,
       "hasModel": true,
       "key": "road.traffic_sign:obavezno-zaustavljanje-stop",
-      "sign": "obavezno-zaustavljanje-stop"
+      "sign": "obavezno-zaustavljanje-stop",
+      "signParams": {
+        "postHeight": 2.708,
+        "plateBottom": 2.208,
+        "plateWidth": 0.5,
+        "plateHeight": 0.5
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -10767,7 +11079,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:zabrana-saobracaja-u-oba-smjera",
-      "sign": "zabrana-saobracaja-u-oba-smjera"
+      "sign": "zabrana-saobracaja-u-oba-smjera",
+      "signParams": {
+        "postHeight": 2.705,
+        "plateBottom": 2.205,
+        "plateWidth": 0.5,
+        "plateHeight": 0.5
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -10805,7 +11123,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:zabrana-saobracaja-u-jednom-smjeru",
-      "sign": "zabrana-saobracaja-u-jednom-smjeru"
+      "sign": "zabrana-saobracaja-u-jednom-smjeru",
+      "signParams": {
+        "postHeight": 2.705,
+        "plateBottom": 2.205,
+        "plateWidth": 0.5,
+        "plateHeight": 0.5
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -10843,7 +11167,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:zabrana-saobracaja-za-sva-motorna-vozila-osim-motocikala",
-      "sign": "zabrana-saobracaja-za-sva-motorna-vozila-osim-motocikala"
+      "sign": "zabrana-saobracaja-za-sva-motorna-vozila-osim-motocikala",
+      "signParams": {
+        "postHeight": 2.705,
+        "plateBottom": 2.205,
+        "plateWidth": 0.5,
+        "plateHeight": 0.5
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -10881,7 +11211,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:zabrana-saobracaja-za-sva-motorna-vozila",
-      "sign": "zabrana-saobracaja-za-sva-motorna-vozila"
+      "sign": "zabrana-saobracaja-za-sva-motorna-vozila",
+      "signParams": {
+        "postHeight": 2.705,
+        "plateBottom": 2.205,
+        "plateWidth": 0.5,
+        "plateHeight": 0.5
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -10919,7 +11255,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:zabrana-saobracaja-za-autobuse",
-      "sign": "zabrana-saobracaja-za-autobuse"
+      "sign": "zabrana-saobracaja-za-autobuse",
+      "signParams": {
+        "postHeight": 2.705,
+        "plateBottom": 2.205,
+        "plateWidth": 0.5,
+        "plateHeight": 0.5
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -10957,7 +11299,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:zabrana-saobracaja-za-teretna-vozila",
-      "sign": "zabrana-saobracaja-za-teretna-vozila"
+      "sign": "zabrana-saobracaja-za-teretna-vozila",
+      "signParams": {
+        "postHeight": 2.705,
+        "plateBottom": 2.205,
+        "plateWidth": 0.5,
+        "plateHeight": 0.5
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -10995,7 +11343,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:zabrana-saobracaja-za-vozila-s-materijama-koje-mogu-zagaditi-vodu",
-      "sign": "zabrana-saobracaja-za-vozila-s-materijama-koje-mogu-zagaditi-vodu"
+      "sign": "zabrana-saobracaja-za-vozila-s-materijama-koje-mogu-zagaditi-vodu",
+      "signParams": {
+        "postHeight": 2.705,
+        "plateBottom": 2.205,
+        "plateWidth": 0.5,
+        "plateHeight": 0.5
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -11033,7 +11387,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:zabrana-saobracaja-za-vozila-s-eksplozivom-ili-lako-zapaljivim-materijama",
-      "sign": "zabrana-saobracaja-za-vozila-s-eksplozivom-ili-lako-zapaljivim-materijama"
+      "sign": "zabrana-saobracaja-za-vozila-s-eksplozivom-ili-lako-zapaljivim-materijama",
+      "signParams": {
+        "postHeight": 2.705,
+        "plateBottom": 2.205,
+        "plateWidth": 0.5,
+        "plateHeight": 0.5
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -11071,7 +11431,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:zabrana-saobracaja-za-vozila-s-opasnim-materijama",
-      "sign": "zabrana-saobracaja-za-vozila-s-opasnim-materijama"
+      "sign": "zabrana-saobracaja-za-vozila-s-opasnim-materijama",
+      "signParams": {
+        "postHeight": 2.705,
+        "plateBottom": 2.205,
+        "plateWidth": 0.5,
+        "plateHeight": 0.5
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -11109,7 +11475,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:zabrana-saobracaja-za-motorna-vozila-s-prikolicom",
-      "sign": "zabrana-saobracaja-za-motorna-vozila-s-prikolicom"
+      "sign": "zabrana-saobracaja-za-motorna-vozila-s-prikolicom",
+      "signParams": {
+        "postHeight": 2.705,
+        "plateBottom": 2.205,
+        "plateWidth": 0.5,
+        "plateHeight": 0.5
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -11147,7 +11519,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:zabrana-saobracaja-za-teretna-vozila-s-prikolicom",
-      "sign": "zabrana-saobracaja-za-teretna-vozila-s-prikolicom"
+      "sign": "zabrana-saobracaja-za-teretna-vozila-s-prikolicom",
+      "signParams": {
+        "postHeight": 2.705,
+        "plateBottom": 2.205,
+        "plateWidth": 0.5,
+        "plateHeight": 0.5
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -11185,7 +11563,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:zabrana-saobracaja-za-traktore",
-      "sign": "zabrana-saobracaja-za-traktore"
+      "sign": "zabrana-saobracaja-za-traktore",
+      "signParams": {
+        "postHeight": 2.705,
+        "plateBottom": 2.205,
+        "plateWidth": 0.5,
+        "plateHeight": 0.5
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -11223,7 +11607,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:zabrana-saobracaja-za-motocikle",
-      "sign": "zabrana-saobracaja-za-motocikle"
+      "sign": "zabrana-saobracaja-za-motocikle",
+      "signParams": {
+        "postHeight": 2.705,
+        "plateBottom": 2.205,
+        "plateWidth": 0.5,
+        "plateHeight": 0.5
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -11261,7 +11651,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:zabrana-saobracaja-za-mopede",
-      "sign": "zabrana-saobracaja-za-mopede"
+      "sign": "zabrana-saobracaja-za-mopede",
+      "signParams": {
+        "postHeight": 2.705,
+        "plateBottom": 2.205,
+        "plateWidth": 0.5,
+        "plateHeight": 0.5
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -11299,7 +11695,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:zabrana-saobracaja-za-bicikle",
-      "sign": "zabrana-saobracaja-za-bicikle"
+      "sign": "zabrana-saobracaja-za-bicikle",
+      "signParams": {
+        "postHeight": 2.705,
+        "plateBottom": 2.205,
+        "plateWidth": 0.5,
+        "plateHeight": 0.5
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -11337,7 +11739,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:zabrana-saobracaja-za-mopede-i-bicikle",
-      "sign": "zabrana-saobracaja-za-mopede-i-bicikle"
+      "sign": "zabrana-saobracaja-za-mopede-i-bicikle",
+      "signParams": {
+        "postHeight": 2.705,
+        "plateBottom": 2.205,
+        "plateWidth": 0.5,
+        "plateHeight": 0.5
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -11375,7 +11783,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:zabrana-saobracaja-za-zaprezna-vozila",
-      "sign": "zabrana-saobracaja-za-zaprezna-vozila"
+      "sign": "zabrana-saobracaja-za-zaprezna-vozila",
+      "signParams": {
+        "postHeight": 2.705,
+        "plateBottom": 2.205,
+        "plateWidth": 0.5,
+        "plateHeight": 0.5
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -11413,7 +11827,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:zabrana-saobracaja-za-rucna-kolica",
-      "sign": "zabrana-saobracaja-za-rucna-kolica"
+      "sign": "zabrana-saobracaja-za-rucna-kolica",
+      "signParams": {
+        "postHeight": 2.705,
+        "plateBottom": 2.205,
+        "plateWidth": 0.5,
+        "plateHeight": 0.5
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -11451,7 +11871,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:zabrana-saobracaja-za-pjesake",
-      "sign": "zabrana-saobracaja-za-pjesake"
+      "sign": "zabrana-saobracaja-za-pjesake",
+      "signParams": {
+        "postHeight": 2.705,
+        "plateBottom": 2.205,
+        "plateWidth": 0.5,
+        "plateHeight": 0.5
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -11489,7 +11915,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:ogranicenje-sirine-vozila",
-      "sign": "ogranicenje-sirine-vozila"
+      "sign": "ogranicenje-sirine-vozila",
+      "signParams": {
+        "postHeight": 2.705,
+        "plateBottom": 2.205,
+        "plateWidth": 0.5,
+        "plateHeight": 0.5
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -11527,7 +11959,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:ogranicenje-visine-vozila",
-      "sign": "ogranicenje-visine-vozila"
+      "sign": "ogranicenje-visine-vozila",
+      "signParams": {
+        "postHeight": 2.705,
+        "plateBottom": 2.205,
+        "plateWidth": 0.5,
+        "plateHeight": 0.5
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -11565,7 +12003,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:ogranicenje-mase-vozila",
-      "sign": "ogranicenje-mase-vozila"
+      "sign": "ogranicenje-mase-vozila",
+      "signParams": {
+        "postHeight": 2.705,
+        "plateBottom": 2.205,
+        "plateWidth": 0.5,
+        "plateHeight": 0.5
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -11603,7 +12047,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:ogranicenje-osovinskog-opterecenja",
-      "sign": "ogranicenje-osovinskog-opterecenja"
+      "sign": "ogranicenje-osovinskog-opterecenja",
+      "signParams": {
+        "postHeight": 2.705,
+        "plateBottom": 2.205,
+        "plateWidth": 0.5,
+        "plateHeight": 0.5
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -11641,7 +12091,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:ogranicenje-duzine-vozila",
-      "sign": "ogranicenje-duzine-vozila"
+      "sign": "ogranicenje-duzine-vozila",
+      "signParams": {
+        "postHeight": 2.705,
+        "plateBottom": 2.205,
+        "plateWidth": 0.5,
+        "plateHeight": 0.5
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -11679,7 +12135,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:najmanji-razmak-izmedju-vozila",
-      "sign": "najmanji-razmak-izmedju-vozila"
+      "sign": "najmanji-razmak-izmedju-vozila",
+      "signParams": {
+        "postHeight": 2.705,
+        "plateBottom": 2.205,
+        "plateWidth": 0.5,
+        "plateHeight": 0.5
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -11717,7 +12179,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:zabrana-skretanja-ulijevo",
-      "sign": "zabrana-skretanja-ulijevo"
+      "sign": "zabrana-skretanja-ulijevo",
+      "signParams": {
+        "postHeight": 2.705,
+        "plateBottom": 2.205,
+        "plateWidth": 0.5,
+        "plateHeight": 0.5
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -11755,7 +12223,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:zabrana-skretanja-udesno",
-      "sign": "zabrana-skretanja-udesno"
+      "sign": "zabrana-skretanja-udesno",
+      "signParams": {
+        "postHeight": 2.705,
+        "plateBottom": 2.205,
+        "plateWidth": 0.5,
+        "plateHeight": 0.5
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -11793,7 +12267,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:zabrana-polukruznog-okretanja",
-      "sign": "zabrana-polukruznog-okretanja"
+      "sign": "zabrana-polukruznog-okretanja",
+      "signParams": {
+        "postHeight": 2.705,
+        "plateBottom": 2.205,
+        "plateWidth": 0.5,
+        "plateHeight": 0.5
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -11831,7 +12311,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:ogranicenje-brzine",
-      "sign": "ogranicenje-brzine"
+      "sign": "ogranicenje-brzine",
+      "signParams": {
+        "postHeight": 2.705,
+        "plateBottom": 2.205,
+        "plateWidth": 0.5,
+        "plateHeight": 0.5
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -11869,7 +12355,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:zabrana-pretjecanja",
-      "sign": "zabrana-pretjecanja"
+      "sign": "zabrana-pretjecanja",
+      "signParams": {
+        "postHeight": 2.705,
+        "plateBottom": 2.205,
+        "plateWidth": 0.5,
+        "plateHeight": 0.5
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -11907,7 +12399,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:zabrana-pretjecanja-za-teretna-vozila",
-      "sign": "zabrana-pretjecanja-za-teretna-vozila"
+      "sign": "zabrana-pretjecanja-za-teretna-vozila",
+      "signParams": {
+        "postHeight": 2.705,
+        "plateBottom": 2.205,
+        "plateWidth": 0.5,
+        "plateHeight": 0.5
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -11945,7 +12443,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:zabrana-prolaza-bez-zaustavljanja-carina",
-      "sign": "zabrana-prolaza-bez-zaustavljanja-carina"
+      "sign": "zabrana-prolaza-bez-zaustavljanja-carina",
+      "signParams": {
+        "postHeight": 2.705,
+        "plateBottom": 2.205,
+        "plateWidth": 0.5,
+        "plateHeight": 0.5
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -11983,7 +12487,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:zabrana-prolaza-bez-zaustavljanja-policija",
-      "sign": "zabrana-prolaza-bez-zaustavljanja-policija"
+      "sign": "zabrana-prolaza-bez-zaustavljanja-policija",
+      "signParams": {
+        "postHeight": 2.705,
+        "plateBottom": 2.205,
+        "plateWidth": 0.5,
+        "plateHeight": 0.5
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -12021,7 +12531,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:zabrana-prolaza-bez-zaustavljanja-putarina",
-      "sign": "zabrana-prolaza-bez-zaustavljanja-putarina"
+      "sign": "zabrana-prolaza-bez-zaustavljanja-putarina",
+      "signParams": {
+        "postHeight": 2.705,
+        "plateBottom": 2.205,
+        "plateWidth": 0.5,
+        "plateHeight": 0.5
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -12059,7 +12575,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:zabrana-davanja-zvucnih-znakova",
-      "sign": "zabrana-davanja-zvucnih-znakova"
+      "sign": "zabrana-davanja-zvucnih-znakova",
+      "signParams": {
+        "postHeight": 2.705,
+        "plateBottom": 2.205,
+        "plateWidth": 0.5,
+        "plateHeight": 0.5
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -12097,7 +12619,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:prvenstvo-prolaza-za-vozila-iz-suprotnog-smjera",
-      "sign": "prvenstvo-prolaza-za-vozila-iz-suprotnog-smjera"
+      "sign": "prvenstvo-prolaza-za-vozila-iz-suprotnog-smjera",
+      "signParams": {
+        "postHeight": 2.705,
+        "plateBottom": 2.205,
+        "plateWidth": 0.5,
+        "plateHeight": 0.5
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -12135,7 +12663,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:zabrana-zaustavljanja-i-parkiranja",
-      "sign": "zabrana-zaustavljanja-i-parkiranja"
+      "sign": "zabrana-zaustavljanja-i-parkiranja",
+      "signParams": {
+        "postHeight": 2.705,
+        "plateBottom": 2.205,
+        "plateWidth": 0.5,
+        "plateHeight": 0.5
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -12173,7 +12707,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:zabrana-fotografisanja",
-      "sign": "zabrana-fotografisanja"
+      "sign": "zabrana-fotografisanja",
+      "signParams": {
+        "postHeight": 2.705,
+        "plateBottom": 2.205,
+        "plateWidth": 0.5,
+        "plateHeight": 0.5
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -12211,7 +12751,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:zabrana-parkiranja-neparnim-danima",
-      "sign": "zabrana-parkiranja-neparnim-danima"
+      "sign": "zabrana-parkiranja-neparnim-danima",
+      "signParams": {
+        "postHeight": 2.705,
+        "plateBottom": 2.205,
+        "plateWidth": 0.5,
+        "plateHeight": 0.5
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -12249,7 +12795,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:zabrana-parkiranja-parnim-danima",
-      "sign": "zabrana-parkiranja-parnim-danima"
+      "sign": "zabrana-parkiranja-parnim-danima",
+      "signParams": {
+        "postHeight": 2.705,
+        "plateBottom": 2.205,
+        "plateWidth": 0.5,
+        "plateHeight": 0.5
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -12287,7 +12839,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:najmanja-dozvoljena-brzina",
-      "sign": "najmanja-dozvoljena-brzina"
+      "sign": "najmanja-dozvoljena-brzina",
+      "signParams": {
+        "postHeight": 2.722,
+        "plateBottom": 2.222,
+        "plateWidth": 0.5,
+        "plateHeight": 0.5
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -12325,7 +12883,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:staza-za-bicikliste",
-      "sign": "staza-za-bicikliste"
+      "sign": "staza-za-bicikliste",
+      "signParams": {
+        "postHeight": 2.722,
+        "plateBottom": 2.222,
+        "plateWidth": 0.5,
+        "plateHeight": 0.5
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -12363,7 +12927,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:staza-za-pjesake",
-      "sign": "staza-za-pjesake"
+      "sign": "staza-za-pjesake",
+      "signParams": {
+        "postHeight": 2.722,
+        "plateBottom": 2.222,
+        "plateWidth": 0.5,
+        "plateHeight": 0.5
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -12401,7 +12971,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:razdvojena-staza-za-pjesake-i-bicikliste",
-      "sign": "razdvojena-staza-za-pjesake-i-bicikliste"
+      "sign": "razdvojena-staza-za-pjesake-i-bicikliste",
+      "signParams": {
+        "postHeight": 2.722,
+        "plateBottom": 2.222,
+        "plateWidth": 0.5,
+        "plateHeight": 0.5
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -12439,7 +13015,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:staza-za-jahace",
-      "sign": "staza-za-jahace"
+      "sign": "staza-za-jahace",
+      "signParams": {
+        "postHeight": 2.722,
+        "plateBottom": 2.222,
+        "plateWidth": 0.5,
+        "plateHeight": 0.5
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -12477,7 +13059,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:obavezan-smjer-pravo",
-      "sign": "obavezan-smjer-pravo"
+      "sign": "obavezan-smjer-pravo",
+      "signParams": {
+        "postHeight": 2.722,
+        "plateBottom": 2.222,
+        "plateWidth": 0.5,
+        "plateHeight": 0.5
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -12515,7 +13103,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:obavezan-smjer-desno",
-      "sign": "obavezan-smjer-desno"
+      "sign": "obavezan-smjer-desno",
+      "signParams": {
+        "postHeight": 2.722,
+        "plateBottom": 2.222,
+        "plateWidth": 0.5,
+        "plateHeight": 0.5
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -12553,7 +13147,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:obavezan-smjer-lijevo",
-      "sign": "obavezan-smjer-lijevo"
+      "sign": "obavezan-smjer-lijevo",
+      "signParams": {
+        "postHeight": 2.722,
+        "plateBottom": 2.222,
+        "plateWidth": 0.5,
+        "plateHeight": 0.5
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -12591,7 +13191,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:obavezno-skretanje-udesno",
-      "sign": "obavezno-skretanje-udesno"
+      "sign": "obavezno-skretanje-udesno",
+      "signParams": {
+        "postHeight": 2.722,
+        "plateBottom": 2.222,
+        "plateWidth": 0.5,
+        "plateHeight": 0.5
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -12629,7 +13235,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:obavezno-skretanje-ulijevo",
-      "sign": "obavezno-skretanje-ulijevo"
+      "sign": "obavezno-skretanje-ulijevo",
+      "signParams": {
+        "postHeight": 2.722,
+        "plateBottom": 2.222,
+        "plateWidth": 0.5,
+        "plateHeight": 0.5
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -12667,7 +13279,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:obavezno-polukruzno-okretanje",
-      "sign": "obavezno-polukruzno-okretanje"
+      "sign": "obavezno-polukruzno-okretanje",
+      "signParams": {
+        "postHeight": 2.722,
+        "plateBottom": 2.222,
+        "plateWidth": 0.5,
+        "plateHeight": 0.5
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -12705,7 +13323,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:dozvoljeni-smjerovi-pravo-i-desno",
-      "sign": "dozvoljeni-smjerovi-pravo-i-desno"
+      "sign": "dozvoljeni-smjerovi-pravo-i-desno",
+      "signParams": {
+        "postHeight": 2.722,
+        "plateBottom": 2.222,
+        "plateWidth": 0.5,
+        "plateHeight": 0.5
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -12743,7 +13367,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:dozvoljeni-smjerovi-pravo-i-lijevo",
-      "sign": "dozvoljeni-smjerovi-pravo-i-lijevo"
+      "sign": "dozvoljeni-smjerovi-pravo-i-lijevo",
+      "signParams": {
+        "postHeight": 2.722,
+        "plateBottom": 2.222,
+        "plateWidth": 0.5,
+        "plateHeight": 0.5
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -12781,7 +13411,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:dozvoljeni-smjerovi-lijevo-i-desno",
-      "sign": "dozvoljeni-smjerovi-lijevo-i-desno"
+      "sign": "dozvoljeni-smjerovi-lijevo-i-desno",
+      "signParams": {
+        "postHeight": 2.722,
+        "plateBottom": 2.222,
+        "plateWidth": 0.5,
+        "plateHeight": 0.5
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -12819,7 +13455,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:obavezno-obilazenje-s-desne-strane",
-      "sign": "obavezno-obilazenje-s-desne-strane"
+      "sign": "obavezno-obilazenje-s-desne-strane",
+      "signParams": {
+        "postHeight": 2.722,
+        "plateBottom": 2.222,
+        "plateWidth": 0.5,
+        "plateHeight": 0.5
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -12857,7 +13499,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:obavezno-obilazenje-s-lijeve-strane",
-      "sign": "obavezno-obilazenje-s-lijeve-strane"
+      "sign": "obavezno-obilazenje-s-lijeve-strane",
+      "signParams": {
+        "postHeight": 2.722,
+        "plateBottom": 2.222,
+        "plateWidth": 0.5,
+        "plateHeight": 0.5
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -12895,7 +13543,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:dozvoljeno-obilazenje-s-obje-strane",
-      "sign": "dozvoljeno-obilazenje-s-obje-strane"
+      "sign": "dozvoljeno-obilazenje-s-obje-strane",
+      "signParams": {
+        "postHeight": 2.722,
+        "plateBottom": 2.222,
+        "plateWidth": 0.5,
+        "plateHeight": 0.5
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -12933,7 +13587,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:put-s-prvenstvom-prolaza",
-      "sign": "put-s-prvenstvom-prolaza"
+      "sign": "put-s-prvenstvom-prolaza",
+      "signParams": {
+        "postHeight": 2.708,
+        "plateBottom": 2.046,
+        "plateWidth": 0.662,
+        "plateHeight": 0.662
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -12971,7 +13631,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:zavrsetak-puta-s-prvenstvom-prolaza",
-      "sign": "zavrsetak-puta-s-prvenstvom-prolaza"
+      "sign": "zavrsetak-puta-s-prvenstvom-prolaza",
+      "signParams": {
+        "postHeight": 2.708,
+        "plateBottom": 2.046,
+        "plateWidth": 0.662,
+        "plateHeight": 0.662
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -13009,7 +13675,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:prvenstvo-prolaza-u-odnosu-na-vozila-iz-suprotnog-smjera",
-      "sign": "prvenstvo-prolaza-u-odnosu-na-vozila-iz-suprotnog-smjera"
+      "sign": "prvenstvo-prolaza-u-odnosu-na-vozila-iz-suprotnog-smjera",
+      "signParams": {
+        "postHeight": 2.708,
+        "plateBottom": 2.244,
+        "plateWidth": 0.464,
+        "plateHeight": 0.464
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -13047,7 +13719,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:obiljezeni-pjesacki-prelaz-2",
-      "sign": "obiljezeni-pjesacki-prelaz-2"
+      "sign": "obiljezeni-pjesacki-prelaz-2",
+      "signParams": {
+        "postHeight": 2.708,
+        "plateBottom": 2.244,
+        "plateWidth": 0.464,
+        "plateHeight": 0.464
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -13085,7 +13763,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:prelaz-za-bicikliste",
-      "sign": "prelaz-za-bicikliste"
+      "sign": "prelaz-za-bicikliste",
+      "signParams": {
+        "postHeight": 2.708,
+        "plateBottom": 2.244,
+        "plateWidth": 0.464,
+        "plateHeight": 0.464
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -13123,7 +13807,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:djeca-na-putu-2",
-      "sign": "djeca-na-putu-2"
+      "sign": "djeca-na-putu-2",
+      "signParams": {
+        "postHeight": 2.708,
+        "plateBottom": 2.244,
+        "plateWidth": 0.464,
+        "plateHeight": 0.464
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -13161,7 +13851,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:podzemni-ili-nadzemni-pjesacki-prolaz",
-      "sign": "podzemni-ili-nadzemni-pjesacki-prolaz"
+      "sign": "podzemni-ili-nadzemni-pjesacki-prolaz",
+      "signParams": {
+        "postHeight": 2.708,
+        "plateBottom": 2.244,
+        "plateWidth": 0.464,
+        "plateHeight": 0.464
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -13199,7 +13895,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:put-s-jednosmjernim-saobracajem",
-      "sign": "put-s-jednosmjernim-saobracajem"
+      "sign": "put-s-jednosmjernim-saobracajem",
+      "signParams": {
+        "postHeight": 2.708,
+        "plateBottom": 2.244,
+        "plateWidth": 0.464,
+        "plateHeight": 0.464
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -13237,7 +13939,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:put-s-jednosmjernim-saobracajem-pravougaona-tabla",
-      "sign": "put-s-jednosmjernim-saobracajem-pravougaona-tabla"
+      "sign": "put-s-jednosmjernim-saobracajem-pravougaona-tabla",
+      "signParams": {
+        "postHeight": 2.708,
+        "plateBottom": 2.545,
+        "plateWidth": 0.614,
+        "plateHeight": 0.163
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -13275,7 +13983,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:preporucena-brzina",
-      "sign": "preporucena-brzina"
+      "sign": "preporucena-brzina",
+      "signParams": {
+        "postHeight": 2.708,
+        "plateBottom": 2.244,
+        "plateWidth": 0.464,
+        "plateHeight": 0.464
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -13313,7 +14027,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:parkiraliste",
-      "sign": "parkiraliste"
+      "sign": "parkiraliste",
+      "signParams": {
+        "postHeight": 2.708,
+        "plateBottom": 2.244,
+        "plateWidth": 0.464,
+        "plateHeight": 0.464
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -13351,7 +14071,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:garaza",
-      "sign": "garaza"
+      "sign": "garaza",
+      "signParams": {
+        "postHeight": 2.708,
+        "plateBottom": 2.244,
+        "plateWidth": 0.464,
+        "plateHeight": 0.464
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -13389,7 +14115,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:vremenski-ograniceno-parkiranje",
-      "sign": "vremenski-ograniceno-parkiranje"
+      "sign": "vremenski-ograniceno-parkiranje",
+      "signParams": {
+        "postHeight": 2.708,
+        "plateBottom": 2.244,
+        "plateWidth": 0.32,
+        "plateHeight": 0.464
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -13427,7 +14159,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:prestanak-zabrane-pretjecanja",
-      "sign": "prestanak-zabrane-pretjecanja"
+      "sign": "prestanak-zabrane-pretjecanja",
+      "signParams": {
+        "postHeight": 2.722,
+        "plateBottom": 2.222,
+        "plateWidth": 0.5,
+        "plateHeight": 0.5
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -13465,7 +14203,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:prestanak-zabrane-pretjecanja-za-teretna-vozila",
-      "sign": "prestanak-zabrane-pretjecanja-za-teretna-vozila"
+      "sign": "prestanak-zabrane-pretjecanja-za-teretna-vozila",
+      "signParams": {
+        "postHeight": 2.722,
+        "plateBottom": 2.222,
+        "plateWidth": 0.5,
+        "plateHeight": 0.5
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -13503,7 +14247,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:prestanak-ogranicenja-brzine",
-      "sign": "prestanak-ogranicenja-brzine"
+      "sign": "prestanak-ogranicenja-brzine",
+      "signParams": {
+        "postHeight": 2.722,
+        "plateBottom": 2.222,
+        "plateWidth": 0.5,
+        "plateHeight": 0.5
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -13541,7 +14291,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:prestanak-zabrane-davanja-zvucnih-znakova",
-      "sign": "prestanak-zabrane-davanja-zvucnih-znakova"
+      "sign": "prestanak-zabrane-davanja-zvucnih-znakova",
+      "signParams": {
+        "postHeight": 2.722,
+        "plateBottom": 2.222,
+        "plateWidth": 0.5,
+        "plateHeight": 0.5
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -13579,7 +14335,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:zavrsetak-staze-za-bicikliste",
-      "sign": "zavrsetak-staze-za-bicikliste"
+      "sign": "zavrsetak-staze-za-bicikliste",
+      "signParams": {
+        "postHeight": 2.722,
+        "plateBottom": 2.222,
+        "plateWidth": 0.5,
+        "plateHeight": 0.5
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -13617,7 +14379,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:zavrsetak-staze-za-pjesake",
-      "sign": "zavrsetak-staze-za-pjesake"
+      "sign": "zavrsetak-staze-za-pjesake",
+      "signParams": {
+        "postHeight": 2.722,
+        "plateBottom": 2.222,
+        "plateWidth": 0.5,
+        "plateHeight": 0.5
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -13655,7 +14423,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:zavrsetak-staze-za-jahace",
-      "sign": "zavrsetak-staze-za-jahace"
+      "sign": "zavrsetak-staze-za-jahace",
+      "signParams": {
+        "postHeight": 2.722,
+        "plateBottom": 2.222,
+        "plateWidth": 0.5,
+        "plateHeight": 0.5
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -13693,7 +14467,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:podrucje-usporenog-saobracaja",
-      "sign": "podrucje-usporenog-saobracaja"
+      "sign": "podrucje-usporenog-saobracaja",
+      "signParams": {
+        "postHeight": 2.708,
+        "plateBottom": 2.309,
+        "plateWidth": 0.57,
+        "plateHeight": 0.399
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -13731,7 +14511,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:zavrsetak-podrucja-usporenog-saobracaja",
-      "sign": "zavrsetak-podrucja-usporenog-saobracaja"
+      "sign": "zavrsetak-podrucja-usporenog-saobracaja",
+      "signParams": {
+        "postHeight": 2.708,
+        "plateBottom": 2.309,
+        "plateWidth": 0.57,
+        "plateHeight": 0.399
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -13769,7 +14555,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:skolska-saobracajna-sluzba",
-      "sign": "skolska-saobracajna-sluzba"
+      "sign": "skolska-saobracajna-sluzba",
+      "signParams": {
+        "postHeight": 2.708,
+        "plateBottom": 2.244,
+        "plateWidth": 0.32,
+        "plateHeight": 0.464
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -13807,7 +14599,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:bolnica",
-      "sign": "bolnica"
+      "sign": "bolnica",
+      "signParams": {
+        "postHeight": 2.708,
+        "plateBottom": 2.244,
+        "plateWidth": 0.32,
+        "plateHeight": 0.464
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -13845,7 +14643,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:stanica-za-prvu-pomoc",
-      "sign": "stanica-za-prvu-pomoc"
+      "sign": "stanica-za-prvu-pomoc",
+      "signParams": {
+        "postHeight": 2.708,
+        "plateBottom": 2.244,
+        "plateWidth": 0.32,
+        "plateHeight": 0.464
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -13883,7 +14687,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:policija",
-      "sign": "policija"
+      "sign": "policija",
+      "signParams": {
+        "postHeight": 2.708,
+        "plateBottom": 2.244,
+        "plateWidth": 0.32,
+        "plateHeight": 0.464
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -13921,7 +14731,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:telefon",
-      "sign": "telefon"
+      "sign": "telefon",
+      "signParams": {
+        "postHeight": 2.708,
+        "plateBottom": 2.244,
+        "plateWidth": 0.32,
+        "plateHeight": 0.464
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -13959,7 +14775,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:benzinska-stanica",
-      "sign": "benzinska-stanica"
+      "sign": "benzinska-stanica",
+      "signParams": {
+        "postHeight": 2.708,
+        "plateBottom": 2.244,
+        "plateWidth": 0.32,
+        "plateHeight": 0.464
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -13997,7 +14819,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:informacije",
-      "sign": "informacije"
+      "sign": "informacije",
+      "signParams": {
+        "postHeight": 2.708,
+        "plateBottom": 2.244,
+        "plateWidth": 0.32,
+        "plateHeight": 0.464
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -14035,7 +14863,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:hotel-ili-motel",
-      "sign": "hotel-ili-motel"
+      "sign": "hotel-ili-motel",
+      "signParams": {
+        "postHeight": 2.708,
+        "plateBottom": 2.244,
+        "plateWidth": 0.32,
+        "plateHeight": 0.464
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -14073,7 +14907,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:restoran",
-      "sign": "restoran"
+      "sign": "restoran",
+      "signParams": {
+        "postHeight": 2.708,
+        "plateBottom": 2.244,
+        "plateWidth": 0.32,
+        "plateHeight": 0.464
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -14111,7 +14951,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:kafana",
-      "sign": "kafana"
+      "sign": "kafana",
+      "signParams": {
+        "postHeight": 2.708,
+        "plateBottom": 2.244,
+        "plateWidth": 0.32,
+        "plateHeight": 0.464
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -14149,7 +14995,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:voda-za-pice",
-      "sign": "voda-za-pice"
+      "sign": "voda-za-pice",
+      "signParams": {
+        "postHeight": 2.708,
+        "plateBottom": 2.244,
+        "plateWidth": 0.32,
+        "plateHeight": 0.464
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -14187,7 +15039,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:autobusko-stajaliste",
-      "sign": "autobusko-stajaliste"
+      "sign": "autobusko-stajaliste",
+      "signParams": {
+        "postHeight": 2.708,
+        "plateBottom": 2.244,
+        "plateWidth": 0.32,
+        "plateHeight": 0.464
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -14225,7 +15083,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:tramvajska-stanica",
-      "sign": "tramvajska-stanica"
+      "sign": "tramvajska-stanica",
+      "signParams": {
+        "postHeight": 2.708,
+        "plateBottom": 2.244,
+        "plateWidth": 0.32,
+        "plateHeight": 0.464
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -14263,7 +15127,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:taksi-stanica",
-      "sign": "taksi-stanica"
+      "sign": "taksi-stanica",
+      "signParams": {
+        "postHeight": 2.708,
+        "plateBottom": 2.244,
+        "plateWidth": 0.32,
+        "plateHeight": 0.464
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -14301,7 +15171,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:aerodrom",
-      "sign": "aerodrom"
+      "sign": "aerodrom",
+      "signParams": {
+        "postHeight": 2.708,
+        "plateBottom": 2.244,
+        "plateWidth": 0.32,
+        "plateHeight": 0.464
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -14339,7 +15215,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:luka-pristaniste",
-      "sign": "luka-pristaniste"
+      "sign": "luka-pristaniste",
+      "signParams": {
+        "postHeight": 2.708,
+        "plateBottom": 2.244,
+        "plateWidth": 0.32,
+        "plateHeight": 0.464
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -14377,7 +15259,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:trajekt",
-      "sign": "trajekt"
+      "sign": "trajekt",
+      "signParams": {
+        "postHeight": 2.708,
+        "plateBottom": 2.244,
+        "plateWidth": 0.32,
+        "plateHeight": 0.464
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -14415,7 +15303,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:marina",
-      "sign": "marina"
+      "sign": "marina",
+      "signParams": {
+        "postHeight": 2.708,
+        "plateBottom": 2.244,
+        "plateWidth": 0.32,
+        "plateHeight": 0.464
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -14453,7 +15347,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:kamp-za-satore",
-      "sign": "kamp-za-satore"
+      "sign": "kamp-za-satore",
+      "signParams": {
+        "postHeight": 2.708,
+        "plateBottom": 2.244,
+        "plateWidth": 0.32,
+        "plateHeight": 0.464
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -14491,7 +15391,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:kamp-za-kamp-prikolice",
-      "sign": "kamp-za-kamp-prikolice"
+      "sign": "kamp-za-kamp-prikolice",
+      "signParams": {
+        "postHeight": 2.708,
+        "plateBottom": 2.244,
+        "plateWidth": 0.32,
+        "plateHeight": 0.464
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -14529,7 +15435,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:kamp-za-satore-i-kamp-prikolice",
-      "sign": "kamp-za-satore-i-kamp-prikolice"
+      "sign": "kamp-za-satore-i-kamp-prikolice",
+      "signParams": {
+        "postHeight": 2.708,
+        "plateBottom": 2.244,
+        "plateWidth": 0.32,
+        "plateHeight": 0.464
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -14567,7 +15479,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:izletiste",
-      "sign": "izletiste"
+      "sign": "izletiste",
+      "signParams": {
+        "postHeight": 2.708,
+        "plateBottom": 2.244,
+        "plateWidth": 0.32,
+        "plateHeight": 0.464
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -14605,7 +15523,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:planinarski-dom",
-      "sign": "planinarski-dom"
+      "sign": "planinarski-dom",
+      "signParams": {
+        "postHeight": 2.708,
+        "plateBottom": 2.244,
+        "plateWidth": 0.32,
+        "plateHeight": 0.464
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -14643,7 +15567,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:aparat-za-gasenje-pozara",
-      "sign": "aparat-za-gasenje-pozara"
+      "sign": "aparat-za-gasenje-pozara",
+      "signParams": {
+        "postHeight": 2.708,
+        "plateBottom": 2.244,
+        "plateWidth": 0.32,
+        "plateHeight": 0.464
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -14681,7 +15611,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:pomoc-na-putu",
-      "sign": "pomoc-na-putu"
+      "sign": "pomoc-na-putu",
+      "signParams": {
+        "postHeight": 2.708,
+        "plateBottom": 2.244,
+        "plateWidth": 0.32,
+        "plateHeight": 0.464
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -14719,7 +15655,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:radionica-za-popravku-vozila",
-      "sign": "radionica-za-popravku-vozila"
+      "sign": "radionica-za-popravku-vozila",
+      "signParams": {
+        "postHeight": 2.708,
+        "plateBottom": 2.244,
+        "plateWidth": 0.32,
+        "plateHeight": 0.464
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -14757,7 +15699,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:autopraonica",
-      "sign": "autopraonica"
+      "sign": "autopraonica",
+      "signParams": {
+        "postHeight": 2.708,
+        "plateBottom": 2.244,
+        "plateWidth": 0.32,
+        "plateHeight": 0.464
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -14795,7 +15743,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:toalet",
-      "sign": "toalet"
+      "sign": "toalet",
+      "signParams": {
+        "postHeight": 2.708,
+        "plateBottom": 2.244,
+        "plateWidth": 0.32,
+        "plateHeight": 0.464
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -14833,7 +15787,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:radio-stanica-s-informacijama-o-saobracaju",
-      "sign": "radio-stanica-s-informacijama-o-saobracaju"
+      "sign": "radio-stanica-s-informacijama-o-saobracaju",
+      "signParams": {
+        "postHeight": 2.708,
+        "plateBottom": 2.244,
+        "plateWidth": 0.32,
+        "plateHeight": 0.464
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -14871,7 +15831,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:vodozastitno-podrucje",
-      "sign": "vodozastitno-podrucje"
+      "sign": "vodozastitno-podrucje",
+      "signParams": {
+        "postHeight": 2.708,
+        "plateBottom": 2.244,
+        "plateWidth": 0.32,
+        "plateHeight": 0.464
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -14909,7 +15875,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:autoput",
-      "sign": "autoput"
+      "sign": "autoput",
+      "signParams": {
+        "postHeight": 2.708,
+        "plateBottom": 2.244,
+        "plateWidth": 0.32,
+        "plateHeight": 0.464
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -14947,7 +15919,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:zavrsetak-autoputa",
-      "sign": "zavrsetak-autoputa"
+      "sign": "zavrsetak-autoputa",
+      "signParams": {
+        "postHeight": 2.708,
+        "plateBottom": 2.244,
+        "plateWidth": 0.32,
+        "plateHeight": 0.464
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -14985,7 +15963,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:put-rezervisan-za-motorna-vozila",
-      "sign": "put-rezervisan-za-motorna-vozila"
+      "sign": "put-rezervisan-za-motorna-vozila",
+      "signParams": {
+        "postHeight": 2.708,
+        "plateBottom": 2.244,
+        "plateWidth": 0.32,
+        "plateHeight": 0.464
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -15023,7 +16007,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:zavrsetak-puta-rezervisanog-za-motorna-vozila",
-      "sign": "zavrsetak-puta-rezervisanog-za-motorna-vozila"
+      "sign": "zavrsetak-puta-rezervisanog-za-motorna-vozila",
+      "signParams": {
+        "postHeight": 2.708,
+        "plateBottom": 2.244,
+        "plateWidth": 0.32,
+        "plateHeight": 0.464
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -15061,7 +16051,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:planinski-prevoj",
-      "sign": "planinski-prevoj"
+      "sign": "planinski-prevoj",
+      "signParams": {
+        "postHeight": 2.708,
+        "plateBottom": 2.244,
+        "plateWidth": 0.32,
+        "plateHeight": 0.464
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -15099,7 +16095,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:rijeka",
-      "sign": "rijeka"
+      "sign": "rijeka",
+      "signParams": {
+        "postHeight": 2.708,
+        "plateBottom": 2.447,
+        "plateWidth": 0.348,
+        "plateHeight": 0.261
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -15137,7 +16139,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:naziv-tunela",
-      "sign": "naziv-tunela"
+      "sign": "naziv-tunela",
+      "signParams": {
+        "postHeight": 2.708,
+        "plateBottom": 2.447,
+        "plateWidth": 0.348,
+        "plateHeight": 0.261
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -15175,7 +16183,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:naziv-mosta-ili-vijadukta",
-      "sign": "naziv-mosta-ili-vijadukta"
+      "sign": "naziv-mosta-ili-vijadukta",
+      "signParams": {
+        "postHeight": 2.708,
+        "plateBottom": 2.447,
+        "plateWidth": 0.348,
+        "plateHeight": 0.261
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -15213,7 +16227,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:smjer-kretanja-do-raskrsnice-sa-zabranjenim-lijevim-skretanjem",
-      "sign": "smjer-kretanja-do-raskrsnice-sa-zabranjenim-lijevim-skretanjem"
+      "sign": "smjer-kretanja-do-raskrsnice-sa-zabranjenim-lijevim-skretanjem",
+      "signParams": {
+        "postHeight": 2.708,
+        "plateBottom": 2.323,
+        "plateWidth": 0.552,
+        "plateHeight": 0.385
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -15251,7 +16271,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:strelasti-putokaz-s-brojem-puta",
-      "sign": "strelasti-putokaz-s-brojem-puta"
+      "sign": "strelasti-putokaz-s-brojem-puta",
+      "signParams": {
+        "postHeight": 2.708,
+        "plateBottom": 2.524,
+        "plateWidth": 0.964,
+        "plateHeight": 0.184
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -15289,7 +16315,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:strelasti-putokaz-lokalni",
-      "sign": "strelasti-putokaz-lokalni"
+      "sign": "strelasti-putokaz-lokalni",
+      "signParams": {
+        "postHeight": 2.708,
+        "plateBottom": 2.524,
+        "plateWidth": 0.894,
+        "plateHeight": 0.184
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -15327,7 +16359,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:strelasti-putokaz-za-aerodrom",
-      "sign": "strelasti-putokaz-za-aerodrom"
+      "sign": "strelasti-putokaz-za-aerodrom",
+      "signParams": {
+        "postHeight": 2.708,
+        "plateBottom": 2.524,
+        "plateWidth": 0.797,
+        "plateHeight": 0.184
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -15365,7 +16403,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:putokazna-tabla-s-nazivom-mjesta",
-      "sign": "putokazna-tabla-s-nazivom-mjesta"
+      "sign": "putokazna-tabla-s-nazivom-mjesta",
+      "signParams": {
+        "postHeight": 2.708,
+        "plateBottom": 2.524,
+        "plateWidth": 0.494,
+        "plateHeight": 0.184
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -15403,7 +16447,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:putokazna-tabla-s-vise-mjesta",
-      "sign": "putokazna-tabla-s-vise-mjesta"
+      "sign": "putokazna-tabla-s-vise-mjesta",
+      "signParams": {
+        "postHeight": 2.708,
+        "plateBottom": 2.358,
+        "plateWidth": 0.571,
+        "plateHeight": 0.35
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -15441,7 +16491,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:putokaz-za-obilazak",
-      "sign": "putokaz-za-obilazak"
+      "sign": "putokaz-za-obilazak",
+      "signParams": {
+        "postHeight": 2.708,
+        "plateBottom": 2.524,
+        "plateWidth": 0.798,
+        "plateHeight": 0.184
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -15479,7 +16535,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:obilazak-za-teretna-vozila",
-      "sign": "obilazak-za-teretna-vozila"
+      "sign": "obilazak-za-teretna-vozila",
+      "signParams": {
+        "postHeight": 2.708,
+        "plateBottom": 2.524,
+        "plateWidth": 0.97,
+        "plateHeight": 0.184
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -15517,7 +16579,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:obilazak-za-pjesake",
-      "sign": "obilazak-za-pjesake"
+      "sign": "obilazak-za-pjesake",
+      "signParams": {
+        "postHeight": 2.708,
+        "plateBottom": 2.524,
+        "plateWidth": 0.97,
+        "plateHeight": 0.184
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -15555,7 +16623,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:tabla-za-oznacavanje-prepreke-obilazenje-desno",
-      "sign": "tabla-za-oznacavanje-prepreke-obilazenje-desno"
+      "sign": "tabla-za-oznacavanje-prepreke-obilazenje-desno",
+      "signParams": {
+        "postHeight": 2.708,
+        "plateBottom": 2.575,
+        "plateWidth": 0.5,
+        "plateHeight": 0.133
+      }
     },
     {
       "assetId": "road.traffic_sign",
@@ -15593,7 +16667,13 @@
       "inModel": 0,
       "hasModel": true,
       "key": "road.traffic_sign:tabla-za-oznacavanje-prepreke-obilazenje-lijevo",
-      "sign": "tabla-za-oznacavanje-prepreke-obilazenje-lijevo"
+      "sign": "tabla-za-oznacavanje-prepreke-obilazenje-lijevo",
+      "signParams": {
+        "postHeight": 2.708,
+        "plateBottom": 2.575,
+        "plateWidth": 0.5,
+        "plateHeight": 0.133
+      }
     }
   ],
   "mode": "index",

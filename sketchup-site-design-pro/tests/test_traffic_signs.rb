@@ -61,6 +61,50 @@ class TestTrafficSigns < Minitest::Test
     assert_equal lib.index_data['assets'].length + signs.length, index['assets'].length
   end
 
+  def element_with(params)
+    lib.element(TrafficSigns::TYPE_ID, params: params, geometry: lib.default_geometry(TrafficSigns::TYPE_ID, [0.0, 0.0, 0.0], 0.0))
+  end
+
+  def test_a_sign_keeps_its_own_size_unless_the_element_sets_it
+    sign = TrafficSigns.find('opasnost-na-putu', File.join(SHARED, 'catalog'))
+    own = TrafficSigns.own_dimensions(sign)
+    assert_in_delta 2.222, own['plateBottom'], 1e-9
+    assert_equal own, TrafficSigns.target(element_with('signCode' => 'opasnost-na-putu'))
+    assert_in_delta 3.5, TrafficSigns.target(element_with('signCode' => 'opasnost-na-putu', 'postHeight' => 3.5))['postHeight'], 1e-9
+    assert_nil TrafficSigns.target(element_with({}))
+    filled = TrafficSigns.fill('signCode' => 'opasnost-na-putu', 'postHeight' => 3.0)
+    assert_equal [3.0, 2.222, 0.556], filled.values_at('postHeight', 'plateBottom', 'plateWidth')
+    assert_equal({ 'length' => 2 }, TrafficSigns.fill('length' => 2))
+  end
+
+  def test_stretching_lifts_and_scales_the_plate_and_keeps_the_post
+    sign = TrafficSigns.find('opasnost-na-putu', File.join(SHARED, 'catalog'))
+    own = TrafficSigns.own_dimensions(sign)
+    post = [[-0.03, 0.02, 0.0], [0.03, 0.02, 0.0], [-0.03, 0.08, 0.1], [0.03, 0.02, 2.0], [0.03, 0.02, 2.715], [-0.03, 0.08, 2.5]]
+    plate = [[-0.278, -0.01, 2.222], [0.278, -0.01, 2.222], [0.0, -0.01, 2.715], [0.01, -0.01, 2.4], [0.2, 0.0, 2.3]]
+    pts = post + plate
+    assert_nil TrafficSigns::Stretch.for(sign, own, pts)
+
+    up = TrafficSigns::Stretch.for(sign, own.merge('postHeight' => 3.215), pts)
+    assert_equal [-0.03, 0.02, 0.0], up.map(post[0])
+    assert_equal post[3], up.map(post[3]) # below the plate: stays
+    assert_in_delta 3.215, up.map(post[4])[2], 1e-9 # top of the post goes up with the plate
+    assert_in_delta 2.722, up.map(plate[0])[2], 1e-9
+    assert_in_delta(-0.278, up.map(plate[0])[0], 1e-9)
+    assert_match(/opasnost-na-putu h3215 b2722 w556 v493/, up.key)
+
+    big = TrafficSigns::Stretch.for(sign, own.merge('plateWidth' => 1.112, 'plateHeight' => 0.986), pts)
+    assert_in_delta(-0.556, big.map(plate[0])[0], 1e-9)
+    assert_in_delta 2.222 + 0.986, big.map(plate[2])[2], 1e-9
+    assert_in_delta 0.4, big.map(plate[4])[0], 1e-9
+    assert_in_delta(-0.03, big.map(post[5])[0], 1e-9) # the post keeps its thickness behind the plate
+    assert_in_delta 0.02, big.map(plate[3])[0], 1e-9 # the front of the plate scales also over the post
+
+    # the plate's lower edge wins over the overall height; it cannot go into the foot of the post
+    low = TrafficSigns::Stretch.for(sign, own.merge('plateBottom' => 0.0), pts)
+    assert_in_delta 2.05, low.map(plate[0])[2], 1e-9
+  end
+
   def test_model_path_only_for_a_chosen_known_sign
     g = lib.default_geometry(TrafficSigns::TYPE_ID, [0.0, 0.0, 0.0], 0.0)
     chosen = lib.element(TrafficSigns::TYPE_ID, params: { 'signCode' => 'obavezno-zaustavljanje-stop' }, geometry: g)

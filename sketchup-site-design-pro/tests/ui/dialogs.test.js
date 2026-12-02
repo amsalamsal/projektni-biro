@@ -160,9 +160,14 @@ async function open(browser, file, fixture, size) {
     await page.evaluate((d) => window.sdp.render(d), JSON.parse(fs.readFileSync(path.join(FIX, 'models-details-sign.json'), 'utf8')));
     check((await page.$eval('#p_signCode', (e) => e.value)) === 'obavezno-zaustavljanje-stop', 'the sign is preselected');
     check((await page.textContent('#detail')).includes('U ovom modelu'), 'placed signs are counted per sign');
+    check(!(await page.$('#p_postDiameter')) && !!(await page.$('#p_postHeight')), 'only the parameters of the sign model are shown');
+    check((await page.$eval('#p_postHeight', (e) => e.value)) === '2.708', 'the sign\'s own height is prefilled');
+    await page.fill('#p_postHeight', '3.5');
     await page.click('#insert');
     mcalls = await page.evaluate(() => window.__calls);
-    check(mcalls.some((c) => c[0] === 'insert' && c[1].id === 'road.traffic_sign' && c[1].params.signCode === 'obavezno-zaustavljanje-stop'), 'insert places the chosen sign');
+    check(mcalls.some((c) => c[0] === 'insert' && c[1].id === 'road.traffic_sign' && c[1].params.signCode === 'obavezno-zaustavljanje-stop' && c[1].params.postHeight === 3.5), 'insert places the chosen sign with the new height');
+    await page.selectOption('#p_signCode', 'parkiraliste');
+    check((await page.$eval('#p_plateBottom', (e) => e.value)) === '2.244' && (await page.$eval('#p_plateWidth', (e) => e.value)) === '0.464', 'another sign in the list brings its own plate');
     check(errors.length === 0, 'no script errors' + (errors.length ? ': ' + errors.join('; ') : ''));
     if (shots) { await page.screenshot({ path: path.join(shots, 'models.png') }); }
     await page.close();
