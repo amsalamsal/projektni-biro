@@ -2,6 +2,14 @@
 
 ## Neobjavljeno
 
+### Verzija 0.3.17 – Bez stepenice na spoju ulica različite širine (3.12.)
+
+* **Ispravljeno:** kad se na isto mjesto osovine postavi nova kota (npr. kota spoja ulice s biciklističkom i ulice bez
+  nje), a tu već postoji kota koju je ulica dobila pri crtanju, sada važi novija kota. Ranije su obje ostajale, šira ulica
+  je zadržavala staru visinu, pa je u SketchUp-u nastajala stepenica par metara iza spoja.
+* **AutoCAD:** *SDPKOTACESTE* na mjestu postojeće kote mijenja njenu visinu umjesto da doda drugu.
+* **Ispravljeno:** tačke uže ulice odmah iza kraja šire ulice više ne uzimaju visinu šire ulice.
+
 ### Verzija 0.3.16 – 3D saobraćajnica uvijek na osovinama (2.12.)
 
 * **Ispravljeno (SketchUp):** kad je grupa *Saobraćajnice – 3D* bila pomjerena (npr. zajedno s osovinama), svaki

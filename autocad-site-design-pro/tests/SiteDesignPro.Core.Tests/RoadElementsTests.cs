@@ -464,6 +464,51 @@ namespace SiteDesignPro.Core.Tests
         }
 
         [Fact]
+        public void LevelMarks_TwoMarksAtOnePoint_TheLaterIsTheHeight_AndNoStepBeyondTheWiderRoad()
+        {
+            ElementType mt = Cat.RequireType(RoadElements.LevelMarkType);
+            SiteElement Mark(double x, double y, double v)
+            {
+                var e = new SiteElement(Guid.NewGuid().ToString(), RoadElements.LevelMarkType, new PointGeometry(new Vec3(x, y, 0), 0)) { Parameters = mt.CreateDefaultParameters() };
+                e.Parameters["level"] = ParamValue.Of(v);
+                return e;
+            }
+
+            // as drawn in AutoCAD: the street command put marks 0 at the axis points, a mark 0,44 was then set at the joint
+            SiteElement wide = Path(RoadElements.StreetType, 0, 0, 50, 0, ("bikeLeft", ParamValue.Of(2.0)));
+            SiteElement narrow = Path(RoadElements.StreetType, 50, 0, 100, 0);
+            var all = new List<SiteElement> { wide, narrow, Mark(0, 0, 0), Mark(50, 0, 0), Mark(50, 0, 0), Mark(100, 0, 0), Mark(0, 0, 0), Mark(50, 0, 0.44), Mark(100, 0, 1.0) };
+            List<RoadProfile> profiles = RoadElements.Profiles(all, Cat);
+            RoadProfile a = profiles.Single(p => p.Road.Id == wide.Id), b = profiles.Single(p => p.Road.Id == narrow.Id);
+            Assert.Equal(0.44, a.At(50), 6);
+            Assert.Equal(0.44, b.At(0), 6);
+            Assert.Equal(1.0, b.At(50), 6);
+
+            // a point beside the narrow street just past the joint follows the narrow street, not the end of the wide one
+            Assert.Equal(b.At(3), RoadLevels.Height(profiles, new Vec2(53, 4.5)), 6);
+            Assert.Equal(a.At(47), RoadLevels.Height(profiles, new Vec2(47, 4.5)), 6);
+
+            double Expected(double x) => x <= 50 ? 0.44 * x / 50 : 0.44 + (0.56 * (x - 50) / 50);
+            List<SiteElement> built = RoadElements.Derived(all, Cat);
+            var offsets = new List<double>();
+            foreach (SiteElement e in built.Where(x => x.TypeId == "road.carriageway" && x.Custom.Contains("triangles")))
+            {
+                foreach (string v in e.Custom["triangles"].AsText()!.Split('|').SelectMany(t => t.Split(';')))
+                {
+                    string[] c = v.Split(',');
+                    double x = double.Parse(c[0], System.Globalization.CultureInfo.InvariantCulture), z = double.Parse(c[2], System.Globalization.CultureInfo.InvariantCulture);
+                    if (x > 35 && x < 65)
+                    {
+                        offsets.Add(z - Expected(x));
+                    }
+                }
+            }
+
+            Assert.True(offsets.Count > 0);
+            Assert.True(offsets.Max() - offsets.Min() < 0.05, "od " + offsets.Min() + " do " + offsets.Max());
+        }
+
+        [Fact]
         public void VerticalCurves_RoundTheProfileAtTheBreaks_WithTheRadiusOfTheRoadOrOfTheMark()
         {
             ElementType mt = Cat.RequireType(RoadElements.LevelMarkType);

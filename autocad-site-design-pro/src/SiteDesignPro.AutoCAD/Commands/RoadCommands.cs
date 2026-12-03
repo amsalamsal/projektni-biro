@@ -1324,6 +1324,30 @@ namespace SiteDesignPro.AutoCAD.Commands
                 double value = Relative(ctx, ctx.Number("Visina u odnosu na osnovnu " + Bs.Num(s.Base, 2) + " m n.v. (npr. -1,00 ili 5,00)", last, true, true), s.Base);
                 last = value;
                 UI.Preferences.Current.RememberDefault("roadLevel", value.ToString(CultureInfo.InvariantCulture));
+                // a mark already there (e.g. from the heights typed while drawing the axis) gets the new height,
+                // instead of a second mark with another height at the same point
+                ManagedElement? there = ctx.Svc.ReadAll().FirstOrDefault(m => m.Element != null && !m.IsCopy && m.Element.TypeId == RoadElements.LevelMarkType &&
+                    m.Element.Geometry is PointGeometry pg && Math.Abs(pg.Position.X - at.Value.X) < 0.1 * ctx.K && Math.Abs(pg.Position.Y - at.Value.Y) < 0.1 * ctx.K);
+                if (there != null)
+                {
+                    SiteElement old = there.Element!;
+                    var changed = new SiteElement(old.Id, old.TypeId, old.Geometry)
+                    {
+                        Name = old.Name,
+                        Label = old.Label,
+                        Parameters = old.Parameters.Clone(),
+                        Custom = old.Custom.Clone(),
+                        Properties = new SortedDictionary<string, string>(old.Properties, StringComparer.Ordinal),
+                        Revision = old.Revision,
+                        SourceHandle = old.SourceHandle,
+                        AssetId = old.AssetId,
+                    };
+                    changed.Parameters["level"] = ParamValue.Of(value);
+                    ctx.Svc.Update(there, changed);
+                    ctx.Write("Postojeća kota na tom mjestu promijenjena: " + LevelText(value) + " = " + Bs.Num(s.Base + value, 2) + " m n.v.");
+                    continue;
+                }
+
                 SiteElement e = ctx.NewElement(type, new PointGeometry(new Vec3(at.Value.X, at.Value.Y, 0), 0), ctx.ExistingElements());
                 e.Parameters["level"] = ParamValue.Of(value);
                 ctx.Svc.Create(e);

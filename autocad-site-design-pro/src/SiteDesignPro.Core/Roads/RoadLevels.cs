@@ -258,6 +258,9 @@ namespace SiteDesignPro.Core.Roads
         /// <summary>How close a mark must be to the end of a road axis to give that end its height (m).</summary>
         public const double EndTolerance = 0.5;
 
+        /// <summary>Marks of one road closer than this along it are the same place.</summary>
+        public const double SameStation = 0.05;
+
         public static List<RoadProfile> Profiles(IReadOnlyList<RoadSpec> roads, IEnumerable<RoadLevelMark> marks)
         {
             var points = roads.Select(_ => new List<(double S, double H, double R)>()).ToList();
@@ -309,7 +312,23 @@ namespace SiteDesignPro.Core.Roads
             var list = new List<RoadProfile>();
             for (int i = 0; i < roads.Count; i++)
             {
-                var sorted = points[i].OrderBy(p => p.S).ToList();
+                // two marks at the same place of a road (a mark typed while drawing the axis and one set there later):
+                // the later one is the height meant, not a step between both
+                var unique = new List<(double S, double H, double R)>();
+                foreach ((double S, double H, double R) p in points[i])
+                {
+                    int same = unique.FindIndex(u => Math.Abs(u.S - p.S) < SameStation);
+                    if (same >= 0)
+                    {
+                        unique[same] = p;
+                    }
+                    else
+                    {
+                        unique.Add(p);
+                    }
+                }
+
+                var sorted = unique.OrderBy(p => p.S).ToList();
                 list.Add(new RoadProfile(roads[i], Length(roads[i].Axis, roads[i].Closed), sorted.Select(p => (p.S, p.H)).ToList(), sorted.Select(p => p.R).ToList()));
             }
 
@@ -346,7 +365,10 @@ namespace SiteDesignPro.Core.Roads
             {
                 (double station, double distance) = Project(prof.Road.Axis, prof.Road.Closed, p);
                 double half = Math.Max(prof.Road.Extent(RoadLevel.Edge, true), prof.Road.Extent(RoadLevel.Edge, false));
-                double gap = distance - half;
+                // beyond the open end of a road the point is not on it: its width does not reach there (otherwise a
+                // wider road would take the first metres of a narrower one that goes on from its end, and the
+                // surface there would step to the other height a few metres later)
+                double gap = BeyondEnd(prof.Road, p) ? distance : distance - half;
                 if (gap < bestDistance)
                 {
                     best = prof;
@@ -497,6 +519,19 @@ namespace SiteDesignPro.Core.Roads
         public static (Vec2 Point, Vec2 Direction) PointAt(List<Vec2> axis, bool closed, double station) => RoadNetwork.PointAt(axis, closed, station);
 
         /// <summary>Station along the axis of the point nearest to p, and the distance to it.</summary>
+        /// <summary>True when the point lies past the first or last point of an open axis (along its direction there).</summary>
+        public static bool BeyondEnd(RoadSpec road, Vec2 p)
+        {
+            IReadOnlyList<Vec2> a = road.Axis;
+            if (road.Closed || a.Count < 2)
+            {
+                return false;
+            }
+
+            Vec2 d0 = a[1] - a[0], d1 = a[a.Count - 1] - a[a.Count - 2];
+            return (d0.Length > 1e-9 && (p - a[0]).Dot(d0) < -1e-6) || (d1.Length > 1e-9 && (p - a[a.Count - 1]).Dot(d1) > 1e-6);
+        }
+
         public static (double Station, double Distance) Project(IReadOnlyList<Vec2> axis, bool closed, Vec2 p)
         {
             double best = double.MaxValue, bestStation = 0, run = 0;
