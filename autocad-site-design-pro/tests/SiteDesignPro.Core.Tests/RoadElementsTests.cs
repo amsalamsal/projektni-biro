@@ -427,6 +427,34 @@ namespace SiteDesignPro.Core.Tests
             Assert.Equal(0.44, b.At(0), 6);   // was 1,0: the mark went only to the wider street
             Assert.Equal(0.72, b.At(25), 6);
 
+            // the built surfaces follow that profile across the joint: no step where the bike lane ends
+            double Expected(double x) => x <= 50 ? 0.44 * x / 50 : 0.44 + (0.56 * (x - 50) / 50);
+            List<SiteElement> built = RoadElements.Derived(new List<SiteElement> { wide, narrow, Mark(0, 0, 0), Mark(50, 0, 0.44), Mark(100, 0, 1.0) }, Cat);
+            foreach (string kind in new[] { "road.carriageway", "road.sidewalk", "road.street_kerb", "road.street_bike_lane" })
+            {
+                var offsets = new List<double>();
+                foreach (SiteElement e in built.Where(x => x.TypeId == kind && x.Custom.ContainsKey("triangles")))
+                {
+                    foreach (string v in e.Custom["triangles"].AsText()!.Split('|').SelectMany(t => t.Split(';')))
+                    {
+                        string[] c = v.Split(',');
+                        double x = double.Parse(c[0], System.Globalization.CultureInfo.InvariantCulture), z = double.Parse(c[2], System.Globalization.CultureInfo.InvariantCulture);
+                        if (x > 35 && x < 65)
+                        {
+                            offsets.Add(z - Expected(x));
+                        }
+                    }
+                }
+
+                Assert.True(offsets.Count > 0, kind);
+                // a kerb or sidewalk sits above the carriageway, but by the same amount along the road
+                Assert.True(offsets.Max() - offsets.Min() < 0.35, kind + ": od " + offsets.Min() + " do " + offsets.Max());
+                if (kind == "road.carriageway")
+                {
+                    Assert.True(offsets.Max() - offsets.Min() < 0.05, kind + ": od " + offsets.Min() + " do " + offsets.Max());
+                }
+            }
+
             // a side road ending on a main road takes the mark at its end as well
             SiteElement main = Path(RoadElements.StreetType, 0, 0, 100, 0, ("bikeRight", ParamValue.Of(2.0)));
             SiteElement side = Path(RoadElements.StreetType, 40, 0, 40, 60);
