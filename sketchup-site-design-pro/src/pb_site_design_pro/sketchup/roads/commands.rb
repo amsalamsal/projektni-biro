@@ -406,6 +406,8 @@ module ProjektniBiro
                                            'bend' => 10.0, 'turn' => 'left', 'turns' => 1.0, 'startAtRoad' => true, 'startLevel' => 0.0, 'endLevel' => -3.0,
                                            'transition' => 0.0, 'flatLength' => 0.0, 'ceilingFrom' => 0.0, 'ceilingLevel' => -0.3, 'minClearance' => 2.1,
                                            'drain' => 'bottom', 'walls' => true, 'heated' => false)
+          # the form asks for the width of the whole ramp (all lanes), the element keeps the lane width
+          defaults['rampWidth'] ||= defaults['laneWidth'].to_f * (defaults['direction'] == 'two_way' ? 2 : 1)
           Forms.ask('Garažna rampa', Forms.ramp_fields, defaults, summary: Forms.method(:ramp_summary), ok: 'Crtaj rampu',
                                                                   intro: 'Pravolinijska, polukružna, spiralna ili kombinovana rampa: srednja linija, zaštitni razmak, strelice, L / h / nagib (najviše 17 %).') do |v|
             s.remember('ramp', v)
@@ -497,7 +499,7 @@ module ProjektniBiro
                   else
                     Roads.to_relative(v['startLevel'].to_f, b)
                   end
-          p = params.merge('startLevel' => start.round(4), 'endLevel' => Roads.to_relative(v['endLevel'].to_f, b), 'ceilingLevel' => Roads.to_relative(v['ceilingLevel'].to_f, b))
+          p = params.reject { |k, _| k == 'rampWidth' }.merge('startLevel' => start.round(4), 'endLevel' => Roads.to_relative(v['endLevel'].to_f, b), 'ceilingLevel' => Roads.to_relative(v['ceilingLevel'].to_f, b))
           length = Ramp.length(pts, bulges || Array.new(pts.length, 0.0))
           if Ramp.curved?(p['kind']) && p['kind'] != 'combined'
             radius = Geometry.dist(pts[0], pts[1]) / 2

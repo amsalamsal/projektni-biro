@@ -222,12 +222,19 @@ module ProjektniBiro
 
         module_function
 
-        def lane_range(kind)
-          case kind
-          when 'combined' then [2.5, 5.0]
-          when 'straight' then [2.5, 3.5]
-          else [3.5, 5.0]
-          end
+        # Widest ramp (all lanes together, without the safety margins).
+        MAX_WIDTH = 8.0
+
+        # Range of the lane width: the least of the kind, the most is the widest ramp shared by its lanes.
+        def lane_range(kind, lanes = 1)
+          lo = kind == 'semicircular' || kind == 'spiral' ? 3.5 : 2.5
+          [lo, MAX_WIDTH / lanes]
+        end
+
+        # Range of the ramp width (all lanes together, without the safety margins).
+        def width_range(kind, lanes = 1)
+          lo, hi = lane_range(kind, lanes)
+          [lo * lanes, hi * lanes]
         end
 
         def curved?(kind)
@@ -241,14 +248,17 @@ module ProjektniBiro
           kind = KINDS.include?(p['kind']) ? p['kind'] : 'straight'
           p['kind'] = kind
           p['direction'] = p['direction'] == 'two_way' ? 'two_way' : 'one_way'
-          lo, hi = lane_range(kind)
-          lw = p['laneWidth'].to_f
+          lanes = p['direction'] == 'two_way' ? 2 : 1
+          lo, hi = lane_range(kind, lanes)
+          # the form asks for the width of the ramp (all lanes together); the element keeps the lane width
+          lw = p['rampWidth'].to_f.positive? ? p['rampWidth'].to_f / lanes : p['laneWidth'].to_f
           lw = curved?(kind) ? 4.0 : 3.0 unless lw.positive?
-          if lw < lo || lw > hi
+          if lw < lo - 1e-9 || lw > hi + 1e-9
             lw = [[lw, lo].max, hi].min
-            notes << "Širina trake je ograničena na #{Roads.num(lw)} m."
+            notes << "Širina rampe je ograničena na #{Roads.num(lw * lanes)} m."
           end
           p['laneWidth'] = lw
+          p['rampWidth'] = lw * lanes
           m = p['margin'].to_f
           p['margin'] = [[m, curved?(kind) ? 0.25 : 0.0].max, 0.5].min
           p['island'] = p['island'] == true && !curved?(kind) && p['direction'] == 'two_way'

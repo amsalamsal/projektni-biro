@@ -63,6 +63,17 @@ class TestRoads < Minitest::Test
     assert_in_delta 7.5, p['width']
     refute_empty notes
 
+    # the form asks for the width of the whole ramp (up to 8 m), the element keeps the lane width
+    p, = R::Ramp.normalize('kind' => 'straight', 'rampWidth' => 6.0, 'margin' => 0.25, 'direction' => 'one_way')
+    assert_in_delta 6.0, p['laneWidth']
+    assert_in_delta 6.5, p['width']
+    p, = R::Ramp.normalize('kind' => 'straight', 'rampWidth' => 7.0, 'margin' => 0.25, 'direction' => 'two_way')
+    assert_in_delta 3.5, p['laneWidth']
+    p, notes = R::Ramp.normalize('kind' => 'combined', 'rampWidth' => 10.0, 'margin' => 0.25, 'direction' => 'two_way')
+    assert_in_delta 4.0, p['laneWidth']
+    assert_in_delta 8.0, p['rampWidth']
+    refute_empty notes
+
     ring = R::Plan.crossing_ring([0, 0], [1, 0], 2, 3.0, 4.0)
     assert_equal 4, ring.length
     assert_in_delta 4.0, Geometry.dist(ring[0], ring[1]) # first edge along the road

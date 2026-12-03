@@ -100,6 +100,14 @@ namespace SiteDesignPro.Core.Tests
             narrow.Parameters["laneWidth"] = ParamValue.Of(3.0);
             Assert.Equal(3.5, GarageRamp.From(narrow, 1.0)!.LaneWidth, 9);
 
+            // a wide ramp: up to 8 m for all lanes together (one lane of 8 m, or two of 4 m)
+            SiteElement wide = Ramp(axis, "straight", "one_way", 0, -3);
+            wide.Parameters["laneWidth"] = ParamValue.Of(7.5);
+            Assert.Equal(7.5, GarageRamp.From(wide, 1.0)!.LaneWidth, 9);
+            SiteElement twoWide = Ramp(axis, "straight", "two_way", 0, -3);
+            twoWide.Parameters["laneWidth"] = ParamValue.Of(5.0);
+            Assert.Equal(4.0, GarageRamp.From(twoWide, 1.0)!.LaneWidth, 9);
+
             // a slab too low above the ramp
             SiteElement low = Ramp(axis, "straight", "one_way", 0, -3);
             low.Parameters["ceilingFrom"] = ParamValue.Of(10.0);

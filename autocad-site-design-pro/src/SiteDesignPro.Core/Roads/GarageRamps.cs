@@ -307,8 +307,17 @@ namespace SiteDesignPro.Core.Roads
             return list;
         }
 
-        /// <summary>Allowed lane width range of the kind (straight 2,5–3,5 m, curved 3,5–5,0 m).</summary>
-        public (double Min, double Max) LaneRange => Combined ? (2.5, 5.0) : Curved ? (3.5, 5.0) : (2.5, 3.5);
+        /// <summary>Widest ramp: all lanes together, without the safety margins.</summary>
+        public const double MaxRampWidth = 8.0;
+
+        /// <summary>
+        /// Allowed lane width of the kind: at least 2,5 m (semicircular and spiral 3,5 m); at most the widest ramp
+        /// shared by its lanes.
+        /// </summary>
+        public (double Min, double Max) LaneRange => LaneRangeOf(Kind, Lanes);
+
+        public static (double Min, double Max) LaneRangeOf(string kind, int lanes) =>
+            (kind == "semicircular" || kind == "spiral" ? 3.5 : 2.5, MaxRampWidth / Math.Max(1, lanes));
 
         public static GarageRamp? From(SiteElement e, double unitsPerMeter = 1.0)
         {

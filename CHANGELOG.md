@@ -2,6 +2,12 @@
 
 ## Neobjavljeno
 
+### Verzija 0.3.19 – Širina garažne rampe do 8 m (3.12.)
+
+* **Promijenjeno:** u prozoru garažne rampe (AutoCAD i SketchUp) umjesto „Širina trake“ unosi se **Širina rampe** –
+  sve trake zajedno, bez zaštitnog razmaka – najviše 8,00 m. Dvosmjerna rampa se dijeli na dvije jednake trake.
+  Najmanje je i dalje 2,50 m po traci (polukružna i spiralna 3,50 m).
+
 ### Verzija 0.3.18 – Niveleta teče kroz spoj ulica (3.12.)
 
 * **Ispravljeno:** gdje se jedna ulica nastavlja u drugu (npr. ulica s biciklističkom u ulicu bez nje), niveleta se na

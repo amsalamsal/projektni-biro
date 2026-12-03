@@ -36,7 +36,7 @@ namespace SiteDesignPro.AutoCAD.Commands
             form.Choice("kind", "Vrsta rampe", new[] { "straight|Pravolinijska", "semicircular|Polukružna", "spiral|Spiralna", "combined|Kombinovana" }, "straight",
                 "Kombinovana: pravi dijelovi spojeni lukovima istog poluprečnika.");
             form.Choice("direction", "Smjer", new[] { "one_way|Jednosmjerna", "two_way|Dvosmjerna" }, "one_way");
-            form.Number("laneWidth", "Širina trake (m)", 3.0, 2.5, 5.0, "Pravolinijska 2,50–3,50 m, zakrivljena 3,50–5,00 m, kombinovana 2,50–5,00 m (u lukovima najmanje 3,50 m).");
+            form.Number("rampWidth", "Širina rampe (m)", 3.0, 2.5, GarageRamp.MaxRampWidth, "Sve trake zajedno, bez zaštitnog razmaka; najviše 8,00 m. Najmanje 2,50 m po traci (polukružna i spiralna 3,50 m, u lukovima kombinovane 3,50 m).");
             form.Number("margin", "Zaštitni razmak sa obje strane (m)", 0.25, 0, 0.5, "Pravolinijska 0–0,50 m, zakrivljena 0,25–0,50 m.", null, false, true);
             form.Bool("island", "Srednje ostrvo 60 × 250 cm na dnu", true, null, v => isStraight(v) && v.Is("direction", "two_way"));
             form.Number("bend", "Poluprečnik srednje linije u krivinama (m)", 8.0, 3, 100, "Unutrašnja ivica luka mora imati najmanje 5,00 m.", v => v.Is("kind", "combined"));
@@ -44,10 +44,11 @@ namespace SiteDesignPro.AutoCAD.Commands
             form.Number("turns", "Broj punih krugova", 1.0, 1, 5, "Npr. 1 ili 1,5.", v => v.Is("kind", "spiral"));
             form.Check = v =>
             {
-                (double l, double h) = v.Is("kind", "combined") ? (2.5, 5.0) : v.Is("kind", "straight") ? (2.5, 3.5) : (3.5, 5.0);
-                if (v.Number("laneWidth") < l - 1e-9 || v.Number("laneWidth") > h + 1e-9)
+                int n = v.Is("direction", "two_way") ? 2 : 1;
+                (double l, double h) = GarageRamp.LaneRangeOf(v.Choice("kind"), n);
+                if (v.Number("rampWidth") < (l * n) - 1e-9 || v.Number("rampWidth") > (h * n) + 1e-9)
                 {
-                    return "Širina trake za ovu vrstu rampe mora biti od " + Bs.Num(l, 2) + " do " + Bs.Num(h, 2) + " m.";
+                    return "Širina " + (n == 2 ? "dvosmjerne " : string.Empty) + "rampe ove vrste mora biti od " + Bs.Num(l * n, 2) + " do " + Bs.Num(h * n, 2) + " m.";
                 }
 
                 if (!v.Is("kind", "straight") && v.Number("margin") < 0.25 - 1e-9)
@@ -55,7 +56,7 @@ namespace SiteDesignPro.AutoCAD.Commands
                     return "Zaštitni razmak zakrivljene rampe mora biti najmanje 0,25 m.";
                 }
 
-                double w = ((v.Is("direction", "two_way") ? 2 : 1) * v.Number("laneWidth")) + (2 * v.Number("margin"));
+                double w = v.Number("rampWidth") + (2 * v.Number("margin"));
                 if (v.Is("kind", "combined") && v.Number("bend") - (w / 2) < GarageRamp.MinInnerRadius - 1e-9)
                 {
                     return "Unutrašnja ivica luka bi imala " + Bs.Num(v.Number("bend") - (w / 2), 2) + " m; najmanje je 5,00 m – poluprečnik srednje linije mora biti najmanje " + Bs.Num(GarageRamp.MinInnerRadius + (w / 2), 2) + " m.";
@@ -68,7 +69,7 @@ namespace SiteDesignPro.AutoCAD.Commands
             bool combined = kind == "combined";
             bool curved = kind != "straight";
             bool twoWay = kindAnswers.Is("direction", "two_way");
-            double lw = kindAnswers.Number("laneWidth");
+            double lw = kindAnswers.Number("rampWidth") / (twoWay ? 2 : 1);
             double margin = kindAnswers.Number("margin");
             bool island = !curved && twoWay && kindAnswers.Bool("island");
             double width = ((twoWay ? 2 : 1) * lw) + (2 * margin);

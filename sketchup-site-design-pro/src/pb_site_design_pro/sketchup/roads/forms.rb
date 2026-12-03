@@ -144,7 +144,7 @@ module ProjektniBiro
           [group('k', 'Rampa'),
            f('kind', 'Vrsta rampe', 'radio', 'options' => Ramp::KINDS.map { |k| [k, Ramp::KIND_NAMES[k]] }),
            f('direction', 'Smjer', 'radio', 'options' => [%w[one_way Jednosmjerna], %w[two_way Dvosmjerna]]),
-           f('laneWidth', 'Širina trake (pravolinijska 2,5–3,5; zakrivljena 3,5–5,0; kombinovana 2,5–5,0)', 'number', 'unit' => 'm', 'min' => 2.5, 'max' => 5),
+           f('rampWidth', 'Širina rampe, sve trake bez zaštitnog razmaka (najviše 8,0; najmanje 2,5 po traci, zakrivljena 3,5)', 'number', 'unit' => 'm', 'min' => 2.5, 'max' => 8),
            f('margin', 'Zaštitni razmak sa obje strane (0–0,50; zakrivljena najmanje 0,25)', 'number', 'unit' => 'm', 'min' => 0, 'max' => 0.5),
            f('island', 'Srednje ostrvo 60 × 250 cm na dnu', 'bool', 'show' => { 'kind' => 'straight', 'direction' => 'two_way' }),
            f('bend', 'Poluprečnik srednje linije u krivinama', 'number', 'unit' => 'm', 'min' => 3, 'max' => 100, 'show' => { 'kind' => 'combined' }),
@@ -170,7 +170,7 @@ module ProjektniBiro
         def ramp_summary(v)
           p, notes = Ramp.normalize(v)
           text = "#{Ramp::KIND_NAMES[p['kind']]}, #{p['direction'] == 'two_way' ? 'dvosmjerna' : 'jednosmjerna'}, širina #{Roads.num(p['width'])} m " \
-                 "(#{p['direction'] == 'two_way' ? 2 : 1} × #{Roads.num(p['laneWidth'])} m + 2 × #{Roads.num(p['margin'])} m)."
+                 "(rampa #{Roads.num(p['rampWidth'])} m + 2 × #{Roads.num(p['margin'])} m)."
           text += case p['kind']
                   when 'straight' then "\nKlik: početak (sredina, gornji kraj), zatim kraj. Uz ulicu se nudi smjer okomit na nju (plava linija)."
                   when 'combined' then "\nKlikovi: tačke srednje linije (Enter za kraj); krivine se zaobljuju poluprečnikom #{Roads.num(v['bend'])} m."
