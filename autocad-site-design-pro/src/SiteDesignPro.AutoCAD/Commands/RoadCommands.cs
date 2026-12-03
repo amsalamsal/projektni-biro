@@ -951,6 +951,11 @@ namespace SiteDesignPro.AutoCAD.Commands
                 {
                     foreach (VerticalCurve c in prof.Curves)
                     {
+                        if (prof.After.HasValue && c.Station >= prof.Length - RoadLevels.SameStation)
+                        {
+                            continue; // the curve where the road goes on as another one is written on that road
+                        }
+
                         (Vec2 at, Vec2 dir) = RoadLevels.PointAt(prof.Road.Axis, prof.Road.Closed, c.Station);
                         double ang = Math.Atan2(dir.Y, dir.X);
                         if (ang > Math.PI / 2 || ang < -Math.PI / 2)

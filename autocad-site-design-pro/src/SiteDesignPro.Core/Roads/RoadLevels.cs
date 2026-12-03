@@ -80,13 +80,25 @@ namespace SiteDesignPro.Core.Roads
     /// <summary>Heights along one road: marks projected on its axis, linear in between, level beyond the first and last.</summary>
     public sealed class RoadProfile
     {
-        public RoadProfile(RoadSpec road, double length, List<(double Station, double Height)> points, IReadOnlyList<double>? radii = null)
+        public RoadProfile(RoadSpec road, double length, List<(double Station, double Height)> points, IReadOnlyList<double>? radii = null,
+            (double Station, double Height)? before = null, (double Station, double Height)? after = null)
         {
             Road = road;
             Length = length;
             Points = points;
+            Before = before;
+            After = after;
             Curves = BuildCurves(radii);
         }
+
+        /// <summary>
+        /// Where the road goes on as another one: the next mark of that road, at its station along this axis
+        /// (below 0 before the start, beyond <see cref="Length"/> after the end). The profile then breaks at the
+        /// joint like one road, with the same vertical curve on both roads.
+        /// </summary>
+        public (double Station, double Height)? Before { get; }
+
+        public (double Station, double Height)? After { get; }
 
         /// <summary>Vertical curves at the breaks (radius of the mark, else of the road; none when it is 0).</summary>
         public List<VerticalCurve> Curves { get; }
@@ -125,7 +137,11 @@ namespace SiteDesignPro.Core.Roads
             }
 
             var v = new List<(double S, double H, double R)>();
-            if (Points[0].Station > 0.01)
+            if (Before.HasValue && Points[0].Station <= 0.01)
+            {
+                v.Add((Before.Value.Station, Before.Value.Height, 0));
+            }
+            else if (Points[0].Station > 0.01)
             {
                 v.Add((0, Points[0].Height, 0));
             }
@@ -136,7 +152,11 @@ namespace SiteDesignPro.Core.Roads
                 v.Add((Points[i].Station, Points[i].Height, own > 0 ? own : Road.VerticalRadius));
             }
 
-            if (Length - Points[Points.Count - 1].Station > 0.01)
+            if (After.HasValue && Length - Points[Points.Count - 1].Station <= 0.01)
+            {
+                v.Add((After.Value.Station, After.Value.Height, 0));
+            }
+            else if (Length - Points[Points.Count - 1].Station > 0.01)
             {
                 v.Add((Length, Points[Points.Count - 1].Height, 0));
             }
@@ -309,7 +329,7 @@ namespace SiteDesignPro.Core.Roads
                 }
             }
 
-            var list = new List<RoadProfile>();
+            var sortedAll = new List<List<(double S, double H, double R)>>();
             for (int i = 0; i < roads.Count; i++)
             {
                 // two marks at the same place of a road (a mark typed while drawing the axis and one set there later):
@@ -328,11 +348,86 @@ namespace SiteDesignPro.Core.Roads
                     }
                 }
 
-                var sorted = unique.OrderBy(p => p.S).ToList();
-                list.Add(new RoadProfile(roads[i], Length(roads[i].Axis, roads[i].Closed), sorted.Select(p => (p.S, p.H)).ToList(), sorted.Select(p => p.R).ToList()));
+                sortedAll.Add(unique.OrderBy(p => p.S).ToList());
+            }
+
+            var list = new List<RoadProfile>();
+            for (int i = 0; i < roads.Count; i++)
+            {
+                var sorted = sortedAll[i];
+                double length = Length(roads[i].Axis, roads[i].Closed);
+                (double, double)? before = null, after = null;
+                if (!roads[i].Closed && roads[i].Axis.Count >= 2 && sorted.Count > 0)
+                {
+                    if (sorted[0].S <= SameStation)
+                    {
+                        before = Continuation(roads, sortedAll, i, false, length);
+                    }
+
+                    if (length - sorted[sorted.Count - 1].S <= SameStation)
+                    {
+                        after = Continuation(roads, sortedAll, i, true, length);
+                    }
+                }
+
+                list.Add(new RoadProfile(roads[i], length, sorted.Select(p => (p.S, p.H)).ToList(), sorted.Select(p => p.R).ToList(), before, after));
             }
 
             return list;
+        }
+
+        /// <summary>
+        /// The next mark of a road that goes on from the start (<paramref name="atEnd"/> false) or the end of road
+        /// <paramref name="i"/> in about the same direction, at its station along road <paramref name="i"/>.
+        /// </summary>
+        private static (double, double)? Continuation(IReadOnlyList<RoadSpec> roads, List<List<(double S, double H, double R)>> marks, int i, bool atEnd, double length)
+        {
+            IReadOnlyList<Vec2> a = roads[i].Axis;
+            Vec2 joint = atEnd ? a[a.Count - 1] : a[0];
+            Vec2 outward = atEnd ? a[a.Count - 1] - a[a.Count - 2] : a[0] - a[1];
+            if (outward.Length < 1e-9)
+            {
+                return null;
+            }
+
+            outward = outward * (1 / outward.Length);
+            for (int j = 0; j < roads.Count; j++)
+            {
+                IReadOnlyList<Vec2> b = roads[j].Axis;
+                if (j == i || roads[j].Closed || b.Count < 2 || marks[j].Count < 2)
+                {
+                    continue;
+                }
+
+                bool fromStart = b[0].DistanceTo(joint) <= EndTolerance;
+                bool fromEnd = !fromStart && b[b.Count - 1].DistanceTo(joint) <= EndTolerance;
+                if (!fromStart && !fromEnd)
+                {
+                    continue;
+                }
+
+                Vec2 on = fromStart ? b[1] - b[0] : b[b.Count - 2] - b[b.Count - 1];
+                if (on.Length < 1e-9 || on.Dot(outward) / on.Length < Math.Cos(Math.PI / 4))
+                {
+                    continue; // a road turning off, not going on
+                }
+
+                double lb = Length(b, false);
+                // the mark of road j nearest to the joint, apart from the one at the joint itself
+                var candidates = fromStart ? marks[j].Where(m => m.S > SameStation).OrderBy(m => m.S).ToList()
+                                           : marks[j].Where(m => lb - m.S > SameStation).OrderByDescending(m => m.S).ToList();
+                if (candidates.Count == 0)
+                {
+                    continue;
+                }
+
+                var next = candidates[0];
+                double away = fromStart ? next.S : lb - next.S;
+
+                return (atEnd ? length + away : -away, next.H);
+            }
+
+            return null;
         }
 
         /// <summary>Slopes between consecutive marks of every road, with the limit for roads (10 %).</summary>

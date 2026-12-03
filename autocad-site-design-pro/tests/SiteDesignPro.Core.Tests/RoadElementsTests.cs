@@ -509,6 +509,35 @@ namespace SiteDesignPro.Core.Tests
         }
 
         [Fact]
+        public void VerticalCurves_WhereOneRoadGoesOnAsAnother_AreTheSameAsOnOneRoad()
+        {
+            ElementType mt = Cat.RequireType(RoadElements.LevelMarkType);
+            SiteElement Mark(double x, double v)
+            {
+                var e = new SiteElement(Guid.NewGuid().ToString(), RoadElements.LevelMarkType, new PointGeometry(new Vec3(x, 0, 0), 0)) { Parameters = mt.CreateDefaultParameters() };
+                e.Parameters["level"] = ParamValue.Of(v);
+                return e;
+            }
+
+            SiteElement wide = Path(RoadElements.StreetType, 0, 0, 50, 0, ("bikeLeft", ParamValue.Of(2.0)), ("verticalRadius", ParamValue.Of(1000.0)));
+            SiteElement narrow = Path(RoadElements.StreetType, 50, 0, 100, 0, ("verticalRadius", ParamValue.Of(1000.0)));
+            SiteElement one = Path(RoadElements.StreetType, 0, 0, 100, 0, ("verticalRadius", ParamValue.Of(1000.0)));
+            List<RoadProfile> two = RoadElements.Profiles(new List<SiteElement> { wide, narrow, Mark(0, 0), Mark(50, 1.0), Mark(100, 1.5) }, Cat);
+            RoadProfile single = RoadElements.Profiles(new List<SiteElement> { one, Mark(0, 0), Mark(50, 1.0), Mark(100, 1.5) }, Cat).Single();
+            RoadProfile a = two.Single(p => p.Road.Id == wide.Id), b = two.Single(p => p.Road.Id == narrow.Id);
+            Assert.True(single.Curves.Count == 1);
+            for (double x = 40; x <= 60; x += 0.5)
+            {
+                double expected = single.At(x);
+                double got = x <= 50 ? a.At(x) : b.At(x - 50);
+                Assert.Equal(expected, got, 6);
+            }
+
+            // the slopes stay those of the own marks
+            Assert.Single(RoadLevels.Slopes(new[] { a }));
+        }
+
+        [Fact]
         public void VerticalCurves_RoundTheProfileAtTheBreaks_WithTheRadiusOfTheRoadOrOfTheMark()
         {
             ElementType mt = Cat.RequireType(RoadElements.LevelMarkType);

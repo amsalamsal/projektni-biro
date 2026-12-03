@@ -2,6 +2,12 @@
 
 ## Neobjavljeno
 
+### Verzija 0.3.18 – Niveleta teče kroz spoj ulica (3.12.)
+
+* **Ispravljeno:** gdje se jedna ulica nastavlja u drugu (npr. ulica s biciklističkom u ulicu bez nje), niveleta se na
+  spoju računa kao da je jedna ulica: obje strane spoja imaju isti nagib i isto vertikalno zaobljenje, pa nema
+  prelamanja ni „trouglova" na kolovozu i trotoaru oko spoja. Oznaka R/T zaobljenja na spoju piše se samo jednom.
+
 ### Verzija 0.3.17 – Bez stepenice na spoju ulica različite širine (3.12.)
 
 * **Ispravljeno:** kad se na isto mjesto osovine postavi nova kota (npr. kota spoja ulice s biciklističkom i ulice bez
