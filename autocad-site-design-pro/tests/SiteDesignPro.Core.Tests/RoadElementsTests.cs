@@ -433,7 +433,7 @@ namespace SiteDesignPro.Core.Tests
             foreach (string kind in new[] { "road.carriageway", "road.sidewalk", "road.street_kerb", "road.street_bike_lane" })
             {
                 var offsets = new List<double>();
-                foreach (SiteElement e in built.Where(x => x.TypeId == kind && x.Custom.ContainsKey("triangles")))
+                foreach (SiteElement e in built.Where(x => x.TypeId == kind && x.Custom.Contains("triangles")))
                 {
                     foreach (string v in e.Custom["triangles"].AsText()!.Split('|').SelectMany(t => t.Split(';')))
                     {
