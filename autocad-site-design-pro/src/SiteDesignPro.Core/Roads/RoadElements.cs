@@ -605,9 +605,7 @@ namespace SiteDesignPro.Core.Roads
             // bike lane over 2 m on both sides; the kerb beside the slopes is lowered with it
             double bikeRise = catalog.FindType(LevelTypes[RoadLevel.Bike].Type)?.CreateDefaultParameters().Number("topOffset", 0.15) ?? 0.15;
             double kerbRise = catalog.FindType(LevelTypes[RoadLevel.Kerb].Type)?.CreateDefaultParameters().Number("topOffset", 0.15) ?? 0.15;
-            List<List<Vec2>> rampBase = res.BikeRampBase;
-            List<Vec2> rampDirs = res.BikeRampDirections;
-            double Lowered(Vec2 p, double rise)
+            double LoweredFrom(List<List<Vec2>> rampBase, List<Vec2> rampDirs, Vec2 p, double rise)
             {
                 double d = RoadNetwork.BikeRampLength;
                 for (int k = 0; k < rampBase.Count; k++)
@@ -617,6 +615,8 @@ namespace SiteDesignPro.Core.Roads
 
                 return z + (profiles != null ? RoadLevels.Height(profiles, p) : 0) + (rise * Math.Min(1, d / RoadNetwork.BikeRampLength));
             }
+
+            double Lowered(Vec2 p, double rise) => LoweredFrom(res.BikeRampBase, res.BikeRampDirections, p, rise);
 
             foreach (RoadRegion region in res.BikeRamps)
             {
@@ -629,6 +629,22 @@ namespace SiteDesignPro.Core.Roads
                 Add(LevelTypes[RoadLevel.Kerb].Type, "Spušteni ivičnjak uz biciklističku stazu", new PolygonGeometry(ToRing(region.Outer, z), region.Holes.Select(h => ToRing(h, z)).ToList()));
                 list[list.Count - 1].Parameters["topOffset"] = ParamValue.Of(0.0);
                 list[list.Count - 1].Custom["triangles"] = ParamValue.Of(RoadLevels.Encode(RoadLevels.Drape(region, p => Lowered(p, kerbRise))));
+            }
+
+            // the sidewalk beside a driveway slopes down to the carriageway in the opening (an accessible ramp)
+            double walkRise = catalog.FindType(LevelTypes[RoadLevel.Sidewalk].Type)?.CreateDefaultParameters().Number("topOffset", 0.15) ?? 0.15;
+            foreach (RoadRegion region in res.WalkRamps)
+            {
+                Add(LevelTypes[RoadLevel.Sidewalk].Type, "Spušteni trotoar uz kolni prilaz (rampa za invalide)", new PolygonGeometry(ToRing(region.Outer, z), region.Holes.Select(h => ToRing(h, z)).ToList()));
+                list[list.Count - 1].Parameters["topOffset"] = ParamValue.Of(0.0);
+                list[list.Count - 1].Custom["triangles"] = ParamValue.Of(RoadLevels.Encode(RoadLevels.Drape(region, p => LoweredFrom(res.WalkRampBase, res.WalkRampDirections, p, walkRise))));
+            }
+
+            foreach (RoadRegion region in res.WalkKerbRamps)
+            {
+                Add(LevelTypes[RoadLevel.Kerb].Type, "Spušteni ivičnjak uz kolni prilaz", new PolygonGeometry(ToRing(region.Outer, z), region.Holes.Select(h => ToRing(h, z)).ToList()));
+                list[list.Count - 1].Parameters["topOffset"] = ParamValue.Of(0.0);
+                list[list.Count - 1].Custom["triangles"] = ParamValue.Of(RoadLevels.Encode(RoadLevels.Drape(region, p => LoweredFrom(res.WalkRampBase, res.WalkRampDirections, p, kerbRise))));
             }
 
             // cycle strips beside the pedestrian crossings (blue, a little above the carriageway)

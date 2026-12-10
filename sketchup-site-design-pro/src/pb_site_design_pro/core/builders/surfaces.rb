@@ -15,7 +15,8 @@ module ProjektniBiro
 
         private
 
-        # Road surfaces with elevation marks come as triangles following the road profile ("x,y,z;x,y,z;x,y,z|...").
+        # Road surfaces with elevation marks come as faces following the road profile ("x,y,z;x,y,z;x,y,z|..."):
+        # triangles where the surface bends, one polygon for each flat or evenly sloped part.
         def draped?(e)
           t = e.custom['triangles']
           t.is_a?(String) && !t.empty?
@@ -29,7 +30,7 @@ module ProjektniBiro
               [x, y, z + top]
             end
           end
-          polys.select! { |t| t.length == 3 }
+          polys.select! { |t| t.length >= 3 }
           return if polys.empty?
 
           # triangles of one curved or sloped surface: the edges between them are softened, corners stay sharp
@@ -40,24 +41,25 @@ module ProjektniBiro
 
         public
 
-        # A closed body from the top triangles of a surface: the top (facing up), the bottom the thickness lower
-        # (facing down) and vertical sides along the outline (edges used by one triangle only), facing out. So a
-        # kerb or sidewalk on a sloped street has its sides like a flat one.
+        # A closed body from the top faces of a surface (triangles or polygons): the top (facing up), the bottom the
+        # thickness lower (facing down) and vertical sides along the outline (edges used by one face only), facing
+        # out. So a kerb or sidewalk on a sloped street has its sides like a flat one.
         def self.closed_body(tris, thickness)
           key = ->(p) { [(p[0] * 1e4).round, (p[1] * 1e4).round] }
           up = tris.map do |t|
-            n = (t[1][0] - t[0][0]) * (t[2][1] - t[0][1]) - (t[1][1] - t[0][1]) * (t[2][0] - t[0][0])
-            n.negative? ? [t[0], t[2], t[1]] : t
+            n = 0.0
+            t.each_with_index { |p, i| q = t[(i + 1) % t.length]; n += (p[0] * q[1]) - (q[0] * p[1]) }
+            n.negative? ? t.reverse : t
           end
           count = Hash.new(0)
-          up.each { |t| 3.times { |i| count[[key.call(t[i]), key.call(t[(i + 1) % 3])].sort] += 1 } }
+          up.each { |t| t.length.times { |i| count[[key.call(t[i]), key.call(t[(i + 1) % t.length])].sort] += 1 } }
           down = ->(p) { [p[0], p[1], p[2] - thickness] }
           out = up.dup
           up.each do |t|
-            out << [down.call(t[0]), down.call(t[2]), down.call(t[1])]
-            3.times do |i|
+            out << t.reverse.map { |p| down.call(p) }
+            t.length.times do |i|
               a = t[i]
-              b = t[(i + 1) % 3]
+              b = t[(i + 1) % t.length]
               next unless count[[key.call(a), key.call(b)].sort] == 1
 
               # a -> b runs counter-clockwise around the top, so the outside is on its right

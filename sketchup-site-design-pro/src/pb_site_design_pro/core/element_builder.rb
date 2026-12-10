@@ -71,14 +71,10 @@ module ProjektniBiro
 
       def build_draped(element, canvas, ctx, attributes)
         polys = element.custom['triangles'].split('|').map { |tri| tri.split(';').map { |p| p.split(',').map(&:to_f) } }
-        polys.select! { |t| t.length == 3 && t.all? { |p| p.length == 3 } }
+        polys.select! { |t| t.length >= 3 && t.all? { |p| p.length == 3 } }
         return nil if polys.empty?
 
-        # paint lies on the road: every triangle faces up
-        polys.map! do |t|
-          n = ((t[1][0] - t[0][0]) * (t[2][1] - t[0][1])) - ((t[1][1] - t[0][1]) * (t[2][0] - t[0][0]))
-          n.negative? ? [t[0], t[2], t[1]] : t
-        end
+        # paint lies on the road: every face faces up (closed_body turns them)
 
         # paint 5 mm thick: the triangles are its top, 5 mm above the road; the body reaches 1 mm into the road, so
         # its bottom never lies in the plane of the road surface (no flickering)

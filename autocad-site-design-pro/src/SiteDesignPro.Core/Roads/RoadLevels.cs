@@ -481,53 +481,361 @@ namespace SiteDesignPro.Core.Roads
         /// </summary>
         public static List<Vec3[]> Drape(RoadRegion region, IReadOnlyList<RoadProfile> profiles) => Drape(region, p => Height(profiles, p));
 
-        /// <summary>Triangles of a region (outline every 0,5 m and a 1 m grid inside) at the heights of a function.</summary>
+        /// <summary>The surface of a road may differ from its profile by at most this much (3 mm).</summary>
+        public const double DrapeTolerance = 0.003;
+
+        /// <summary>Points closer to the plane of a face than this lie in it (the faces join into one).</summary>
+        public const double PlaneTolerance = 1e-6;
+
+        /// <summary>
+        /// Faces of a region at the heights of a function, as few as the heights allow: the outline keeps only the
+        /// points where the height or the shape bends, points of a 1 m grid inside are added only where the surface
+        /// would otherwise be more than <see cref="DrapeTolerance"/> off, and triangles in one plane are joined into
+        /// one face (a polygon). A flat or evenly sloped stretch is one clean face; only where the road really bends
+        /// (an arc, a vertical curve) the surface is made of triangles.
+        /// </summary>
         public static List<Vec3[]> Drape(RoadRegion region, Func<Vec2, double> height)
         {
             var rings = new List<PathD> { Densify(region.Outer) };
             rings.AddRange(region.Holes.Select(Densify));
             var area = new PathsD(rings);
 
-            // points: the outline every 0,5 m and a 1 × 1 m grid inside; the outline constrains the triangles
+            // the outline: only the points needed for its shape and heights
             var points = new List<Vec3>();
             var constraints = new List<IReadOnlyList<Vec3>>();
             foreach (PathD ring in rings)
             {
-                var c = ring.Select(q => new Vec3(q.x, q.y, 0)).ToList();
+                List<Vec3> c = Simplify(ring.Select(q => new Vec3(q.x, q.y, height(new Vec2(q.x, q.y)))).ToList(), DrapeTolerance);
+                if (c.Count < 3)
+                {
+                    continue;
+                }
+
                 points.AddRange(c);
                 c.Add(c[0]);
                 constraints.Add(c);
             }
 
+            // candidate points inside: a 1 × 1 m grid, used only where needed
             RectD box = Clipper.GetBounds(area);
             double g = InnerGridSpacing;
-            for (double x = Math.Ceiling(box.left / g) * g; x < box.right; x += g)
+            long ix0 = (long)Math.Ceiling(box.left / g), iy0 = (long)Math.Ceiling(box.top / g);
+            var candidates = new Dictionary<(long, long), double>();
+            for (long ix = ix0; ix * g < box.right; ix++)
             {
-                for (double y = Math.Ceiling(box.top / g) * g; y < box.bottom; y += g)
+                for (long iy = iy0; iy * g < box.bottom; iy++)
                 {
-                    var q = new PointD(x, y);
+                    var q = new PointD(ix * g, iy * g);
                     if (Inside(q, area, g * 0.3))
                     {
-                        points.Add(new Vec3(x, y, 0));
+                        candidates[(ix, iy)] = height(new Vec2(q.x, q.y));
                     }
                 }
             }
 
-            var list = new List<Vec3[]>();
             Terrain.Triangulation tin = Terrain.Triangulation.Build(points, constraints);
+            List<(int A, int B, int C)> inside = InsideTriangles(tin, area);
+            for (int round = 0; round < 200 && candidates.Count > 0; round++)
+            {
+                // the point of each triangle farthest from its plane, when it is too far
+                var added = new List<(long, long)>();
+                foreach ((int a, int b, int c) in inside)
+                {
+                    Vec3 pa = tin.Vertices[a], pb = tin.Vertices[b], pc = tin.Vertices[c];
+                    double d = ((pb.X - pa.X) * (pc.Y - pa.Y)) - ((pc.X - pa.X) * (pb.Y - pa.Y));
+                    if (Math.Abs(d) < 1e-12)
+                    {
+                        continue;
+                    }
+
+                    double worst = DrapeTolerance;
+                    (long, long)? pick = null;
+                    long x0 = (long)Math.Ceiling(Math.Min(pa.X, Math.Min(pb.X, pc.X)) / g), x1 = (long)Math.Floor(Math.Max(pa.X, Math.Max(pb.X, pc.X)) / g);
+                    long y0 = (long)Math.Ceiling(Math.Min(pa.Y, Math.Min(pb.Y, pc.Y)) / g), y1 = (long)Math.Floor(Math.Max(pa.Y, Math.Max(pb.Y, pc.Y)) / g);
+                    for (long ix = x0; ix <= x1; ix++)
+                    {
+                        for (long iy = y0; iy <= y1; iy++)
+                        {
+                            if (!candidates.TryGetValue((ix, iy), out double h))
+                            {
+                                continue;
+                            }
+
+                            double x = ix * g, y = iy * g;
+                            double u = (((x - pa.X) * (pc.Y - pa.Y)) - ((pc.X - pa.X) * (y - pa.Y))) / d;
+                            double v = (((pb.X - pa.X) * (y - pa.Y)) - ((x - pa.X) * (pb.Y - pa.Y))) / d;
+                            if (u < -1e-9 || v < -1e-9 || u + v > 1 + 1e-9)
+                            {
+                                continue;
+                            }
+
+                            double off = Math.Abs(h - (pa.Z + (u * (pb.Z - pa.Z)) + (v * (pc.Z - pa.Z))));
+                            if (off > worst)
+                            {
+                                worst = off;
+                                pick = (ix, iy);
+                            }
+                        }
+                    }
+
+                    if (pick.HasValue)
+                    {
+                        added.Add(pick.Value);
+                    }
+                }
+
+                if (added.Count == 0)
+                {
+                    break;
+                }
+
+                foreach ((long ix, long iy) in added.Distinct())
+                {
+                    points.Add(new Vec3(ix * g, iy * g, candidates[(ix, iy)]));
+                    candidates.Remove((ix, iy));
+                }
+
+                tin = Terrain.Triangulation.Build(points, constraints);
+                inside = InsideTriangles(tin, area);
+            }
+
+            // every corner exactly at the height of the function (also points the triangulation added itself)
+            List<Vec3> verts = tin.Vertices.Select(v => new Vec3(v.X, v.Y, height(new Vec2(v.X, v.Y)))).ToList();
+            return JoinPlanar(verts, inside);
+        }
+
+        private static List<(int A, int B, int C)> InsideTriangles(Terrain.Triangulation tin, PathsD area)
+        {
+            var list = new List<(int A, int B, int C)>();
             foreach ((int a, int b, int c) in tin.Triangles)
             {
                 Vec3 pa = tin.Vertices[a], pb = tin.Vertices[b], pc = tin.Vertices[c];
                 var centroid = new PointD((pa.X + pb.X + pc.X) / 3, (pa.Y + pb.Y + pc.Y) / 3);
-                if (!Inside(centroid, area, 0))
+                if (Inside(centroid, area, 0))
                 {
-                    continue; // outside the surface or in a hole
+                    list.Add((a, b, c));
                 }
-
-                list.Add(new[] { pa, pb, pc }.Select(v => new Vec3(v.X, v.Y, height(new Vec2(v.X, v.Y)))).ToArray());
             }
 
             return list;
+        }
+
+        /// <summary>
+        /// A closed ring of points with only those kept that are more than <paramref name="tolerance"/> (in plan or
+        /// in height) off the straight line between the kept ones (Douglas–Peucker in 3D).
+        /// </summary>
+        public static List<Vec3> Simplify(List<Vec3> ring, double tolerance)
+        {
+            if (ring.Count <= 3)
+            {
+                return ring.ToList();
+            }
+
+            // two anchors: the first point and the one farthest from it
+            int far = 0;
+            double best = -1;
+            for (int i = 1; i < ring.Count; i++)
+            {
+                double d = (ring[i] - ring[0]).Length;
+                if (d > best)
+                {
+                    best = d;
+                    far = i;
+                }
+            }
+
+            var keep = new bool[ring.Count];
+            keep[0] = keep[far] = true;
+            void Run(int from, int to)
+            {
+                // points from+1 .. to-1 (indices modulo the count) against the segment from–to
+                int n = ring.Count;
+                Vec3 a = ring[from % n], b = ring[to % n];
+                double worst = tolerance;
+                int pick = -1;
+                for (int k = from + 1; k < to; k++)
+                {
+                    double d = SegmentDistance(ring[k % n], a, b);
+                    if (d > worst)
+                    {
+                        worst = d;
+                        pick = k;
+                    }
+                }
+
+                if (pick >= 0)
+                {
+                    keep[pick % n] = true;
+                    Run(from, pick);
+                    Run(pick, to);
+                }
+            }
+
+            Run(0, far);
+            Run(far, ring.Count);
+            var list = new List<Vec3>();
+            for (int i = 0; i < ring.Count; i++)
+            {
+                if (keep[i])
+                {
+                    list.Add(ring[i]);
+                }
+            }
+
+            return list.Count >= 3 ? list : ring.ToList();
+        }
+
+        private static double SegmentDistance(Vec3 p, Vec3 a, Vec3 b)
+        {
+            Vec3 ab = b - a;
+            double l2 = (ab.X * ab.X) + (ab.Y * ab.Y) + (ab.Z * ab.Z);
+            double t = l2 < 1e-18 ? 0 : Math.Max(0, Math.Min(1, (((p.X - a.X) * ab.X) + ((p.Y - a.Y) * ab.Y) + ((p.Z - a.Z) * ab.Z)) / l2));
+            return (p - (a + (ab * t))).Length;
+        }
+
+        /// <summary>
+        /// Triangles (counter-clockwise in plan) joined into faces: neighbours in one plane (within
+        /// <see cref="PlaneTolerance"/>) become one polygon. A group whose outline is not one simple loop (it would
+        /// have a hole, or touches itself at a corner) stays as triangles.
+        /// </summary>
+        public static List<Vec3[]> JoinPlanar(List<Vec3> verts, List<(int A, int B, int C)> tris)
+        {
+            var result = new List<Vec3[]>();
+            var byEdge = new Dictionary<(int, int), int>();
+            for (int i = 0; i < tris.Count; i++)
+            {
+                (int a, int b, int c) = tris[i];
+                byEdge[(a, b)] = i;
+                byEdge[(b, c)] = i;
+                byEdge[(c, a)] = i;
+            }
+
+            var group = new int[tris.Count];
+            for (int i = 0; i < group.Length; i++)
+            {
+                group[i] = -1;
+            }
+
+            int groups = 0;
+            for (int seed = 0; seed < tris.Count; seed++)
+            {
+                if (group[seed] >= 0)
+                {
+                    continue;
+                }
+
+                // the plane of the first triangle: z = z0 + gx (x - x0) + gy (y - y0)
+                (int sa, int sb, int sc) = tris[seed];
+                Vec3 p0 = verts[sa], p1 = verts[sb], p2 = verts[sc];
+                double det = ((p1.X - p0.X) * (p2.Y - p0.Y)) - ((p2.X - p0.X) * (p1.Y - p0.Y));
+                int id = groups++;
+                group[seed] = id;
+                if (Math.Abs(det) < 1e-12)
+                {
+                    continue;
+                }
+
+                double gx = (((p1.Z - p0.Z) * (p2.Y - p0.Y)) - ((p2.Z - p0.Z) * (p1.Y - p0.Y))) / det;
+                double gy = (((p1.X - p0.X) * (p2.Z - p0.Z)) - ((p2.X - p0.X) * (p1.Z - p0.Z))) / det;
+                bool InPlane(int v) => Math.Abs(verts[v].Z - (p0.Z + (gx * (verts[v].X - p0.X)) + (gy * (verts[v].Y - p0.Y)))) <= PlaneTolerance;
+
+                var queue = new Queue<int>();
+                queue.Enqueue(seed);
+                while (queue.Count > 0)
+                {
+                    (int a, int b, int c) = tris[queue.Dequeue()];
+                    foreach ((int u, int v) in new[] { (a, b), (b, c), (c, a) })
+                    {
+                        if (byEdge.TryGetValue((v, u), out int n) && group[n] < 0)
+                        {
+                            (int na, int nb, int nc) = tris[n];
+                            if (InPlane(na) && InPlane(nb) && InPlane(nc))
+                            {
+                                group[n] = id;
+                                queue.Enqueue(n);
+                            }
+                        }
+                    }
+                }
+            }
+
+            var members = new List<int>[groups];
+            for (int i = 0; i < tris.Count; i++)
+            {
+                (members[group[i]] ??= new List<int>()).Add(i);
+            }
+
+            foreach (List<int> m in members)
+            {
+                if (m.Count == 1)
+                {
+                    (int a, int b, int c) = tris[m[0]];
+                    result.Add(new[] { verts[a], verts[b], verts[c] });
+                    continue;
+                }
+
+                // the outline: edges of the group whose reverse is not in the group
+                var mine = new HashSet<(int, int)>();
+                foreach (int t in m)
+                {
+                    (int a, int b, int c) = tris[t];
+                    mine.Add((a, b));
+                    mine.Add((b, c));
+                    mine.Add((c, a));
+                }
+
+                var next = new Dictionary<int, int>();
+                bool simple = true;
+                foreach ((int u, int v) in mine)
+                {
+                    if (!mine.Contains((v, u)))
+                    {
+                        if (next.ContainsKey(u))
+                        {
+                            simple = false;
+                            break;
+                        }
+
+                        next[u] = v;
+                    }
+                }
+
+                var loop = new List<int>();
+                if (simple && next.Count >= 3)
+                {
+                    int start = next.Keys.First(), cur = start;
+                    do
+                    {
+                        loop.Add(cur);
+                        if (!next.TryGetValue(cur, out cur) || loop.Count > next.Count)
+                        {
+                            simple = false;
+                            break;
+                        }
+                    }
+                    while (cur != start);
+                    simple = simple && loop.Count == next.Count;
+                }
+                else
+                {
+                    simple = false;
+                }
+
+                if (simple)
+                {
+                    result.Add(loop.Select(v => verts[v]).ToArray());
+                }
+                else
+                {
+                    foreach (int t in m)
+                    {
+                        (int a, int b, int c) = tris[t];
+                        result.Add(new[] { verts[a], verts[b], verts[c] });
+                    }
+                }
+            }
+
+            return result;
         }
 
         /// <summary>Inside the area (even-odd over its rings) and at least <paramref name="margin"/> from its edges.</summary>
@@ -564,7 +872,8 @@ namespace SiteDesignPro.Core.Roads
         /// <summary>Triangles as text for the package (x,y,z;x,y,z;x,y,z|...) in invariant culture.</summary>
         public static string Encode(IEnumerable<Vec3[]> triangles)
         {
-            string N(double v) => v.ToString("0.####", CultureInfo.InvariantCulture);
+            // micrometres: the corners of a joined face stay in its plane (SketchUp draws a face only from points in one plane)
+            string N(double v) => v.ToString("0.######", CultureInfo.InvariantCulture);
             return string.Join("|", triangles.Select(t => string.Join(";", t.Select(p => N(p.X) + "," + N(p.Y) + "," + N(p.Z)))));
         }
 

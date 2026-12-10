@@ -146,7 +146,12 @@ module ProjektniBiro
       # times faster than face by face: each polygon keeps its point order (its normal) and every edge stays hard,
       # so each triangle is a face of its own that Push/Pull works on.
       def add_polygon_mesh(ents, polygons)
-        pm = Geom::PolygonMesh.new(polygons.length * 3, polygons.length)
+        # joined faces (a flat or evenly sloped part as one polygon) are drawn as faces of their own
+        large, polygons = polygons.partition { |poly| poly.length > 3 && Mesh.planar?(poly, PLANAR_TOL) }
+        large.each { |poly| add_polygon(ents, poly, false) }
+        return hide_coplanar(ents) if polygons.empty?
+
+        pm = Geom::PolygonMesh.new(polygons.length * 3, [polygons.length, 1].max)
         added = 0
         polygons.each do |poly|
           begin

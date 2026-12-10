@@ -332,6 +332,20 @@ class TestBuilders < Minitest::Test
     assert_equal 2 + 2 + 4, mesh.polygons.length        # top, bottom and four sides
   end
 
+  # A flat or evenly sloped part comes as one polygon (a clean face), next to triangles where the surface bends;
+  # the body is closed all the same, a polygon given clockwise is turned up.
+  def test_draped_surface_with_a_joined_face_is_a_closed_body
+    faces = '0,0,0.5;4,0,0.7;4,2,0.7;2,2,0.6;0,2,0.5|4,0,0.7;5,1,0.8;4,2,0.7'
+    canvas, = build_one('road.street_kerb', custom: { 'triangles' => faces })
+    mesh = canvas.find_all { |n| n.kind == :mesh }.first
+    assert_nil canvas.send(:mesh_manifold_error, mesh.polygons)
+    assert_equal 2 + 2 + 6, mesh.polygons.length # top (polygon, triangle), bottom, six sides
+    assert(mesh.polygons.any? { |p| p.length == 5 })
+    clockwise = '0,2,0.5;2,2,0.6;4,2,0.7;4,0,0.7;0,0,0.5'
+    canvas, = build_one('road.street_kerb', custom: { 'triangles' => clockwise })
+    assert_nil canvas.send(:mesh_manifold_error, canvas.find_all { |n| n.kind == :mesh }.first.polygons)
+  end
+
   def test_open_surface_keeps_its_triangles
     tris = '0,0,0;1,0,0;1,1,0'
     canvas, = build_one('road.garage_ramp_surface', custom: { 'triangles' => tris, 'openSurface' => true })

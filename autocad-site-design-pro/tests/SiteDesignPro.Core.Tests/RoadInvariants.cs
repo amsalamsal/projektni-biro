@@ -190,10 +190,29 @@ namespace SiteDesignPro.Core.Tests
                     foreach (string tri in text.Split(new[] { '|' }, StringSplitOptions.RemoveEmptyEntries))
                     {
                         string[] pts = tri.Split(';');
-                        if (pts.Length != 3)
+                        if (pts.Length < 3)
                         {
-                            issues.Add("3D " + e.TypeId + " triangle with " + pts.Length + " points");
+                            issues.Add("3D " + e.TypeId + " face with " + pts.Length + " points");
                             break;
+                        }
+
+                        if (pts.Length > 3)
+                        {
+                            // a joined face: all its corners in one plane, or SketchUp cannot draw it
+                            Vec3[] c = pts.Select(q => q.Split(',').Select(x => double.Parse(x, CultureInfo.InvariantCulture)).ToArray()).Select(a => new Vec3(a[0], a[1], a[2])).ToArray();
+                            Vec3 n = Vec3.Zero;
+                            for (int i = 0; i < c.Length; i++)
+                            {
+                                Vec3 u = c[i], w = c[(i + 1) % c.Length];
+                                n = n + new Vec3((u.Y - w.Y) * (u.Z + w.Z), (u.Z - w.Z) * (u.X + w.X), (u.X - w.X) * (u.Y + w.Y));
+                            }
+
+                            double len = n.Length;
+                            if (len > 1e-9 && c.Any(q => Math.Abs((((q - c[0]).X * n.X) + ((q - c[0]).Y * n.Y) + ((q - c[0]).Z * n.Z)) / len) > 2e-5))
+                            {
+                                issues.Add("3D " + e.TypeId + " face with " + c.Length + " corners not in one plane");
+                                break;
+                            }
                         }
 
                         double[] z = pts.Select(q => double.Parse(q.Split(',')[2], CultureInfo.InvariantCulture)).ToArray();

@@ -509,6 +509,54 @@ namespace SiteDesignPro.Core.Tests
         }
 
         [Fact]
+        public void Surfaces_AnEvenSlopeIsOneCleanFace_ABendOnlyAsManyTrianglesAsNeeded()
+        {
+            ElementType mt = Cat.RequireType(RoadElements.LevelMarkType);
+            SiteElement Mark(double x, double v)
+            {
+                var e = new SiteElement(Guid.NewGuid().ToString(), RoadElements.LevelMarkType, new PointGeometry(new Vec3(x, 0, 0), 0)) { Parameters = mt.CreateDefaultParameters() };
+                e.Parameters["level"] = ParamValue.Of(v);
+                return e;
+            }
+
+            static List<Vec3[]> Faces(SiteElement e) => e.Custom["triangles"].AsText()!.Split('|')
+                .Select(f => f.Split(';').Select(v => v.Split(',').Select(x => double.Parse(x, System.Globalization.CultureInfo.InvariantCulture)).ToArray()).Select(a => new Vec3(a[0], a[1], a[2])).ToArray()).ToList();
+
+            // a straight street rising evenly by 2 m over 100 m: every surface one face in its plane
+            SiteElement street = Path(RoadElements.StreetType, 0, 0, 100, 0);
+            List<SiteElement> built = RoadElements.Derived(new List<SiteElement> { street, Mark(0, 0), Mark(100, 2.0) }, Cat);
+            foreach (SiteElement e in built.Where(x => (x.TypeId == "road.carriageway" || x.TypeId == "road.sidewalk") && x.Custom.Contains("triangles")))
+            {
+                List<Vec3[]> faces = Faces(e);
+                Assert.True(faces.Count <= 2, e.TypeId + ": " + faces.Count + " faces");
+                Assert.All(faces.SelectMany(f => f), p => Assert.InRange(p.Z - (p.X * 0.02), -1e-5, 1e-5));
+            }
+
+            // with a vertical curve (R 500 m at the break) the curve is made of triangles, the even parts stay single faces
+            SiteElement curved = Path(RoadElements.StreetType, 0, 0, 100, 0, ("verticalRadius", ParamValue.Of(500.0)));
+            List<SiteElement> b2 = RoadElements.Derived(new List<SiteElement> { curved, Mark(0, 0), Mark(50, 2.0), Mark(100, 2.0) }, Cat);
+            SiteElement carriageway = b2.First(x => x.TypeId == "road.carriageway" && x.Custom.Contains("triangles"));
+            List<Vec3[]> cf = Faces(carriageway);
+            Assert.Contains(cf, f => f.Length > 3);
+            Assert.True(cf.Count < 200, cf.Count + " faces");
+            RoadProfile prof = RoadElements.Profiles(new List<SiteElement> { curved, Mark(0, 0), Mark(50, 2.0), Mark(100, 2.0) }, Cat).Single();
+            Assert.All(cf.SelectMany(f => f), p => Assert.InRange(p.Z - prof.At(p.X), -1e-5, 1e-5));
+
+            // inside every triangle the surface is within 3 mm of the profile
+            foreach (Vec3[] f in cf.Where(f => f.Length == 3))
+            {
+                for (double u = 0.1; u < 0.9; u += 0.2)
+                {
+                    for (double v = 0.1; u + v < 0.95; v += 0.2)
+                    {
+                        Vec3 q = f[0] + ((f[1] - f[0]) * u) + ((f[2] - f[0]) * v);
+                        Assert.InRange(q.Z - prof.At(q.X), -0.006, 0.006);
+                    }
+                }
+            }
+        }
+
+        [Fact]
         public void VerticalCurves_WhereOneRoadGoesOnAsAnother_AreTheSameAsOnOneRoad()
         {
             ElementType mt = Cat.RequireType(RoadElements.LevelMarkType);
@@ -677,6 +725,31 @@ namespace SiteDesignPro.Core.Tests
             List<double> zs = lowered.SelectMany(e => e.Custom["triangles"].AsText().Split('|')).SelectMany(t => t.Split(';')).Select(q => double.Parse(q.Split(',')[2], System.Globalization.CultureInfo.InvariantCulture)).ToList();
             Assert.Equal(0.0, zs.Min(), 3);
             Assert.Equal(0.15, zs.Max(), 3);
+            Assert.Contains(derived, e => e.TypeId == "road.street_kerb" && e.Name.Contains("Spušteni"));
+        }
+
+        [Fact]
+        public void GarageRampAtASidewalk_TheSidewalkSlopesDownToTheCarriagewayOnBothSides()
+        {
+            SiteElement street = Path(RoadElements.StreetType, -40, 0, 40, 0);
+            ElementType rt = Cat.RequireType(GarageRamp.Type);
+            var ramp = new SiteElement(Guid.NewGuid().ToString(), GarageRamp.Type, new PathGeometry(new Ring(new List<Vec3> { new Vec3(0, 5.5, 0), new Vec3(0, 25, 0) }), false))
+            { Parameters = rt.CreateDefaultParameters(), Label = "GR-001" };
+            ramp.Parameters["kind"] = ParamValue.Of("straight");
+            ramp.Parameters["direction"] = ParamValue.Of("one_way");
+            ramp.Parameters["startLevel"] = ParamValue.Of(0.0);
+            ramp.Parameters["endLevel"] = ParamValue.Of(-3.0);
+
+            List<SiteElement> derived = RoadElements.Derived(new List<SiteElement> { street, ramp }, Cat);
+            List<SiteElement> lowered = derived.Where(e => e.TypeId == "road.sidewalk" && e.Name.Contains("Spušteni")).ToList();
+            Assert.True(lowered.Count >= 2, "lowered sidewalk on both sides: " + lowered.Count);
+            Assert.All(lowered, e => Assert.Equal(0.0, e.Parameters.Number("topOffset", 1), 6));
+            List<Vec3> pts = lowered.SelectMany(e => e.Custom["triangles"].AsText().Split('|')).SelectMany(t => t.Split(';'))
+                .Select(q => q.Split(',').Select(x => double.Parse(x, System.Globalization.CultureInfo.InvariantCulture)).ToArray()).Select(a => new Vec3(a[0], a[1], a[2])).ToList();
+            Assert.Equal(0.0, pts.Min(q => q.Z), 3);  // at the carriageway in the opening
+            Assert.Equal(0.15, pts.Max(q => q.Z), 3); // up to the sidewalk
+            Assert.True(pts.Where(q => q.X < 0).Any() && pts.Where(q => q.X > 0).Any());
+
             Assert.Contains(derived, e => e.TypeId == "road.street_kerb" && e.Name.Contains("Spušteni"));
         }
 

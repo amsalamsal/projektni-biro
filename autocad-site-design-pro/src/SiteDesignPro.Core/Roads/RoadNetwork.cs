@@ -195,6 +195,21 @@ namespace SiteDesignPro.Core.Roads
         /// </summary>
         public List<Vec2> BikeRampDirections { get; } = new List<Vec2>();
 
+        /// <summary>
+        /// The sidewalk beside a driveway: it slopes down from its height to the carriageway in the opening over
+        /// <see cref="RoadNetwork.BikeRampLength"/> on both sides (an accessible ramp), instead of ending with a step.
+        /// </summary>
+        public List<RoadRegion> WalkRamps { get; } = new List<RoadRegion>();
+
+        /// <summary>The kerb beside <see cref="WalkRamps"/>, lowered with them.</summary>
+        public List<RoadRegion> WalkKerbRamps { get; } = new List<RoadRegion>();
+
+        /// <summary>The parts of the sidewalk taken by the driveways (the slopes of <see cref="WalkRamps"/> rise away from them).</summary>
+        public List<List<Vec2>> WalkRampBase { get; } = new List<List<Vec2>>();
+
+        /// <summary>Direction of the road at each part of <see cref="WalkRampBase"/> (same order).</summary>
+        public List<Vec2> WalkRampDirections { get; } = new List<Vec2>();
+
         /// <summary>The rounded junction corners added to the road surface (metres), for checks.</summary>
         public List<List<Vec2>> Fillets { get; } = new List<List<Vec2>>();
 
@@ -437,6 +452,7 @@ namespace SiteDesignPro.Core.Roads
             // driveways (garage ramps that start at a road): the kerb, bike lane, sidewalk and edging are opened over the
             // width of the driveway and the carriageway runs through the opening up to the ramp
             PathsD bikeBefore = bike;
+            PathsD walkBefore = walk;
             var cuts = new PathsD();
             var onRamps = new PathsD();
             foreach (RoadDriveway dw in driveways ?? Enumerable.Empty<RoadDriveway>())
@@ -592,6 +608,52 @@ namespace SiteDesignPro.Core.Roads
 
                     result.BikeRampBase.AddRange(bases);
                     result.BikeRampDirections.AddRange(baseDirs);
+                }
+            }
+
+            // where a driveway opens the sidewalk, the sidewalk does not end with a step: on both sides it slopes down
+            // to the carriageway in the opening over 2 m (7,5 %, an accessible ramp), the kerb beside it with it
+            if (cuts.Count > 0 && walkBefore.Count > 0)
+            {
+                PathsD cutArea = Union(cuts);
+                PathsD across = Clipper.Intersect(walkBefore, cutArea, FillRule.NonZero, Precision);
+                if (onRamps.Count > 0)
+                {
+                    across = Clipper.Difference(across, Union(onRamps), FillRule.NonZero, Precision);
+                }
+
+                across = new PathsD(across.Where(x => Math.Abs(Clipper.Area(x)) > 0.05));
+                var reachWalk = new PathsD();
+                var reachKerb = new PathsD();
+                foreach (PathD piece in across)
+                {
+                    Vec2 c = new Vec2(piece.Average(v => v.x), piece.Average(v => v.y));
+                    Vec2 dir = LaneDirection(roads, c);
+                    var side = new Vec2(-dir.Y, dir.X);
+                    double t0 = piece.Min(v => (v.x * dir.X) + (v.y * dir.Y)), t1 = piece.Max(v => (v.x * dir.X) + (v.y * dir.Y));
+                    double w0 = piece.Min(v => (v.x * side.X) + (v.y * side.Y)), w1 = piece.Max(v => (v.x * side.X) + (v.y * side.Y));
+                    PathD Box(double ta, double tb, double wa, double wb) => Positive(new[]
+                    {
+                        (dir * ta) + (side * wa), (dir * tb) + (side * wa), (dir * tb) + (side * wb), (dir * ta) + (side * wb),
+                    });
+                    reachWalk.Add(Box(t0 - BikeRampLength, t1 + BikeRampLength, w0 - 0.05, w1 + 0.05));
+                    reachKerb.Add(Box(t0 - BikeRampLength, t1 + BikeRampLength, w0 - BikeRampLength, w1 + BikeRampLength));
+                    result.WalkRampBase.Add(piece.Select(v => new Vec2(v.x, v.y) + origin).ToList());
+                    result.WalkRampDirections.Add(dir);
+                }
+
+                if (across.Count > 0)
+                {
+                    reachWalk = Union(reachWalk);
+                    reachKerb = Union(reachKerb);
+                    PathsD slopeWalk = Clipper.Intersect(walk, reachWalk, FillRule.NonZero, Precision);
+                    PathsD slopeKerb = Clipper.Intersect(kerb, reachKerb, FillRule.NonZero, Precision);
+                    walk = Clipper.Difference(walk, reachWalk, FillRule.NonZero, Precision);
+                    kerb = Clipper.Difference(kerb, reachKerb, FillRule.NonZero, Precision);
+
+                    // each slope a region of its own, so it is one plane in 3D
+                    result.WalkRamps.AddRange(Regions(Union(slopeWalk), origin).Where(r => r.Area > 0.05));
+                    result.WalkKerbRamps.AddRange(Regions(Union(slopeKerb), origin).Where(r => r.Area > 0.01));
                 }
             }
 
