@@ -2,6 +2,16 @@
 
 ## Neobjavljeno
 
+### Verzija 0.3.20 – Čiste plohe i spušteni trotoar uz garažnu rampu (10.12.)
+
+* **Novo:** gdje garažna rampa (kolni prilaz) presijeca trotoar, trotoar se više ne završava stepenicom od 15 cm:
+  s obje strane otvora spušta se na kolovoz preko 2 m (7,5 %, rampa za invalide), ivičnjak uz njega s njim – isto kao
+  biciklistička staza. U AutoCAD-u je spušteni dio šrafiran tamnije, kao rampe za invalide.
+* **Promijenjeno (3D):** površine kolovoza, trotoara, biciklističke staze i ivičnjaka više nisu mreža trouglova na
+  svakih 0,5–1 m. Svaki ravan ili jednoliko nagnut dio je **jedna čista ploha**; trouglovi ostaju samo tamo gdje se
+  površina stvarno savija (luk osovine, vertikalno zaobljenje), i to samo onoliko koliko treba da površina od nivelete
+  ne odstupa više od 3 mm.
+
 ### Verzija 0.3.19 – Širina garažne rampe do 8 m (3.12.)
 
 * **Promijenjeno:** u prozoru garažne rampe (AutoCAD i SketchUp) umjesto „Širina trake“ unosi se **Širina rampe** –
