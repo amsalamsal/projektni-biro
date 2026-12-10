@@ -637,7 +637,8 @@ namespace SiteDesignPro.Core.Roads
                         (dir * ta) + (side * wa), (dir * tb) + (side * wa), (dir * tb) + (side * wb), (dir * ta) + (side * wb),
                     });
                     reachWalk.Add(Box(t0 - BikeRampLength, t1 + BikeRampLength, w0 - 0.05, w1 + 0.05));
-                    reachKerb.Add(Box(t0 - BikeRampLength, t1 + BikeRampLength, w0 - BikeRampLength, w1 + BikeRampLength));
+                    // only the kerb right beside the sidewalk (a bike lane between them has its own slopes)
+                    reachKerb.Add(Box(t0 - BikeRampLength, t1 + BikeRampLength, w0 - KerbReach, w1 + KerbReach));
                     result.WalkRampBase.Add(piece.Select(v => new Vec2(v.x, v.y) + origin).ToList());
                     result.WalkRampDirections.Add(dir);
                 }
@@ -1144,6 +1145,9 @@ namespace SiteDesignPro.Core.Roads
 
         /// <summary>Length over which a bike lane slopes down to a driveway that crosses it.</summary>
         public const double BikeRampLength = 2.0;
+
+        /// <summary>How far beside a lowered sidewalk its kerb is looked for (the kerb is narrower).</summary>
+        private const double KerbReach = 0.5;
 
         /// <summary>
         /// How far behind the outer edge of a road a garage ramp may start and still be joined to it (a front yard):
