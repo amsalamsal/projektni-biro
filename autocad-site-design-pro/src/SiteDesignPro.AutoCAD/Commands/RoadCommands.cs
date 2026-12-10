@@ -837,6 +837,38 @@ namespace SiteDesignPro.AutoCAD.Commands
                 }
             }
 
+            // the sidewalk lowered beside a driveway (an accessible ramp down to the carriageway): darker than the
+            // sidewalk, like the kerb ramps; its kerb in kerb grey
+            foreach (RoadRegion region in res.WalkRamps)
+            {
+                try
+                {
+                    Hatch h = RegionHatch(region, k);
+                    Add(h, "rampa:trotoar", Color.FromRgb(42, 42, 42), 15);
+                    hatches.Add(h.ObjectId);
+                    Add(LoopPolyline(region.Outer, k), "rampa:rub", null, 0);
+                }
+                catch (Autodesk.AutoCAD.Runtime.Exception)
+                {
+                    failed++;
+                }
+            }
+
+            foreach (RoadRegion region in res.WalkKerbRamps)
+            {
+                try
+                {
+                    (byte r, byte g, byte b, int t) = Fill[RoadLevel.Kerb];
+                    Hatch h = RegionHatch(region, k);
+                    Add(h, "ivicnjak:spusteni", Color.FromRgb(r, g, b), t);
+                    hatches.Add(h.ObjectId);
+                }
+                catch (Autodesk.AutoCAD.Runtime.Exception)
+                {
+                    failed++;
+                }
+            }
+
             // cycle strips beside the pedestrian crossings: RAL 5010, 30 % transparent
             foreach (List<Vec2> strip in RoadElements.BikeStrips(elements, k))
             {

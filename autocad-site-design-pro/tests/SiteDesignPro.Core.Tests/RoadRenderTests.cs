@@ -598,7 +598,12 @@ namespace SiteDesignPro.Core.Tests
                 sb.Append("<path fill-rule='evenodd' stroke='#000' stroke-width='0.04' fill='#4a0c18' d='").Append(PathOf(r.Outer)).Append("'/>");
             }
 
-            foreach (RoadRegion r in res.KerbRamps)
+            foreach (RoadRegion r in res.WalkRamps)
+            {
+                sb.Append("<path fill-rule='evenodd' stroke='#000' stroke-width='0.02' fill='#4a90e2' d='").Append(PathOf(r.Outer)).Append("'/>");
+            }
+
+            foreach (RoadRegion r in res.KerbRamps.Concat(res.WalkKerbRamps))
             {
                 sb.Append("<path fill-rule='evenodd' stroke='#000' stroke-width='0.02' fill='#bbbbbb' d='").Append(PathOf(r.Outer)).Append("'/>");
             }

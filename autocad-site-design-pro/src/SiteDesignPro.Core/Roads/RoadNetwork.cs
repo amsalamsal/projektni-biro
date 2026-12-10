@@ -652,8 +652,8 @@ namespace SiteDesignPro.Core.Roads
                     kerb = Clipper.Difference(kerb, reachKerb, FillRule.NonZero, Precision);
 
                     // each slope a region of its own, so it is one plane in 3D
-                    result.WalkRamps.AddRange(Regions(Union(slopeWalk), origin).Where(r => r.Area > 0.05));
-                    result.WalkKerbRamps.AddRange(Regions(Union(slopeKerb), origin).Where(r => r.Area > 0.01));
+                    result.WalkRamps.AddRange(Regions(Union(slopeWalk), origin));
+                    result.WalkKerbRamps.AddRange(Regions(Union(slopeKerb), origin));
                 }
             }
 
