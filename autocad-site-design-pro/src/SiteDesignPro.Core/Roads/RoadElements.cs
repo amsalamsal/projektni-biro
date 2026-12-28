@@ -715,7 +715,6 @@ namespace SiteDesignPro.Core.Roads
             }
 
             // trees and street lights along the sidewalks, standing on the sidewalk
-            double walkTop = catalog.FindType(LevelTypes[RoadLevel.Sidewalk].Type)?.CreateDefaultParameters().Number("topOffset", 0.15) ?? 0.15;
             foreach (RoadFurniture f in res.Furniture)
             {
                 double h = z + (profiles != null ? RoadLevels.Height(profiles, f.Position) : 0) + walkTop;
