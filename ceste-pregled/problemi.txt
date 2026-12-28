@@ -1,0 +1,1 @@
+M_parking_okomito_rampa: sliver Kerb 0.116 m2 at 15,-8; sliver Kerb 0.116 m2 at 5.77,-8
