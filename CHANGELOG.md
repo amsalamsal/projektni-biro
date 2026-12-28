@@ -2,6 +2,20 @@
 
 ## Neobjavljeno
 
+### Verzija 0.3.21 – Parking uz ulicu, drvored i ulična rasvjeta (28.12.)
+
+* **Novo – parking uz kolovoz:** ulica dobija, za svaku stranu posebno, **paralelni** (mjesta 2,0 × 6,0 m) ili **okomiti**
+  parking (2,5 × 5,0 m). Kolovoz se proširuje za parking, ivičnjak i trotoar se pomjeraju van. Mjesta se crtaju sama:
+  linija uz trake i linije između mjesta, a izostavljaju se na raskrsnicama i 5 m prije njih, kod pješačkih prelaza
+  (5 m), rampi za invalide i kolnih prilaza/garažnih rampi. Ivičnjak uz parking mjesta je **spušten na 6 cm**.
+* **Novo – drvored i rasvjeta:** za svaku stranu ulice može se uključiti drvored (stablo u sredini trotoara, trotoar
+  najmanje 2,0 m, razmak npr. 10 m) i ulična rasvjeta (stub 0,5 m od ivičnjaka, krak prema kolovozu, razmak npr.
+  25 m). Stabla i stubovi se ne postavljaju na raskrsnicama, prelazima, rampama i prilazima, a stablo ne bliže od 3 m
+  od stuba. U AutoCAD-u se crtaju simbolima, u SketchUp-u modelima iz biblioteke (listopadno drvo, ulična svjetiljka),
+  i ulaze u predmjer.
+* Sve se bira u prozoru ulice (AutoCAD *SDPULICA*, SketchUp *Ulica*) ili kasnije u svojstvima ulice, i prati ulicu
+  pri svakoj izmjeni.
+
 ### Verzija 0.3.20 – Čiste plohe i spušteni trotoar uz garažnu rampu (10.12.)
 
 * **Novo:** gdje garažna rampa (kolni prilaz) presijeca trotoar, trotoar se više ne završava stepenicom od 15 cm:

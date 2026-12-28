@@ -223,6 +223,11 @@ namespace SiteDesignPro.Core.Tests
             // a ramp that ends at the road (driving up), a ramp next to a junction, two ramps side by side
             list.Add(("M_rampa_izlaz_gore", new[] { St(bike, -50, 0, 50, 0), R(new[] { 12.0, -22, 0, -6 }, null, "straight", true, 3.0, 0.25, false, -3, 0) }));
             list.Add(("M_rampa_uz_raskrsnicu", new[] { St(bike, -50, 0, 50, 0), St(bike, 0, 0, 0, -45), R(new[] { 11.0, -6.5, 11, -24 }, null, "straight", true, 3.0, 0.25, false, 0, -3) }));
+            // parking along the street (bays skip the junction, the crossing and the driveway), trees and lights on the sidewalks
+            var park = P(("parkingLeft", ParamValue.Of("parallel")), ("parkingRight", ParamValue.Of("parallel")), N("sidewalkLeft", 3), N("sidewalkRight", 3),
+                ("treesLeft", ParamValue.Of(true)), ("treesRight", ParamValue.Of(true)), ("lightsLeft", ParamValue.Of(true)), ("lightsRight", ParamValue.Of(true)));
+            list.Add(("M_parking_paralelno", new[] { St(park, -60, 0, 60, 0), St(0, 0, 0, -45), Z(-35, -32, 5, false) }));
+            list.Add(("M_parking_okomito_rampa", new[] { St(P(("parkingRight", ParamValue.Of("perpendicular"))), -50, 0, 50, 0), R(new[] { 10.0, -11, 10, -28 }, null, "straight", false, 3.0, 0.25, false, 0, -3) }));
             list.Add(("M_dvije_rampe_blizu", new[] { St(bike, -50, 0, 50, 0), R(new[] { -4.0, -6.5, -4, -24 }, null, "straight", false, 3.0, 0.25, false, 0, -3), R(new[] { 4.0, -6.5, 4, -24 }, null, "straight", false, 3.0, 0.25, false, 0, -3) }));
 
             // roundabouts with 3 and 5 arms and bike lanes
