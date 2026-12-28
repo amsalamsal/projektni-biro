@@ -76,6 +76,20 @@ module ProjektniBiro
           list << f('bikeLeft', 'Biciklistička staza lijevo (0–2)', 'number', 'unit' => 'm', 'min' => 0, 'max' => 2,
                     'hint' => 'Iza ivičnjaka 15 cm, na visini trotoara (bez ivičnjaka prema trotoaru).')
           list << f('bikeRight', 'Biciklistička staza desno (0–2)', 'number', 'unit' => 'm', 'min' => 0, 'max' => 2)
+          unless roundabout
+            parking = [%w[none Bez\ parkinga], ['parallel', 'Paralelno (2,0 × 6,0 m)'], ['perpendicular', 'Okomito (2,5 × 5,0 m)']]
+            hint = 'Mjesta se sama izostave na raskrsnicama (5 m), prelazima, rampama i kolnim prilazima; ivičnjak uz njih je spušten (6 cm).'
+            list << group('g5', 'Parking uz kolovoz')
+            list << f('parkingLeft', 'Parking lijevo', 'enum', 'options' => parking, 'hint' => hint)
+            list << f('parkingRight', 'Parking desno', 'enum', 'options' => parking, 'hint' => hint)
+            list << group('g6', 'Drvored i rasvjeta na trotoaru')
+            list << f('treesLeft', 'Drvored lijevo', 'bool', 'hint' => 'Stablo u sredini trotoara (trotoar najmanje 2,0 m).')
+            list << f('treesRight', 'Drvored desno', 'bool')
+            list << f('treeSpacing', 'Razmak stabala', 'number', 'unit' => 'm', 'min' => 5, 'max' => 50)
+            list << f('lightsLeft', 'Ulična rasvjeta lijevo', 'bool', 'hint' => 'Stub 0,5 m od ivičnjaka, krak prema kolovozu.')
+            list << f('lightsRight', 'Ulična rasvjeta desno', 'bool')
+            list << f('lightSpacing', 'Razmak rasvjetnih stubova', 'number', 'unit' => 'm', 'min' => 10, 'max' => 60)
+          end
           list << group('g3', 'Raskrsnice i oznake')
           list << f('cornerRadius', 'Radijus ivičnjaka – stvarni (= efektivni)', 'number', 'unit' => 'm', 'min' => 1, 'max' => 30,
                     'hint' => '6,00 m: ulice do 40 km/h, putnička i manja teretna vozila.')

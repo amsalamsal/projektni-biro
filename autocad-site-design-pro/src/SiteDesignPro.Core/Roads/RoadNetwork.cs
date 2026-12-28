@@ -120,6 +120,31 @@ namespace SiteDesignPro.Core.Roads
 
         /// <summary>Line between the two directions (otherwise between lanes of one direction).</summary>
         public bool Centre { get; }
+
+        /// <summary>A line of the parking bays (the edge of the parking or a line between two bays).</summary>
+        public bool Parking { get; set; }
+    }
+
+    /// <summary>A tree or a street light the network places along a sidewalk.</summary>
+    public sealed class RoadFurniture
+    {
+        public RoadFurniture(string roadId, string typeId, Vec2 position, double angle)
+        {
+            RoadId = roadId;
+            TypeId = typeId;
+            Position = position;
+            Angle = angle;
+        }
+
+        public string RoadId { get; }
+
+        /// <summary>Element type: <see cref="RoadNetwork.TreeType"/> or <see cref="RoadNetwork.LightType"/>.</summary>
+        public string TypeId { get; }
+
+        public Vec2 Position { get; }
+
+        /// <summary>Rotation (radians): a light's arm points along it, towards the carriageway.</summary>
+        public double Angle { get; }
     }
 
     /// <summary>Direction arrow painted in a lane.</summary>
@@ -209,6 +234,15 @@ namespace SiteDesignPro.Core.Roads
 
         /// <summary>Direction of the road at each part of <see cref="WalkRampBase"/> (same order).</summary>
         public List<Vec2> WalkRampDirections { get; } = new List<Vec2>();
+
+        /// <summary>The kerb behind the parking bays, lowered to <see cref="RoadNetwork.ParkingKerbHeight"/>.</summary>
+        public List<RoadRegion> ParkingKerbs { get; } = new List<RoadRegion>();
+
+        /// <summary>Number of parking bays along the streets.</summary>
+        public int ParkingBays { get; set; }
+
+        /// <summary>Trees and street lights along the sidewalks.</summary>
+        public List<RoadFurniture> Furniture { get; } = new List<RoadFurniture>();
 
         /// <summary>The rounded junction corners added to the road surface (metres), for checks.</summary>
         public List<List<Vec2>> Fillets { get; } = new List<List<Vec2>>();
@@ -729,6 +763,23 @@ namespace SiteDesignPro.Core.Roads
             PathsD rampArea = new PathsD(result.Ramps.Select(l => Positive(l.Points.Select(q => q - origin))));
             PathsD Lowered(PathsD band) => rampArea.Count == 0 ? band : Clipper.Difference(band, rampArea, FillRule.NonZero, Precision);
 
+            // parking bays along the carriageway; the kerb behind them is lowered
+            var noPark = new PathsD();
+            foreach (IReadOnlyList<Vec2> area in noMarking ?? Enumerable.Empty<IReadOnlyList<Vec2>>())
+            {
+                if (area.Count >= 3)
+                {
+                    noPark.Add(Positive(area.Select(p => p - origin)));
+                }
+            }
+
+            PathsD parkingKerb = Parking(roads, bands, result, origin, carriageway, Lowered(kerb), noPark, rampArea);
+            if (parkingKerb.Count > 0)
+            {
+                kerb = Clipper.Difference(kerb, parkingKerb, FillRule.NonZero, Precision);
+                result.ParkingKerbs.AddRange(Regions(parkingKerb, origin));
+            }
+
             var region = new Dictionary<RoadLevel, PathsD>
             {
                 [RoadLevel.Carriageway] = carriageway,
@@ -784,7 +835,271 @@ namespace SiteDesignPro.Core.Roads
                 Paint(roads, i, bands, result, origin, gaps, hatchGaps);
             }
 
+            Furnish(roads, bands, result, origin, region[RoadLevel.Sidewalk], noPark, rampArea);
             return result;
+        }
+
+        // ------------------------------------------------------------------ parking, trees and lights
+
+        /// <summary>
+        /// A piece of the band beside a road between two stations and two offsets from its axis (metres, left
+        /// positive), following the axis (every metre on bends).
+        /// </summary>
+        private static PathD Strip(RoadSpec r, bool left, double s0, double s1, double o0, double o1)
+        {
+            double sign = left ? 1 : -1;
+            int n = Math.Max(1, (int)Math.Ceiling((s1 - s0) / 1.0));
+            var near = new List<Vec2>();
+            var far = new List<Vec2>();
+            for (int k = 0; k <= n; k++)
+            {
+                double s = s0 + ((s1 - s0) * k / n);
+                (Vec2 at, Vec2 dir) = PointAt(r.Axis, r.Closed, s);
+                Vec2 nrm = dir.Perp() * sign;
+                double pull = r.Shrink(s);
+                near.Add(at + (nrm * (o0 - pull)));
+                far.Add(at + (nrm * (o1 - pull)));
+            }
+
+            far.Reverse();
+            return Positive(near.Concat(far));
+        }
+
+        private static double AreaOf(PathsD paths) => paths.Sum(x => Clipper.Area(x));
+
+        /// <summary>
+        /// Parking bays along the streets that have them (parallel 2,0 × 6,0 m, perpendicular 2,5 × 5,0 m): a bay is
+        /// kept where it lies on the carriageway with the kerb running beside it, at least 5 m from other roads and
+        /// pedestrian crossings and away from ramps and driveways (there the kerb is open). The bays are marked
+        /// (the edge of the parking and a line between every two bays); returns the kerb behind them, to be lowered.
+        /// </summary>
+        private static PathsD Parking(List<RoadSpec> roads, Dictionary<RoadLevel, List<PathsD>> bands, RoadNetworkResult result, Vec2 origin,
+            PathsD carriageway, PathsD kerb, PathsD crossings, PathsD rampArea)
+        {
+            var lowered = new PathsD();
+            PathsD crossingZone = crossings.Count > 0 ? Clipper.InflatePaths(Union(crossings), ParkingClearance, JoinType.Miter, EndType.Polygon, 4, Precision) : new PathsD();
+            PathsD rampZone = rampArea.Count > 0 ? Clipper.InflatePaths(Union(rampArea), 1.0, JoinType.Miter, EndType.Polygon, 4, Precision) : new PathsD();
+            for (int i = 0; i < roads.Count; i++)
+            {
+                RoadSpec r = roads[i];
+                if (r.ParkingLeft == RoadParking.None && r.ParkingRight == RoadParking.None)
+                {
+                    continue;
+                }
+
+                var others = new PathsD();
+                for (int j = 0; j < roads.Count; j++)
+                {
+                    if (j != i)
+                    {
+                        others.AddRange(bands[RoadLevel.Carriageway][j]);
+                    }
+                }
+
+                PathsD junction = others.Count > 0 ? Clipper.InflatePaths(Union(others), ParkingClearance, JoinType.Round, EndType.Polygon, 2, Precision, 0.05) : new PathsD();
+                double length = Length(r.Axis, r.Closed);
+                foreach (bool left in new[] { true, false })
+                {
+                    RoadParking kind = left ? r.ParkingLeft : r.ParkingRight;
+                    if (kind == RoadParking.None)
+                    {
+                        continue;
+                    }
+
+                    double inner = left ? r.CarriagewayLeft : r.CarriagewayRight;
+                    double outer = inner + r.ParkingDepth(left);
+                    double bay = kind == RoadParking.Parallel ? RoadSpec.ParallelLength : RoadSpec.PerpendicularLength;
+                    bool Free(PathD quad)
+                    {
+                        double a = Math.Abs(Clipper.Area(quad));
+                        var q = new PathsD { quad };
+                        if (a < 1e-6 || AreaOf(Clipper.Intersect(q, carriageway, FillRule.NonZero, Precision)) < 0.98 * a)
+                        {
+                            return false;
+                        }
+
+                        foreach (PathsD zone in new[] { junction, crossingZone, rampZone })
+                        {
+                            if (zone.Count > 0 && AreaOf(Clipper.Intersect(q, zone, FillRule.NonZero, Precision)) > 0.01)
+                            {
+                                return false;
+                            }
+                        }
+
+                        return true;
+                    }
+
+                    // the kerb runs straight beside the bay (not a driveway, a ramp or a junction corner)
+                    bool KerbBehind(double s0, double s1)
+                    {
+                        if (!r.Kerbs)
+                        {
+                            return true;
+                        }
+
+                        var strip = new PathsD { Strip(r, left, s0, s1, outer + 0.03, outer + RoadSpec.KerbWidth - 0.03) };
+                        double a = AreaOf(strip);
+                        return a > 1e-6 && AreaOf(Clipper.Intersect(strip, kerb, FillRule.NonZero, Precision)) >= 0.9 * a;
+                    }
+
+                    var runs = new List<(double From, double To, int Bays)>();
+                    for (double s0 = 0; s0 + bay <= length + 1e-9; s0 += bay)
+                    {
+                        double s1 = s0 + bay;
+                        if (!Free(Strip(r, left, s0 + 0.05, s1 - 0.05, inner + 0.05, outer - 0.05)) || !KerbBehind(s0, s1))
+                        {
+                            continue;
+                        }
+
+                        if (runs.Count > 0 && Math.Abs(runs[runs.Count - 1].To - s0) < 1e-6)
+                        {
+                            runs[runs.Count - 1] = (runs[runs.Count - 1].From, s1, runs[runs.Count - 1].Bays + 1);
+                        }
+                        else
+                        {
+                            runs.Add((s0, s1, 1));
+                        }
+                    }
+
+                    double sign = left ? 1 : -1;
+                    Vec2 At(double s, double o)
+                    {
+                        (Vec2 at, Vec2 dir) = PointAt(r.Axis, r.Closed, s);
+                        return at + (dir.Perp() * (sign * (o - r.Shrink(s)))) + origin;
+                    }
+
+                    foreach ((double from, double to, int count) in runs)
+                    {
+                        result.ParkingBays += count;
+
+                        // the edge of the parking along the lanes, and a line between every two bays (and at both ends)
+                        int n = Math.Max(1, (int)Math.Ceiling((to - from) / 1.0));
+                        var edge = new List<Vec2>();
+                        for (int k = 0; k <= n; k++)
+                        {
+                            edge.Add(At(from + ((to - from) * k / n), inner));
+                        }
+
+                        result.Markings.Add(new RoadMarking(r.Id, edge, false) { Parking = true });
+                        for (int b = 0; b <= count; b++)
+                        {
+                            double s = from + (b * bay);
+                            result.Markings.Add(new RoadMarking(r.Id, new List<Vec2> { At(s, inner), At(s, outer) }, false) { Parking = true });
+                        }
+
+                        if (r.Kerbs)
+                        {
+                            lowered.Add(Strip(r, left, from, to, outer - 0.02, outer + RoadSpec.KerbWidth + 0.02));
+                        }
+                    }
+                }
+            }
+
+            if (result.ParkingBays > 0)
+            {
+                result.Notes.Add("Parking uz ulice: " + result.ParkingBays + " mjesta (bez raskrsnica, prelaza, rampi i kolnih prilaza).");
+            }
+
+            return lowered.Count == 0 ? lowered : Clipper.Intersect(kerb, Union(lowered), FillRule.NonZero, Precision);
+        }
+
+        /// <summary>
+        /// Trees and street lights along the sidewalks of the streets that have them, every so many metres: a light
+        /// 0,5 m from the kerb with its arm towards the carriageway, a tree in the middle of the sidewalk (at least
+        /// 2,0 m wide). None at the junctions (5 m), the pedestrian crossings, ramps and driveways; a tree not within
+        /// 3 m of a light.
+        /// </summary>
+        private static void Furnish(List<RoadSpec> roads, Dictionary<RoadLevel, List<PathsD>> bands, RoadNetworkResult result, Vec2 origin,
+            PathsD walk, PathsD crossings, PathsD rampArea)
+        {
+            if (!roads.Any(r => r.TreesLeft || r.TreesRight || r.LightsLeft || r.LightsRight) || walk.Count == 0)
+            {
+                return;
+            }
+
+            var blocked = new PathsD();
+            if (crossings.Count > 0)
+            {
+                blocked.AddRange(Clipper.InflatePaths(Union(crossings), 2.0, JoinType.Miter, EndType.Polygon, 4, Precision));
+            }
+
+            var low = new PathsD(rampArea);
+            low.AddRange(result.WalkRamps.Concat(result.BikeRamps).Select(x => Positive(x.Outer.Points.Select(q => q - origin))));
+            if (low.Count > 0)
+            {
+                blocked.AddRange(Clipper.InflatePaths(Union(low), 1.0, JoinType.Miter, EndType.Polygon, 4, Precision));
+            }
+
+            blocked = Union(blocked);
+            PathsD walkLight = Clipper.InflatePaths(walk, -0.3, JoinType.Miter, EndType.Polygon, 4, Precision);
+            PathsD walkTree = Clipper.InflatePaths(walk, -0.6, JoinType.Miter, EndType.Polygon, 4, Precision);
+            var lights = new List<Vec2>();
+            for (int pass = 0; pass < 2; pass++)
+            {
+                bool light = pass == 0;
+                for (int i = 0; i < roads.Count; i++)
+                {
+                    RoadSpec r = roads[i];
+                    var others = new PathsD();
+                    for (int j = 0; j < roads.Count; j++)
+                    {
+                        if (j != i)
+                        {
+                            others.AddRange(bands[RoadLevel.Carriageway][j]);
+                        }
+                    }
+
+                    PathsD junction = others.Count > 0 ? Clipper.InflatePaths(Union(others), ParkingClearance, JoinType.Round, EndType.Polygon, 2, Precision, 0.05) : new PathsD();
+                    double length = Length(r.Axis, r.Closed);
+                    foreach (bool left in new[] { true, false })
+                    {
+                        bool wanted = light ? (left ? r.LightsLeft : r.LightsRight) : (left ? r.TreesLeft : r.TreesRight);
+                        if (!wanted)
+                        {
+                            continue;
+                        }
+
+                        double sw = left ? r.SidewalkLeft : r.SidewalkRight;
+                        string side = left ? "lijevo" : "desno";
+                        if (sw < (light ? LightSidewalk : TreeSidewalk) - 1e-9)
+                        {
+                            result.Notes.Add(r.DisplayName + ": trotoar " + side + " je uži od " + Fmt(light ? LightSidewalk : TreeSidewalk) + " m – " + (light ? "rasvjeta" : "drvored") + " nije postavljen" + (light ? "a" : "") + ".");
+                            continue;
+                        }
+
+                        double from = r.Extent(RoadLevel.Bike, left);
+                        double offset = light ? from + 0.5 : from + (sw / 2);
+                        double spacing = light ? r.LightSpacing : r.TreeSpacing;
+                        double sign = left ? 1 : -1;
+                        for (double s = spacing / 2; s <= length - 1e-9; s += spacing)
+                        {
+                            (Vec2 at, Vec2 dir) = PointAt(r.Axis, r.Closed, s);
+                            Vec2 nrm = dir.Perp() * sign;
+                            Vec2 p = at + (nrm * (offset - r.Shrink(s)));
+                            if (!Inside(p, light ? walkLight : walkTree) || Inside(p, junction) || Inside(p, blocked))
+                            {
+                                continue;
+                            }
+
+                            if (light)
+                            {
+                                lights.Add(p);
+                                result.Furniture.Add(new RoadFurniture(r.Id, LightType, p + origin, (-nrm).Angle));
+                            }
+                            else if (lights.All(q => q.DistanceTo(p) >= 3.0))
+                            {
+                                result.Furniture.Add(new RoadFurniture(r.Id, TreeType, p + origin, dir.Angle));
+                            }
+                        }
+                    }
+                }
+            }
+
+            int nt = result.Furniture.Count(f => f.TypeId == TreeType), nl = result.Furniture.Count(f => f.TypeId == LightType);
+            if (nt + nl > 0)
+            {
+                result.Notes.Add("Uz trotoare: " + nt + " stabala i " + nl + " rasvjetnih stubova.");
+            }
         }
 
         // ------------------------------------------------------------------ joining
@@ -1145,6 +1460,21 @@ namespace SiteDesignPro.Core.Roads
 
         /// <summary>Length over which a bike lane slopes down to a driveway that crosses it.</summary>
         public const double BikeRampLength = 2.0;
+
+        /// <summary>No parking bay, tree or light this close to another road, a pedestrian crossing (m).</summary>
+        public const double ParkingClearance = 5.0;
+
+        /// <summary>Height of the kerb behind parking bays above the carriageway (a lowered kerb, m).</summary>
+        public const double ParkingKerbHeight = 0.06;
+
+        public const string TreeType = "landscape.tree_deciduous";
+
+        public const string LightType = "lighting.street_light";
+
+        /// <summary>Least sidewalk width for a row of trees (m), and for street lights.</summary>
+        public const double TreeSidewalk = 2.0;
+
+        public const double LightSidewalk = 1.0;
 
         /// <summary>How far beside a lowered sidewalk its kerb is looked for (the kerb is narrower).</summary>
         private const double KerbReach = 0.5;

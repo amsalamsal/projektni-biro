@@ -729,6 +729,73 @@ namespace SiteDesignPro.Core.Tests
         }
 
         [Fact]
+        public void Parking_BaysAlongTheStreet_NotAtTheJunction_WithTheKerbLowered()
+        {
+            // a street 100 m long with parallel parking on the right, a side street joining it at x = 50
+            SiteElement main = Path(RoadElements.StreetType, 0, 0, 100, 0, ("parkingRight", ParamValue.Of("parallel")), ("parkingLeft", ParamValue.Of("perpendicular")));
+            SiteElement side = Path(RoadElements.StreetType, 50, -40, 50, 0);
+            RoadNetworkResult res = RoadElements.Network(new List<SiteElement> { main, side }, Cat)!;
+            Assert.True(res.ParkingBays >= 20, "bays: " + res.ParkingBays);
+            List<RoadMarking> lines = res.Markings.Where(m => m.Parking).ToList();
+            Assert.NotEmpty(lines);
+            Assert.NotEmpty(res.ParkingKerbs);
+
+            // the carriageway is wider by the parking: 3 + 2 on the right, 3 + 5 on the left
+            RoadSpec spec = RoadElements.Spec(main, Cat.RequireType(RoadElements.StreetType))!;
+            Assert.Equal(5.0, spec.Extent(RoadLevel.Carriageway, false), 6);
+            Assert.Equal(8.0, spec.Extent(RoadLevel.Carriageway, true), 6);
+
+            // no bay line within 5 m of the side street's carriageway (|x - 50| < 3 + 5)
+            Assert.DoesNotContain(lines, m => m.Points.Any(q => q.Y < 0 && Math.Abs(q.X - 50) < 8.0 - 1e-6));
+
+            // parallel bays 6 m long on the right (lines across the parking 6 m apart), perpendicular 2,5 m on the left
+            List<double> rightCross = lines.Where(m => m.Points.Count == 2 && m.Points.All(q => q.Y < -2.9)).Select(m => m.Points[0].X).OrderBy(x => x).ToList();
+            Assert.Contains(rightCross.Zip(rightCross.Skip(1), (a, b) => b - a), d => Math.Abs(d - 6.0) < 1e-6);
+            List<double> leftCross = lines.Where(m => m.Points.Count == 2 && m.Points.All(q => q.Y > 2.9)).Select(m => m.Points[0].X).OrderBy(x => x).ToList();
+            Assert.Contains(leftCross.Zip(leftCross.Skip(1), (a, b) => b - a), d => Math.Abs(d - 2.5) < 1e-6);
+
+            // the lowered kerb is in the package at 6 cm
+            List<SiteElement> derived = RoadElements.Derived(new List<SiteElement> { main, side }, Cat);
+            Assert.Contains(derived, e => e.TypeId == "road.street_kerb" && e.Name.Contains("parking") && Math.Abs(e.Parameters.Number("topOffset", 0) - 0.06) < 1e-9);
+            Assert.Contains(derived, e => e.TypeId == RoadElements.MarkingType && e.Name == "Oznaka parking mjesta");
+        }
+
+        [Fact]
+        public void TreesAndLights_AlongTheSidewalk_AtTheirSpacing_NotAtTheJunction()
+        {
+            SiteElement main = Path(RoadElements.StreetType, 0, 0, 120, 0, ("sidewalkRight", ParamValue.Of(3.0)), ("treesRight", ParamValue.Of(true)),
+                ("lightsRight", ParamValue.Of(true)), ("lightsLeft", ParamValue.Of(true)), ("treesLeft", ParamValue.Of(true)));
+            SiteElement side = Path(RoadElements.StreetType, 60, -40, 60, 0);
+            RoadNetworkResult res = RoadElements.Network(new List<SiteElement> { main, side }, Cat)!;
+            List<RoadFurniture> trees = res.Furniture.Where(f => f.TypeId == RoadNetwork.TreeType).ToList();
+            List<RoadFurniture> lights = res.Furniture.Where(f => f.TypeId == RoadNetwork.LightType).ToList();
+            Assert.True(trees.Count >= 6, "trees: " + trees.Count);
+            Assert.True(lights.Count >= 4, "lights: " + lights.Count);
+
+            // the right sidewalk runs from 3,15 to 6,15 m: trees in its middle, lights 0,5 m from the kerb
+            Assert.All(trees, t => Assert.Equal(-4.65, t.Position.Y, 6));
+            Assert.All(lights.Where(l => l.Position.Y < 0), l => Assert.Equal(-3.65, l.Position.Y, 6));
+
+            // the left sidewalk is 1,6 m: too narrow for trees (noted), lights only
+            Assert.DoesNotContain(trees, t => t.Position.Y > 0);
+            Assert.Contains(lights, l => l.Position.Y > 0);
+            Assert.Contains(res.Notes, n => n.Contains("drvored"));
+
+            // none at the junction, no tree within 3 m of a light
+            Assert.DoesNotContain(res.Furniture, f => f.Position.Y < 0 && Math.Abs(f.Position.X - 60) < 3.0 + 5.0);
+            Assert.All(trees, t => Assert.True(lights.All(l => l.Position.DistanceTo(t.Position) >= 3.0)));
+
+            // the lights' arms point at the carriageway
+            Assert.All(lights.Where(l => l.Position.Y < 0), l => Assert.Equal(Math.PI / 2, l.Angle, 6));
+
+            // in the package they stand on the sidewalk (15 cm above the carriageway)
+            List<SiteElement> derived = RoadElements.Derived(new List<SiteElement> { main, side }, Cat);
+            List<SiteElement> placed = derived.Where(e => e.TypeId == RoadNetwork.TreeType || e.TypeId == RoadNetwork.LightType).ToList();
+            Assert.Equal(res.Furniture.Count, placed.Count);
+            Assert.All(placed, e => Assert.Equal(0.15, ((PointGeometry)e.Geometry).Position.Z, 6));
+        }
+
+        [Fact]
         public void GarageRampAtASidewalk_TheSidewalkSlopesDownToTheCarriagewayOnBothSides()
         {
             SiteElement street = Path(RoadElements.StreetType, -40, 0, 40, 0);

@@ -28,6 +28,14 @@ namespace SiteDesignPro.AutoCAD.UI
         private readonly TextBox bikeLeft = Field();
         private readonly TextBox bikeRight = Field();
         private readonly TextBox radius = Field();
+        private readonly ComboBox parkingLeft = ParkingBox();
+        private readonly ComboBox parkingRight = ParkingBox();
+        private readonly CheckBox treesLeft = new CheckBox { Content = "lijevo", Margin = new Thickness(0, 0, 12, 0), VerticalAlignment = VerticalAlignment.Center };
+        private readonly CheckBox treesRight = new CheckBox { Content = "desno", Margin = new Thickness(0, 0, 12, 0), VerticalAlignment = VerticalAlignment.Center };
+        private readonly TextBox treeSpacing = new TextBox { Width = 50, Margin = new Thickness(6, 0, 4, 0), Padding = new Thickness(2) };
+        private readonly CheckBox lightsLeft = new CheckBox { Content = "lijevo", Margin = new Thickness(0, 0, 12, 0), VerticalAlignment = VerticalAlignment.Center };
+        private readonly CheckBox lightsRight = new CheckBox { Content = "desno", Margin = new Thickness(0, 0, 12, 0), VerticalAlignment = VerticalAlignment.Center };
+        private readonly TextBox lightSpacing = new TextBox { Width = 50, Margin = new Thickness(6, 0, 4, 0), Padding = new Thickness(2) };
         private readonly TextBlock effective = new TextBlock { Foreground = Brushes.DimGray, Margin = new Thickness(0, 2, 0, 6), TextWrapping = TextWrapping.Wrap };
         private readonly CheckBox arrows = new CheckBox { Content = "Strelice smjera kretanja na kolovozu, svakih", VerticalAlignment = VerticalAlignment.Center };
         private readonly TextBox arrowSpacing = new TextBox { Width = 50, Margin = new Thickness(6, 0, 4, 0), Padding = new Thickness(2) };
@@ -95,6 +103,12 @@ namespace SiteDesignPro.AutoCAD.UI
             Add(L("Trotoar desno (m, 0–5)"), walkRight, "Hatch tamno sivi, 30 % prozirnosti.");
             Add(L("Biciklistička staza lijevo (m, 0–2)"), bikeLeft, "Iza ivičnjaka 15 cm, na visini trotoara (bez ivičnjaka prema trotoaru). Hatch bordo, 30 % prozirnosti.");
             Add(L("Biciklistička staza desno (m, 0–2)"), bikeRight, "Iza ivičnjaka 15 cm, na visini trotoara (bez ivičnjaka prema trotoaru). Hatch bordo, 30 % prozirnosti.");
+            Header("Parking uz kolovoz");
+            Add(L("Parking lijevo"), parkingLeft, "Paralelno: mjesta 2,0 × 6,0 m uz kolovoz; okomito: 2,5 × 5,0 m. Mjesta se sama izostave na raskrsnicama (5 m), pješačkim prelazima, rampama i kolnim prilazima; ivičnjak uz njih je spušten (6 cm).");
+            Add(L("Parking desno"), parkingRight, "Paralelno: mjesta 2,0 × 6,0 m uz kolovoz; okomito: 2,5 × 5,0 m. Mjesta se sama izostave na raskrsnicama (5 m), pješačkim prelazima, rampama i kolnim prilazima; ivičnjak uz njih je spušten (6 cm).");
+            Header("Drvored i rasvjeta na trotoaru");
+            Add(L("Drvored (stabla na trotoaru)"), Row(treesLeft, treesRight, "svakih", treeSpacing, "m"), "Stablo u sredini trotoara (trotoar najmanje 2,0 m). Preskaču se raskrsnice, prelazi, rampe i prilazi.");
+            Add(L("Ulična rasvjeta"), Row(lightsLeft, lightsRight, "svakih", lightSpacing, "m"), "Stub 0,5 m od ivičnjaka, krak prema kolovozu. Preskaču se raskrsnice, prelazi, rampe i prilazi.");
             Header("Raskrsnice");
             Add(L("Radijus ivičnjaka – stvarni (m)"), radius,
                 "Stambena zona do 40 km/h, putnička i manja teretna vozila: 5–8 m. Ivice kolovoza, staza i trotoara prate isti centar.");
@@ -112,7 +126,7 @@ namespace SiteDesignPro.AutoCAD.UI
             panel.Children.Add(arrowRow);
             var foot = new StackPanel { Margin = new Thickness(14, 6, 14, 14) };
             summary.Text = "Uz kolovoz se crta ivičnjak 15 cm (između kolovoza i biciklističke staze), a uz vanjsku ivicu trotoara ivičnjak 10 cm. Rampa za invalide dodaje se posebno (Rampa za invalide), a uz pješački prelaz crta se sama. Visine tačaka unose se pri crtanju osovine. Isprekidane linije traka, " +
-                           "spajanje s drugim ulicama i cestama i zaobljeni uglovi raskrsnica rade se automatski. Rasvjeta se dodaje posebno (Rasvjeta ili Duž linije). " +
+                           "spajanje s drugim ulicama i cestama i zaobljeni uglovi raskrsnica rade se automatski, kao i parking mjesta, drvored i rasvjeta odabrani ovdje. " +
                            "Jedinice crteža: " + units + ".";
             foot.Children.Add(summary);
             foot.Children.Add(error);
@@ -153,6 +167,35 @@ namespace SiteDesignPro.AutoCAD.UI
             radius.Text = Bs.Num(s.CornerRadius, 2);
             arrows.IsChecked = s.Arrows;
             arrowSpacing.Text = Bs.Num(s.ArrowSpacing, 0);
+            parkingLeft.SelectedIndex = (int)s.ParkingLeft;
+            parkingRight.SelectedIndex = (int)s.ParkingRight;
+            treesLeft.IsChecked = s.TreesLeft;
+            treesRight.IsChecked = s.TreesRight;
+            treeSpacing.Text = Bs.Num(s.TreeSpacing, 0);
+            lightsLeft.IsChecked = s.LightsLeft;
+            lightsRight.IsChecked = s.LightsRight;
+            lightSpacing.Text = Bs.Num(s.LightSpacing, 0);
+        }
+
+        private static ComboBox ParkingBox()
+        {
+            var c = new ComboBox { Margin = new Thickness(0, 2, 0, 2) };
+            c.Items.Add("bez parkinga");
+            c.Items.Add("paralelno (2,0 × 6,0 m)");
+            c.Items.Add("okomito (2,5 × 5,0 m)");
+            c.SelectedIndex = 0;
+            return c;
+        }
+
+        private static StackPanel Row(CheckBox a, CheckBox b, string between, TextBox box, string unit)
+        {
+            var p = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+            p.Children.Add(a);
+            p.Children.Add(b);
+            p.Children.Add(new TextBlock { Text = between, VerticalAlignment = VerticalAlignment.Center });
+            p.Children.Add(box);
+            p.Children.Add(new TextBlock { Text = unit, VerticalAlignment = VerticalAlignment.Center });
+            return p;
         }
 
         public static RoadSpec? Ask(RoadSpec current, string title, string units)
@@ -244,6 +287,17 @@ namespace SiteDesignPro.AutoCAD.UI
                 return;
             }
 
+            double ts = 10, ls = 25;
+            if ((treesLeft.IsChecked == true || treesRight.IsChecked == true) && !Read(treeSpacing, "Razmak stabala", 5, 50, out ts))
+            {
+                return;
+            }
+
+            if ((lightsLeft.IsChecked == true || lightsRight.IsChecked == true) && !Read(lightSpacing, "Razmak rasvjetnih stubova", 10, 60, out ls))
+            {
+                return;
+            }
+
             Result = new RoadSpec
             {
                 OneWay = oneWay.IsChecked == true,
@@ -257,6 +311,14 @@ namespace SiteDesignPro.AutoCAD.UI
                 CornerRadius = r,
                 Arrows = arrows.IsChecked == true,
                 ArrowSpacing = spacing,
+                ParkingLeft = (RoadParking)Math.Max(0, parkingLeft.SelectedIndex),
+                ParkingRight = (RoadParking)Math.Max(0, parkingRight.SelectedIndex),
+                TreesLeft = treesLeft.IsChecked == true,
+                TreesRight = treesRight.IsChecked == true,
+                TreeSpacing = ts,
+                LightsLeft = lightsLeft.IsChecked == true,
+                LightsRight = lightsRight.IsChecked == true,
+                LightSpacing = ls,
             };
             DialogResult = true;
         }

@@ -54,6 +54,45 @@ namespace SiteDesignPro.Core.Roads
 
         public double BikeRight { get; set; }
 
+        /// <summary>Parking along the carriageway on the left side (between the lanes and the kerb).</summary>
+        public RoadParking ParkingLeft { get; set; }
+
+        /// <summary>Parking along the carriageway on the right side.</summary>
+        public RoadParking ParkingRight { get; set; }
+
+        /// <summary>Parallel bays: 2,0 m wide, 6,0 m long (along the road).</summary>
+        public const double ParallelDepth = 2.0;
+
+        public const double ParallelLength = 6.0;
+
+        /// <summary>Perpendicular bays: 5,0 m deep, 2,5 m wide (along the road).</summary>
+        public const double PerpendicularDepth = 5.0;
+
+        public const double PerpendicularLength = 2.5;
+
+        /// <summary>Width the parking adds to the carriageway on one side.</summary>
+        public double ParkingDepth(bool left)
+        {
+            RoadParking p = left ? ParkingLeft : ParkingRight;
+            return p == RoadParking.Parallel ? ParallelDepth : p == RoadParking.Perpendicular ? PerpendicularDepth : 0;
+        }
+
+        /// <summary>A row of trees in the sidewalk on the left / right side.</summary>
+        public bool TreesLeft { get; set; }
+
+        public bool TreesRight { get; set; }
+
+        /// <summary>Distance between the trees of a row (m).</summary>
+        public double TreeSpacing { get; set; } = 10;
+
+        /// <summary>Street lights along the sidewalk on the left / right side.</summary>
+        public bool LightsLeft { get; set; }
+
+        public bool LightsRight { get; set; }
+
+        /// <summary>Distance between the street lights (m).</summary>
+        public double LightSpacing { get; set; } = 25;
+
         /// <summary>
         /// Two-way roads: width of the median between the directions (splitter islands, hatched area); the lanes of
         /// each direction start at half of it from the axis. 0 = none.
@@ -145,7 +184,8 @@ namespace SiteDesignPro.Core.Roads
         /// </summary>
         public double Extent(RoadLevel level, bool left)
         {
-            double c = left ? CarriagewayLeft : CarriagewayRight;
+            // the parking lies at the level of the carriageway, beside the lanes: the asphalt is that much wider
+            double c = (left ? CarriagewayLeft : CarriagewayRight) + ParkingDepth(left);
             double k = c + (Kerbs ? KerbWidth : 0);
             double bike = left ? BikeLeft : BikeRight;
             double b = k + bike;
@@ -203,6 +243,8 @@ namespace SiteDesignPro.Core.Roads
             CornerRadius = ClampD(CornerRadius, 1, 30, "Radijus ivičnjaka");
             ArrowSpacing = ClampD(ArrowSpacing, 10, 200, "Razmak strelica");
             Median = ClampD(Median, 0, MaxMedian, "Širina srednjeg ostrva");
+            TreeSpacing = ClampD(TreeSpacing, 5, 50, "Razmak stabala");
+            LightSpacing = ClampD(LightSpacing, 10, 60, "Razmak rasvjetnih stubova");
             return notes;
         }
 
@@ -225,6 +267,14 @@ namespace SiteDesignPro.Core.Roads
             Median = Median,
             MedianTo = MedianTo,
             MedianTaper = MedianTaper,
+            ParkingLeft = ParkingLeft,
+            ParkingRight = ParkingRight,
+            TreesLeft = TreesLeft,
+            TreesRight = TreesRight,
+            TreeSpacing = TreeSpacing,
+            LightsLeft = LightsLeft,
+            LightsRight = LightsRight,
+            LightSpacing = LightSpacing,
         };
 
         /// <summary>Compact text form stored on the axis in the drawing ("key=value;..." with invariant numbers).</summary>
@@ -233,7 +283,9 @@ namespace SiteDesignPro.Core.Roads
             string N(double v) => v.ToString("0.###", CultureInfo.InvariantCulture);
             return "v=1;oneway=" + (OneWay ? 1 : 0) + ";ll=" + LanesLeft + ";lr=" + LanesRight + ";lw=" + N(LaneWidth) +
                    ";sl=" + N(SidewalkLeft) + ";sr=" + N(SidewalkRight) + ";bl=" + N(BikeLeft) + ";br=" + N(BikeRight) +
-                   ";arrows=" + (Arrows ? 1 : 0) + ";as=" + N(ArrowSpacing) + ";r=" + N(CornerRadius) + ";med=" + N(Median);
+                   ";arrows=" + (Arrows ? 1 : 0) + ";as=" + N(ArrowSpacing) + ";r=" + N(CornerRadius) + ";med=" + N(Median) +
+                   ";pl=" + (int)ParkingLeft + ";pr=" + (int)ParkingRight + ";tl=" + (TreesLeft ? 1 : 0) + ";tr=" + (TreesRight ? 1 : 0) +
+                   ";ts=" + N(TreeSpacing) + ";ql=" + (LightsLeft ? 1 : 0) + ";qr=" + (LightsRight ? 1 : 0) + ";qs=" + N(LightSpacing);
         }
 
         public static RoadSpec FromParameterString(string text)
@@ -264,12 +316,28 @@ namespace SiteDesignPro.Core.Roads
                     case "as": s.ArrowSpacing = d; break;
                     case "r": s.CornerRadius = d; break;
                     case "med": s.Median = d; break;
+                    case "pl": s.ParkingLeft = (RoadParking)Math.Max(0, Math.Min(2, (int)Math.Round(d))); break;
+                    case "pr": s.ParkingRight = (RoadParking)Math.Max(0, Math.Min(2, (int)Math.Round(d))); break;
+                    case "tl": s.TreesLeft = d > 0.5; break;
+                    case "tr": s.TreesRight = d > 0.5; break;
+                    case "ts": s.TreeSpacing = d; break;
+                    case "ql": s.LightsLeft = d > 0.5; break;
+                    case "qr": s.LightsRight = d > 0.5; break;
+                    case "qs": s.LightSpacing = d; break;
                 }
             }
 
             s.Normalize();
             return s;
         }
+    }
+
+    /// <summary>Parking along a side of the carriageway.</summary>
+    public enum RoadParking
+    {
+        None = 0,
+        Parallel = 1,
+        Perpendicular = 2,
     }
 
     /// <summary>Levels of the cross-section from the axis outwards.</summary>

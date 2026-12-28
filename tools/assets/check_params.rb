@@ -39,7 +39,10 @@ KNOWN = {
   'rowStart' => :all, 'rowEnd' => :all, 'hatchWidth' => :all, # parking rows only (layout 'single' by default)
   'signCode' => %w[road.traffic_sign], # the chosen sign's own SketchUp model replaces the generated panel (TrafficSigns)
   # vertical curves of the road profile: the road network (RoadLevels) uses them, not the element builder
-  'verticalRadius' => %w[road.street road.access_road road.driveway road.service_route]
+  'verticalRadius' => %w[road.street road.access_road road.driveway road.service_route],
+  # parking, trees and lights are built by the road network, not by the street's own model
+  'parkingLeft' => %w[road.street], 'parkingRight' => %w[road.street], 'treesLeft' => %w[road.street], 'treesRight' => %w[road.street],
+  'treeSpacing' => %w[road.street], 'lightsLeft' => %w[road.street], 'lightsRight' => %w[road.street], 'lightSpacing' => %w[road.street]
 }.freeze
 
 lib = AssetLibrary.new(File.join(ROOT, 'sketchup-site-design-pro/src/pb_site_design_pro/Assets'), File.join(ROOT, 'shared/catalog'))

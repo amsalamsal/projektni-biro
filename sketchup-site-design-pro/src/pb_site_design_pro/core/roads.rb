@@ -90,11 +90,18 @@ module ProjektniBiro
       # Cross-section of a street (the parameters of road.street; the same ranges as RoadSpec.Normalize in C#).
       class StreetSpec
         FIELDS = %w[direction lanesLeft lanesRight laneWidth sidewalkLeft sidewalkRight bikeLeft bikeRight cornerRadius
-                    arrows arrowSpacing median medianTo medianTaper verticalRadius].freeze
+                    arrows arrowSpacing median medianTo medianTaper verticalRadius parkingLeft parkingRight
+                    treesLeft treesRight treeSpacing lightsLeft lightsRight lightSpacing].freeze
+        PARKING = %w[none parallel perpendicular].freeze
+        # Width the parking adds to the carriageway (parallel 2,0 m, perpendicular 5,0 m), as in RoadSpec.
+        PARKING_DEPTH = { 'parallel' => 2.0, 'perpendicular' => 5.0 }.freeze
+        BOOLS = %w[arrows treesLeft treesRight lightsLeft lightsRight].freeze
         DEFAULTS = {
           'direction' => 'two_way', 'lanesLeft' => 1, 'lanesRight' => 1, 'laneWidth' => 3.0, 'sidewalkLeft' => 1.6,
           'sidewalkRight' => 1.6, 'bikeLeft' => 0.0, 'bikeRight' => 0.0, 'cornerRadius' => 6.0, 'arrows' => true,
-          'arrowSpacing' => 40.0, 'median' => 0.0, 'medianTo' => 0.0, 'medianTaper' => 0.0, 'verticalRadius' => 0.0
+          'arrowSpacing' => 40.0, 'median' => 0.0, 'medianTo' => 0.0, 'medianTaper' => 0.0, 'verticalRadius' => 0.0,
+          'parkingLeft' => 'none', 'parkingRight' => 'none', 'treesLeft' => false, 'treesRight' => false, 'treeSpacing' => 10.0,
+          'lightsLeft' => false, 'lightsRight' => false, 'lightSpacing' => 25.0
         }.freeze
         RANGES = {
           'lanesLeft' => [1, 3, 'Broj traka lijevo'], 'lanesRight' => [1, 3, 'Broj traka desno'],
@@ -103,7 +110,8 @@ module ProjektniBiro
           'bikeRight' => [0.0, 2.0, 'Širina desne biciklističke staze'], 'cornerRadius' => [1.0, 30.0, 'Radijus ivičnjaka'],
           'arrowSpacing' => [10.0, 200.0, 'Razmak strelica'], 'median' => [0.0, 6.0, 'Širina srednjeg ostrva'],
           'medianTo' => [0.0, 10_000.0, 'Srednje ostrvo do'], 'medianTaper' => [0.0, 500.0, 'Dužina spajanja traka'],
-          'verticalRadius' => [0.0, 100_000.0, 'Radijus vertikalnog zaobljenja']
+          'verticalRadius' => [0.0, 100_000.0, 'Radijus vertikalnog zaobljenja'],
+          'treeSpacing' => [5.0, 50.0, 'Razmak stabala'], 'lightSpacing' => [10.0, 60.0, 'Razmak rasvjetnih stubova']
         }.freeze
 
         attr_reader :values
@@ -125,7 +133,8 @@ module ProjektniBiro
         def normalize!
           notes = []
           @values['direction'] = @values['direction'].to_s == 'one_way' ? 'one_way' : 'two_way'
-          @values['arrows'] = [true, 'true', 1, '1'].include?(@values['arrows'])
+          BOOLS.each { |b| @values[b] = [true, 'true', 1, '1'].include?(@values[b]) }
+          %w[parkingLeft parkingRight].each { |k| @values[k] = PARKING.include?(@values[k].to_s) ? @values[k].to_s : 'none' }
           RANGES.each do |key, (lo, hi, what)|
             raw = @values[key]
             v = raw.is_a?(Numeric) ? raw.to_f : (Roads.parse_number(raw) || DEFAULTS[key].to_f)
@@ -154,11 +163,21 @@ module ProjektniBiro
           one_way? ? 0.0 : @values['median'].to_f / 2
         end
 
-        def carriageway(left)
+        # Width of the parking on one side (0 without).
+        def parking(left)
+          PARKING_DEPTH.fetch((left ? @values['parkingLeft'] : @values['parkingRight']).to_s, 0.0)
+        end
+
+        # Width of the lanes on one side (the asphalt is wider by the parking).
+        def lanes_width(left)
           lw = @values['laneWidth'].to_f
           return total_lanes * lw / 2 if one_way?
 
           half_median + ((left ? lanes_left : lanes_right) * lw)
+        end
+
+        def carriageway(left)
+          lanes_width(left) + parking(left)
         end
 
         # Distance from the axis to the outer edge of a level (:carriageway, :kerb, :bike, :sidewalk, :edge).
@@ -184,7 +203,10 @@ module ProjektniBiro
             'laneWidth' => v['laneWidth'].to_f, 'sidewalkLeft' => v['sidewalkLeft'].to_f, 'sidewalkRight' => v['sidewalkRight'].to_f,
             'bikeLeft' => v['bikeLeft'].to_f, 'bikeRight' => v['bikeRight'].to_f, 'cornerRadius' => v['cornerRadius'].to_f,
             'arrows' => v['arrows'] == true, 'arrowSpacing' => v['arrowSpacing'].to_f, 'median' => v['median'].to_f,
-            'medianTo' => v['medianTo'].to_f, 'medianTaper' => v['medianTaper'].to_f, 'verticalRadius' => v['verticalRadius'].to_f
+            'medianTo' => v['medianTo'].to_f, 'medianTaper' => v['medianTaper'].to_f, 'verticalRadius' => v['verticalRadius'].to_f,
+            'parkingLeft' => v['parkingLeft'].to_s, 'parkingRight' => v['parkingRight'].to_s,
+            'treesLeft' => v['treesLeft'] == true, 'treesRight' => v['treesRight'] == true, 'treeSpacing' => v['treeSpacing'].to_f,
+            'lightsLeft' => v['lightsLeft'] == true, 'lightsRight' => v['lightsRight'] == true, 'lightSpacing' => v['lightSpacing'].to_f
           }
         end
 
@@ -194,7 +216,24 @@ module ProjektniBiro
           text = "#{lanes} × #{Roads.num(@values['laneWidth'])} m, trotoari #{Roads.num(@values['sidewalkLeft'])} / #{Roads.num(@values['sidewalkRight'])} m, " \
                  "biciklističke staze #{Roads.num(@values['bikeLeft'])} / #{Roads.num(@values['bikeRight'])} m, radijus ivičnjaka #{Roads.num(@values['cornerRadius'])} m"
           text += ", srednje ostrvo #{Roads.num(@values['median'])} m" if !one_way? && @values['median'].to_f > 0
-          text + (@values['arrows'] == true ? ", strelice svakih #{Roads.num(@values['arrowSpacing'], 0)} m" : ', bez strelica')
+          text += (@values['arrows'] == true ? ", strelice svakih #{Roads.num(@values['arrowSpacing'], 0)} m" : ', bez strelica')
+          text + extras
+        end
+
+        def extras
+          v = @values
+          side = ->(l, r) { l && r ? 'obje strane' : (l ? 'lijevo' : 'desno') }
+          kind = ->(p) { p == 'parallel' ? 'paralelni' : 'okomiti' }
+          parts = []
+          parts << "#{kind.call(v['parkingLeft'])} parking lijevo" if v['parkingLeft'].to_s != 'none'
+          parts << "#{kind.call(v['parkingRight'])} parking desno" if v['parkingRight'].to_s != 'none'
+          if v['treesLeft'] == true || v['treesRight'] == true
+            parts << "drvored #{side.call(v['treesLeft'] == true, v['treesRight'] == true)} svakih #{Roads.num(v['treeSpacing'], 0)} m"
+          end
+          if v['lightsLeft'] == true || v['lightsRight'] == true
+            parts << "rasvjeta #{side.call(v['lightsLeft'] == true, v['lightsRight'] == true)} svakih #{Roads.num(v['lightSpacing'], 0)} m"
+          end
+          parts.empty? ? '' : ", #{parts.join(', ')}"
         end
       end
 

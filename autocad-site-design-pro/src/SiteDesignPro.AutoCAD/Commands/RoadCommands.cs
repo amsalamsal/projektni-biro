@@ -775,7 +775,7 @@ namespace SiteDesignPro.AutoCAD.Commands
                 }
 
                 pl.ConstantWidth = 0.12 * k;
-                Add(pl, m.Centre ? "oznaka:sredina" : "oznaka:traka", white, 0);
+                Add(pl, m.Parking ? "oznaka:parking" : m.Centre ? "oznaka:sredina" : "oznaka:traka", white, 0);
             }
 
             foreach (RoadArrow a in res.Arrows)
@@ -862,6 +862,42 @@ namespace SiteDesignPro.AutoCAD.Commands
                     Hatch h = RegionHatch(region, k);
                     Add(h, "ivicnjak:spusteni", Color.FromRgb(r, g, b), t);
                     hatches.Add(h.ObjectId);
+                }
+                catch (Autodesk.AutoCAD.Runtime.Exception)
+                {
+                    failed++;
+                }
+            }
+
+            // the kerb behind parking bays (lowered): kerb grey
+            foreach (RoadRegion region in res.ParkingKerbs)
+            {
+                try
+                {
+                    (byte r, byte g, byte b, int t) = Fill[RoadLevel.Kerb];
+                    Hatch h = RegionHatch(region, k);
+                    Add(h, "ivicnjak:parking", Color.FromRgb(r, g, b), t);
+                    hatches.Add(h.ObjectId);
+                }
+                catch (Autodesk.AutoCAD.Runtime.Exception)
+                {
+                    failed++;
+                }
+            }
+
+            // trees and street lights along the sidewalks: the plan symbols of their element types
+            foreach (RoadFurniture f in res.Furniture)
+            {
+                try
+                {
+                    ElementType? ft = ctx.Catalog.FindType(f.TypeId);
+                    if (ft == null)
+                    {
+                        continue;
+                    }
+
+                    ObjectId block = ctx.Svc.SymbolBlockFor(ft, ft.CreateDefaultParameters());
+                    Add(new BlockReference(new Point3d(f.Position.X * k, f.Position.Y * k, 0), block) { Rotation = f.Angle }, f.TypeId == RoadNetwork.TreeType ? "drvo" : "rasvjeta", null, 0);
                 }
                 catch (Autodesk.AutoCAD.Runtime.Exception)
                 {
@@ -1133,6 +1169,14 @@ namespace SiteDesignPro.AutoCAD.Commands
             ["arrows"] = ParamValue.Of(s.Arrows),
             ["arrowSpacing"] = ParamValue.Of(s.ArrowSpacing),
             ["median"] = ParamValue.Of(s.Median),
+            ["parkingLeft"] = ParamValue.Of(RoadElements.ParkingName(s.ParkingLeft)),
+            ["parkingRight"] = ParamValue.Of(RoadElements.ParkingName(s.ParkingRight)),
+            ["treesLeft"] = ParamValue.Of(s.TreesLeft),
+            ["treesRight"] = ParamValue.Of(s.TreesRight),
+            ["treeSpacing"] = ParamValue.Of(s.TreeSpacing),
+            ["lightsLeft"] = ParamValue.Of(s.LightsLeft),
+            ["lightsRight"] = ParamValue.Of(s.LightsRight),
+            ["lightSpacing"] = ParamValue.Of(s.LightSpacing),
         };
 
         /// <summary>The element as a street with the given cross-section (a simple road becomes a street; label and data stay).</summary>
@@ -1305,7 +1349,36 @@ namespace SiteDesignPro.AutoCAD.Commands
                 ? "jednosmjerna, " + Bs.Count(s.TotalLanes, "traka", "trake", "traka")
                 : "dvosmjerna, " + s.LanesLeft + " + " + Bs.Count(s.LanesRight, "traka", "trake", "traka");
             return lanes + " × " + Bs.Meters(s.LaneWidth) + ", trotoari " + Bs.Num(s.SidewalkLeft) + " / " + Bs.Num(s.SidewalkRight) + " m, biciklističke staze " +
-                   Bs.Num(s.BikeLeft) + " / " + Bs.Num(s.BikeRight) + " m, radijus ivičnjaka " + Bs.Meters(s.CornerRadius) + (s.Arrows ? ", strelice svakih " + Bs.Num(s.ArrowSpacing, 0) + " m" : ", bez strelica");
+                   Bs.Num(s.BikeLeft) + " / " + Bs.Num(s.BikeRight) + " m, radijus ivičnjaka " + Bs.Meters(s.CornerRadius) + (s.Arrows ? ", strelice svakih " + Bs.Num(s.ArrowSpacing, 0) + " m" : ", bez strelica") +
+                   Extras(s);
+        }
+
+        private static string Extras(RoadSpec s)
+        {
+            string Side(bool l, bool r) => l && r ? "obje strane" : l ? "lijevo" : "desno";
+            string P(RoadParking p) => p == RoadParking.Parallel ? "paralelni" : "okomiti";
+            var parts = new List<string>();
+            if (s.ParkingLeft != RoadParking.None)
+            {
+                parts.Add(P(s.ParkingLeft) + " parking lijevo");
+            }
+
+            if (s.ParkingRight != RoadParking.None)
+            {
+                parts.Add(P(s.ParkingRight) + " parking desno");
+            }
+
+            if (s.TreesLeft || s.TreesRight)
+            {
+                parts.Add("drvored " + Side(s.TreesLeft, s.TreesRight) + " svakih " + Bs.Num(s.TreeSpacing, 0) + " m");
+            }
+
+            if (s.LightsLeft || s.LightsRight)
+            {
+                parts.Add("rasvjeta " + Side(s.LightsLeft, s.LightsRight) + " svakih " + Bs.Num(s.LightSpacing, 0) + " m");
+            }
+
+            return parts.Count == 0 ? string.Empty : ", " + string.Join(", ", parts);
         }
 
         /// <summary>Base elevation of the roads (m above sea level) and the terrain mode: flat or uneven.</summary>

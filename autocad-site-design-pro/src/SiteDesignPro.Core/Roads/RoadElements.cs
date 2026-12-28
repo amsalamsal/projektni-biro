@@ -209,6 +209,11 @@ namespace SiteDesignPro.Core.Roads
 
         private static readonly HashSet<string> SimpleRoads = new HashSet<string>(StringComparer.Ordinal) { "road.access_road", "road.driveway", "road.service_route" };
 
+        /// <summary>The parameter value of a kind of parking ("none", "parallel", "perpendicular").</summary>
+        public static string ParkingName(RoadParking p) => p == RoadParking.Parallel ? "parallel" : p == RoadParking.Perpendicular ? "perpendicular" : "none";
+
+        public static RoadParking Parking(string? value) => value == "parallel" ? RoadParking.Parallel : value == "perpendicular" ? RoadParking.Perpendicular : RoadParking.None;
+
         public static bool IsNetworkRoad(ElementType? t) => t != null && (t.Builder.Id == StreetBuilder || SimpleRoads.Contains(t.Id));
 
         /// <summary>Cross-section of a road element with its axis in metres (geometry units divided by <paramref name="unitsPerMeter"/>).</summary>
@@ -272,6 +277,14 @@ namespace SiteDesignPro.Core.Roads
                     Median = N("median", 0),
                     MedianTo = N("medianTo", 0),
                     MedianTaper = N("medianTaper", 0),
+                    ParkingLeft = Parking(T("parkingLeft", "none")),
+                    ParkingRight = Parking(T("parkingRight", "none")),
+                    TreesLeft = B("treesLeft", false),
+                    TreesRight = B("treesRight", false),
+                    TreeSpacing = N("treeSpacing", 10),
+                    LightsLeft = B("lightsLeft", false),
+                    LightsRight = B("lightsRight", false),
+                    LightSpacing = N("lightSpacing", 25),
                 };
                 s.Normalize();
             }
@@ -670,7 +683,7 @@ namespace SiteDesignPro.Core.Roads
 
             foreach (RoadMarking m in res.Markings)
             {
-                Add(MarkingType, m.Centre ? "Razdjelna linija" : "Linija traka", new PathGeometry(new Ring(m.Points.Select(p => p.WithZ(z)).ToList()), false), ("width", 0.12));
+                Add(MarkingType, m.Parking ? "Oznaka parking mjesta" : m.Centre ? "Razdjelna linija" : "Linija traka", new PathGeometry(new Ring(m.Points.Select(p => p.WithZ(z)).ToList()), false), ("width", 0.12));
                 if (profiles != null)
                 {
                     PathsD band = Clipper.InflatePaths(new PathsD { new PathD(m.Points.Select(p => new PointD(p.X, p.Y))) }, 0.06, JoinType.Miter, EndType.Butt, 4, 4);
@@ -688,6 +701,25 @@ namespace SiteDesignPro.Core.Roads
                     var outline = new PathsD { new PathD(a.Outline().Select(p => new PointD(p.X, p.Y))) };
                     list[list.Count - 1].Custom["triangles"] = ParamValue.Of(RoadLevels.Encode(DrapeOn(outline, profiles, MarkingLift)));
                 }
+            }
+
+            // the kerb behind the parking bays: lowered (a car can pull up to it, its doors open over it)
+            foreach (RoadRegion region in res.ParkingKerbs)
+            {
+                Add(LevelTypes[RoadLevel.Kerb].Type, "Spušteni ivičnjak uz parking", new PolygonGeometry(ToRing(region.Outer, z), region.Holes.Select(h => ToRing(h, z)).ToList()));
+                list[list.Count - 1].Parameters["topOffset"] = ParamValue.Of(RoadNetwork.ParkingKerbHeight);
+                if (profiles != null)
+                {
+                    list[list.Count - 1].Custom["triangles"] = ParamValue.Of(RoadLevels.Encode(RoadLevels.Drape(region, profiles)));
+                }
+            }
+
+            // trees and street lights along the sidewalks, standing on the sidewalk
+            double walkTop = catalog.FindType(LevelTypes[RoadLevel.Sidewalk].Type)?.CreateDefaultParameters().Number("topOffset", 0.15) ?? 0.15;
+            foreach (RoadFurniture f in res.Furniture)
+            {
+                double h = z + (profiles != null ? RoadLevels.Height(profiles, f.Position) : 0) + walkTop;
+                Add(f.TypeId, f.TypeId == RoadNetwork.TreeType ? "Stablo drvoreda" : "Ulična svjetiljka", new PointGeometry(f.Position.WithZ(h), f.Angle));
             }
 
             // on roads with heights the stripes of the crossings and hatched areas lie on the sloped surface too

@@ -32,6 +32,7 @@ namespace SiteDesignPro.Core.Tests
             layers.Add(("KerbRamps", Regions(res.KerbRamps)));
             layers.Add(("WalkRamps", Regions(res.WalkRamps)));
             layers.Add(("WalkKerbRamps", Regions(res.WalkKerbRamps)));
+            layers.Add(("ParkingKerbs", Regions(res.ParkingKerbs)));
             layers.Add(("KerbCutRamps", new PathsD(res.Ramps.Select(Loop))));
 
             // 1. no two surfaces overlap
